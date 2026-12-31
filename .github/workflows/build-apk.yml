@@ -13,7 +13,7 @@ permissions:
 jobs:
   build-debug-apk:
     name: Build DeutschDanial Debug APK
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
@@ -25,13 +25,20 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Set up Android SDK & API 37.0
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
 
-      - name: Accept Android SDK licenses & install API 37
+      - name: Accept SDK licenses & install Android 37.0 platform
         run: |
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platform-tools" "platforms;android-37" || true
+          sdkmanager "platform-tools" "platforms;android-37.0" || true
+          mkdir -p "$ANDROID_HOME/platforms"
+          if [ -d "$ANDROID_HOME/platforms/android-37.0" ] && [ ! -e "$ANDROID_HOME/platforms/android-37" ]; then
+            ln -s "$ANDROID_HOME/platforms/android-37.0" "$ANDROID_HOME/platforms/android-37"
+          fi
+          ls -la "$ANDROID_HOME/platforms"
 
       - name: Restore debug keystore
         run: |
