@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">DeutschDanial</string>
+    <string name="nav_map">Course</string>
+    <string name="nav_review">Revision</string>
+    <string name="nav_roleplay">AI Chat</string>
+    <string name="nav_profile">Profile</string>
+    <string name="app_tagline">A1 se Goethe B2 tak — aasan Roman Urdu mein</string>
+    <string name="unlock_rule_badge">70% par agla unit khulta hai</string>
+    <string name="back_cd">Peeche jayein</string>
+    <string name="listen_normal">Sunain (Normal)</string>
+    <string name="listen_slow">Ahista Sunain</string>
+    <string name="stop_audio">Rokein</string>
+    <string name="mic_permission_needed">Bolen practice ke liye microphone ki ijazat zaroori hai.</string>
+    <string name="no_speech_detected">Awaz saaf nahi sunai di — dobara koshish karein.</string>
+</resources>

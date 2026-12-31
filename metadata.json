@@ -1,0 +1,6 @@
+{
+  "name": "DeutschDanial",
+  "description": "Step-by-step German learning app from A1 revision through A2 and Goethe B1 to B2 with Roman Urdu explanations, offline progress tracking, spaced repetition, Hören/Sprechen practice, mock exams, and Gemini AI role-play.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
