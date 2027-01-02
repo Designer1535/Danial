@@ -530,25 +530,17 @@ fun AiRoleplayShortcutCard(onOpenAiRoleplay: () -> Unit) {
 @Composable
 fun LearnerProfileAndAboutCard(
     learnerState: LearnerState,
-    googleEmail: String? = null,
-    googlePhotoUrl: String? = null,
     onUpdateName: (String) -> Unit,
     onUpdateStartLevel: (String) -> Unit,
     onSwitchProfile: (String) -> Unit,
-    onAddProfile: (name: String, startingLevel: String, email: String) -> Unit,
-    onLocalLoginByEmail: (email: String) -> Boolean = { false },
-    onSignOutGoogle: () -> Unit = {}
+    onAddProfile: (name: String, startingLevel: String) -> Unit
 ) {
     val active = learnerState.activeProfile
     var showEditNameDialog by remember { mutableStateOf(false) }
     var showAddProfileDialog by remember { mutableStateOf(false) }
-    var showLoginDialog by remember { mutableStateOf(false) }
     var nameDraft by remember(active.id, active.name) { mutableStateOf(active.name) }
     var newProfileName by remember { mutableStateOf("") }
-    var newProfileEmail by remember { mutableStateOf("") }
     var newProfileLevel by remember { mutableStateOf("A1") }
-    var loginEmailDraft by remember { mutableStateOf("") }
-    var loginError by remember { mutableStateOf<String?>(null) }
 
     val aiUsed = learnerState.usedAiToday
     val aiLimit = learnerState.dailyAiLimit
@@ -569,13 +561,13 @@ fun LearnerProfileAndAboutCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Active Learner Row (Google Account synced)
+            // Active Learner Row (local device profile, no login required)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 AsyncImage(
-                    model = googlePhotoUrl?.takeIf { it.isNotBlank() } ?: R.drawable.ic_falcon_mascot,
+                    model = R.drawable.ic_falcon_mascot,
                     contentDescription = "Profile photo",
                     placeholder = previewPainter,
                     error = previewPainter,
@@ -591,16 +583,6 @@ fun LearnerProfileAndAboutCard(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold
                     )
-                    val shownEmail = googleEmail?.takeIf { it.isNotBlank() } ?: active.email
-                    if (shownEmail.isNotBlank()) {
-                        Text(
-                            text = shownEmail,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
                     Text(
                         text = "Level: ${active.startingLevel}" +
                             (active.placementScorePercent?.let { " • Placement $it%" } ?: ""),
@@ -620,39 +602,12 @@ fun LearnerProfileAndAboutCard(
                 IconButton(
                     onClick = {
                         newProfileName = ""
-                        newProfileEmail = ""
                         newProfileLevel = "A1"
                         showAddProfileDialog = true
                     },
                     modifier = Modifier.testTag("add_learner_profile_btn")
                 ) {
                     Icon(Icons.Rounded.PersonAdd, contentDescription = "Add learner profile")
-                }
-            }
-
-            if (!googleEmail.isNullOrBlank()) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "Signed in with Google ($googleEmail). Progress & streaks sync to your cloud account.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                    )
-                }
-                OutlinedButton(
-                    onClick = onSignOutGoogle,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .testTag("google_sign_out_btn")
-                ) {
-                    Text("Sign Out of Google Account")
                 }
             }
 
@@ -842,7 +797,7 @@ fun LearnerProfileAndAboutCard(
     if (showAddProfileDialog) {
         AlertDialog(
             onDismissRequest = { showAddProfileDialog = false },
-            title = { Text("Register Local Profile") },
+            title = { Text("Add Local Profile") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
@@ -854,16 +809,6 @@ fun LearnerProfileAndAboutCard(
                             .fillMaxWidth()
                             .testTag("new_profile_name_input")
                     )
-                    OutlinedTextField(
-                        value = newProfileEmail,
-                        onValueChange = { newProfileEmail = it.take(64) },
-                        label = { Text("Gmail / email label (optional)") },
-                        placeholder = { Text("you@gmail.com") },
-                        singleLine = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("new_profile_email_input")
-                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("A1", "A2", "B1").forEach { lvl ->
                             FilterChip(
@@ -874,7 +819,7 @@ fun LearnerProfileAndAboutCard(
                         }
                     }
                     Text(
-                        text = "Saved locally on this device. Each profile has its own name, email label, starting level, and daily AI limit.",
+                        text = "Saved locally on this device with no login required.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -885,74 +830,17 @@ fun LearnerProfileAndAboutCard(
                     onClick = {
                         onAddProfile(
                             newProfileName.trim().ifBlank { "Learner" },
-                            newProfileLevel,
-                            newProfileEmail.trim()
+                            newProfileLevel
                         )
                         showAddProfileDialog = false
                     },
                     enabled = newProfileName.isNotBlank()
                 ) {
-                    Text("Register")
+                    Text("Add")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showAddProfileDialog = false }) {
-                    Text("Cancel")
-                }
-            }
-        )
-    }
-
-    if (showLoginDialog) {
-        AlertDialog(
-            onDismissRequest = { showLoginDialog = false },
-            title = { Text("Log In (Local Profile)") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(
-                        value = loginEmailDraft,
-                        onValueChange = {
-                            loginEmailDraft = it.take(64)
-                            loginError = null
-                        },
-                        label = { Text("Registered Gmail / email") },
-                        placeholder = { Text("you@gmail.com") },
-                        singleLine = true,
-                        isError = loginError != null,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("login_email_input")
-                    )
-                    if (loginError != null) {
-                        Text(
-                            text = loginError.orEmpty(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                    Text(
-                        text = "Switches to the matching local profile on this device. Real Google/Gmail cloud authentication requires Firebase.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        if (onLocalLoginByEmail(loginEmailDraft)) {
-                            showLoginDialog = false
-                        } else {
-                            loginError = "No local profile found with that email. Try Register first."
-                        }
-                    },
-                    enabled = loginEmailDraft.isNotBlank()
-                ) {
-                    Text("Log In")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showLoginDialog = false }) {
                     Text("Cancel")
                 }
             }

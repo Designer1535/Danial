@@ -76,7 +76,6 @@ import com.example.data.local.ProgressRepository
 import com.example.notifications.DailyReminderHelper
 import com.example.ui.MainViewModel
 import com.example.ui.MainViewModelFactory
-import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.ChapterFlowScreen
 import com.example.ui.screens.CharactersScreen
 import com.example.ui.screens.CourseMapScreen
@@ -94,15 +93,7 @@ import com.example.ui.screens.exams.MockExamSessionScreen
 import com.example.ui.screens.exams.MockExamsHubScreen
 import com.example.ui.screens.speaking.FalouSpeakingStudioScreen
 import com.example.ui.screens.story.StoryModeScreen
-import com.example.ui.auth.signOutGoogle
-import com.example.data.cloud.CloudSyncRepository
 import com.example.ui.theme.DeutschSafarTheme
-import androidx.credentials.CredentialManager
-import androidx.compose.runtime.key
-import com.google.firebase.Firebase
-import com.google.firebase.FirebaseApp
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.auth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -284,64 +275,6 @@ private fun DeutschSafarApp(repository: ProgressRepository) {
 
     DeutschSafarTheme(darkTheme = darkTheme) {
         var showSplash by remember { mutableStateOf(true) }
-        val isFirebaseReady = remember(context) {
-            runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
-        }
-        var currentFirebaseUser by remember {
-            mutableStateOf(
-                if (isFirebaseReady) runCatching { Firebase.auth.currentUser }.getOrNull() else null
-            )
-        }
-        val credentialManager = remember(context) {
-            runCatching { CredentialManager.create(context) }.getOrNull()
-        }
-        val cloudRepo = remember(context) { CloudSyncRepository(context) }
-
-        DisposableEffect(isFirebaseReady) {
-            if (!isFirebaseReady) {
-                return@DisposableEffect onDispose {}
-            }
-            val auth = runCatching { Firebase.auth }.getOrNull() ?: return@DisposableEffect onDispose {}
-            val authListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
-                currentFirebaseUser = firebaseAuth.currentUser
-            }
-            auth.addAuthStateListener(authListener)
-            onDispose {
-                auth.removeAuthStateListener(authListener)
-            }
-        }
-
-        val uid = currentFirebaseUser?.uid
-        val passedUnitsCountForSync = uiState.unitProgress.values.count { it.isPassed }
-
-        LaunchedEffect(
-            uid,
-            uiState.userStats.totalXp,
-            uiState.userStats.currentStreak,
-            uiState.userStats.dailyGoalXp,
-            learnerState.activeProfile.startingLevel,
-            learnerState.activeProfile.name,
-            passedUnitsCountForSync,
-            passedA2MocksCount,
-            passedB1MocksCount
-        ) {
-            if (uid.isNullOrBlank()) return@LaunchedEffect
-            val displayName = learnerState.activeProfile.name.ifBlank {
-                currentFirebaseUser?.displayName.orEmpty().ifBlank { "Learner" }
-            }
-            cloudRepo.upsertProfile(
-                displayName = displayName,
-                email = currentFirebaseUser?.email,
-                photoUrl = currentFirebaseUser?.photoUrl?.toString(),
-                startingLevel = learnerState.activeProfile.startingLevel,
-                totalXp = uiState.userStats.totalXp,
-                currentStreak = uiState.userStats.currentStreak,
-                dailyGoalXp = uiState.userStats.dailyGoalXp,
-                passedUnitsCount = passedUnitsCountForSync,
-                passedA2Mocks = passedA2MocksCount,
-                passedB1Mocks = passedB1MocksCount
-            )
-        }
 
         val navController = rememberNavController()
         val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -355,7 +288,6 @@ private fun DeutschSafarApp(repository: ProgressRepository) {
             viewModel.clearBannerMessage()
         }
 
-        key(uid ?: "signed_out") {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.background,
@@ -658,35 +590,9 @@ private fun DeutschSafarApp(repository: ProgressRepository) {
                                 val name = learnerStore.state.value.activeProfile.name
                                 viewModel.showBannerMessage("Switched learner to $name.")
                             },
-                            onAddLearnerProfile = { name, level, email ->
-                                learnerStore.addLearnerProfile(name = name, startingLevel = level, email = email)
-                                val label = if (email.isNotBlank()) " ($email)" else ""
-                                viewModel.showBannerMessage("Registered local profile for $name$label.")
-                            },
-                            onLocalLoginByEmail = { email ->
-                                val ok = learnerStore.signInLocalByEmail(email)
-                                if (ok) {
-                                    val name = learnerStore.state.value.activeProfile.name
-                                    viewModel.showBannerMessage("Logged in to local profile: $name.")
-                                }
-                                ok
-                            },
-                            googleEmail = currentFirebaseUser?.email,
-                            googlePhotoUrl = currentFirebaseUser?.photoUrl?.toString(),
-                            onSignOutGoogle = {
-                                val cm = credentialManager
-                                if (cm != null && isFirebaseReady) {
-                                    signOutGoogle(
-                                        credentialManager = cm,
-                                        scope = appScope,
-                                        onSignOutComplete = {
-                                            currentFirebaseUser = null
-                                            viewModel.showBannerMessage("Signed out of Google account.")
-                                        }
-                                    )
-                                } else {
-                                    currentFirebaseUser = null
-                                }
+                            onAddLearnerProfile = { name, level ->
+                                learnerStore.addLearnerProfile(name = name, startingLevel = level, email = "")
+                                viewModel.showBannerMessage("Added local profile for $name.")
                             },
                             onSetDarkMode = { mode -> viewModel.setDarkModeSetting(mode) },
                             onSetDailyGoal = { goal -> viewModel.setDailyGoalXp(goal) },
@@ -819,28 +725,9 @@ private fun DeutschSafarApp(repository: ProgressRepository) {
                 }
             }
         }
-        } // end key(uid)
 
         AnimatedVisibility(
-            visible = !showSplash && isFirebaseReady && currentFirebaseUser == null,
-            exit = fadeOut(tween(320))
-        ) {
-            AuthScreen(
-                onAuthSuccess = {
-                    currentFirebaseUser = if (isFirebaseReady) {
-                        runCatching { Firebase.auth.currentUser }.getOrNull()
-                    } else null
-                    val gName = currentFirebaseUser?.displayName?.trim().orEmpty()
-                    if (gName.isNotBlank() && learnerState.activeProfile.name == "Learner") {
-                        learnerStore.updateActiveName(gName)
-                    }
-                    viewModel.showBannerMessage("Welcome${if (gName.isNotBlank()) ", $gName" else ""}! Synced with Google.")
-                }
-            )
-        }
-
-        AnimatedVisibility(
-            visible = !showSplash && (!isFirebaseReady || currentFirebaseUser != null) && !learnerState.onboardingCompleted,
+            visible = !showSplash && !learnerState.onboardingCompleted,
             exit = fadeOut(tween(320))
         ) {
             OnboardingScreen(

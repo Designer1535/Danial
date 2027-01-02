@@ -86,16 +86,47 @@ import com.example.data.course.Speaker
 import com.example.ui.components.CharacterMood
 import com.example.ui.components.LivingCharacterAvatar
 import com.example.ui.components.speakerAccentColor
+import android.util.Log
 import com.google.firebase.Firebase
+import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.QuotaExceededException
+import com.google.firebase.ai.type.RequestTimeoutException
+import com.google.firebase.ai.type.ServerException
 import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import java.util.Locale
+
+private const val CALL_TAG = "VideoCallScreen"
+private const val CALL_PRIMARY_TIMEOUT_MS = 25_000L
+private const val CALL_FALLBACK_TIMEOUT_MS = 35_000L
+private val CALL_TRANSIENT_HTTP_REGEX = Regex("\\b(?:429|503|504)\\b")
+private val CALL_NON_TRANSIENT_HTTP_REGEX = Regex("\\b(?:400|401|403)\\b")
+private val CALL_TRANSIENT_PHRASES = listOf(
+    "unavailable", "overloaded", "high demand", "resource exhausted",
+    "resource_exhausted", "quota", "rate limit", "too many requests", "deadline exceeded"
+)
+
+private fun isTransientCallAiFailure(e: Exception): Boolean {
+    if (e is RequestTimeoutException || e is QuotaExceededException) return true
+    if (e is ServerException) {
+        val msg = e.message.orEmpty().lowercase()
+        if ("app check" in msg || CALL_NON_TRANSIENT_HTTP_REGEX.containsMatchIn(msg)) return false
+        return CALL_TRANSIENT_HTTP_REGEX.containsMatchIn(msg) ||
+            CALL_TRANSIENT_PHRASES.any { it in msg }
+    }
+    return false
+}
 
 private const val MAX_CALL_SECONDS = 300 // 5-minute limit per call
 
@@ -181,6 +212,9 @@ fun VideoCallScreen(
     var showTypeDialog by remember { mutableStateOf(false) }
     var typedDraft by remember { mutableStateOf("") }
     var callStatusNote by remember { mutableStateOf<String?>(null) }
+    var lastUserMessage by remember { mutableStateOf<String?>(null) }
+    var failedUserMessage by remember { mutableStateOf<String?>(null) }
+    var activeAiJob by remember { mutableStateOf<Job?>(null) }
     val tipsCollected = remember { mutableStateListOf<String>() }
     val conversationHistory = remember { mutableStateListOf<Pair<String, String>>() }
 
@@ -191,8 +225,10 @@ fun VideoCallScreen(
     val scope = rememberCoroutineScope()
 
     fun endCall() {
+        activeAiJob?.cancel()
+        activeAiJob = null
         ttsManager.stop()
-        speechRecognizer.stopListening()
+        speechRecognizer.cancelListening()
         if (userTurns > 0) {
             onAwardXp(minOf(40, userTurns * 8), "Video call complete! +${minOf(40, userTurns * 8)} XP")
         }
@@ -200,11 +236,17 @@ fun VideoCallScreen(
     }
 
     fun startCall(partner: CallPartner) {
+        activeAiJob?.cancel()
+        activeAiJob = null
+        speechRecognizer.cancelListening()
+        ttsManager.stop()
         activePartner = partner
         secondsLeft = MAX_CALL_SECONDS
         currentGerman = partner.openingGerman
         currentEnglish = partner.openingEnglish
         latestTip = null
+        lastUserMessage = null
+        failedUserMessage = null
         userTurns = 0
         isThinking = false
         callStatusNote = null
@@ -214,74 +256,139 @@ fun VideoCallScreen(
         phase = CallPhase.ACTIVE
     }
 
+    fun beginMicListening() {
+        if (isThinking || remainingAiToday <= 0) return
+        // Stop partner TTS before starting mic so speaker audio never collides with recording.
+        ttsManager.stop()
+        callStatusNote = null
+        failedUserMessage = null
+        speechRecognizer.startListening()
+    }
+
+    fun createCallModel(partner: CallPartner, modelName: String, level: ThinkingLevel): GenerativeModel =
+        Firebase.ai.generativeModel(
+            modelName = modelName,
+            generationConfig = generationConfig {
+                thinkingConfig = thinkingConfig { thinkingLevel = level }
+                // Shared with internal thinking tokens; 1024 prevents ResponseStoppedException on gemini-4-hydrogen.
+                maxOutputTokens = 1024
+            },
+            systemInstruction = content {
+                text(
+                    """
+                    ${partner.systemPrompt}
+                    Level: ${partner.levelTag}.
+                    Reply strictly in 3 short lines:
+                    German: <1–2 short natural spoken German sentences reacting to the learner and asking a follow-up question>
+                    English: <simple English translation of your German reply>
+                    Correction: <if the learner made a German mistake, show the corrected GERMAN sentence in quotes and a very short reason; if their German was fine, write 'Perfekt! Keine Korrektur nötig.'>
+                    """.trimIndent()
+                )
+            }
+        )
+
     fun sendUserUtterance(text: String) {
         val clean = text.trim()
-        if (clean.isEmpty() || isThinking) return
+        if (clean.isEmpty()) {
+            callStatusNote = "No words captured — tap the mic and speak clearly, or type."
+            return
+        }
+        if (isThinking) return
         if (remainingAiToday <= 0) {
             callStatusNote = "Daily AI limit reached ($remainingAiToday/$dailyAiLimit). Call continues tomorrow!"
             return
         }
+        ttsManager.stop()
         isThinking = true
         callStatusNote = null
-        userTurns += 1
-        conversationHistory.add("You" to clean)
+        lastUserMessage = clean
+        failedUserMessage = null
 
         val partner = activePartner
-        val recentContext = conversationHistory.takeLast(6).joinToString("\n") { "${it.first}: ${it.second}" }
+        val promptHistory = (conversationHistory.takeLast(5) + ("You" to clean))
+            .joinToString("\n") { "${it.first}: ${it.second}" }
+        val promptText = "Conversation so far:\n$promptHistory\nReply to the learner now."
 
-        scope.launch {
-            val result = runCatching {
-                val model = Firebase.ai.generativeModel(
-                    modelName = "gemini-4-hydrogen",
-                    generationConfig = generationConfig {
-                        thinkingConfig = thinkingConfig { thinkingLevel = ThinkingLevel.LOW }
-                        maxOutputTokens = 260
-                    },
-                    systemInstruction = content {
-                        text(
-                            """
-                            ${partner.systemPrompt}
-                            Level: ${partner.levelTag}.
-                            Reply strictly in 3 short lines:
-                            German: <1–2 short spoken German sentences>
-                            English: <simple English translation>
-                            Tip: <one short simple-English grammar tip, or 'Great sentence!' if correct>
-                            """.trimIndent()
-                        )
+        activeAiJob?.cancel()
+        activeAiJob = scope.launch {
+            try {
+                val primary = createCallModel(partner, "gemini-4-hydrogen", ThinkingLevel.LOW)
+                val fallback = createCallModel(partner, "gemini-3.5-flash-lite", ThinkingLevel.MINIMAL)
+
+                suspend fun streamReply(model: GenerativeModel): String {
+                    val buffer = StringBuilder()
+                    model.generateContentStream(promptText).collect { chunk ->
+                        val delta = chunk.text
+                        if (!delta.isNullOrEmpty()) {
+                            buffer.append(delta)
+                        }
                     }
-                )
-                withTimeout(22_000L) {
-                    model.generateContent("Conversation so far:\n$recentContext\nReply to the learner now.").text.orEmpty()
+                    return buffer.toString().trim()
                 }
-            }
-            isThinking = false
-            result.onSuccess { raw ->
+
+                val raw = try {
+                    withTimeout(CALL_PRIMARY_TIMEOUT_MS) { streamReply(primary) }
+                } catch (e: TimeoutCancellationException) {
+                    currentCoroutineContext().ensureActive()
+                    Log.w(CALL_TAG, "Primary call model timed out; falling back", e)
+                    withTimeout(CALL_FALLBACK_TIMEOUT_MS) { streamReply(fallback) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (!isTransientCallAiFailure(e)) throw e
+                    Log.w(CALL_TAG, "Primary call model hit transient error; falling back", e)
+                    withTimeout(CALL_FALLBACK_TIMEOUT_MS) { streamReply(fallback) }
+                }
+
+                if (raw.isBlank()) {
+                    throw IllegalStateException("AI returned an empty reply. Please try again.")
+                }
+
                 val germanLine = Regex("German:\\s*(.+)", RegexOption.IGNORE_CASE).find(raw)?.groupValues?.get(1)?.trim()
                 val englishLine = Regex("English:\\s*(.+)", RegexOption.IGNORE_CASE).find(raw)?.groupValues?.get(1)?.trim()
-                val tipLine = Regex("Tip:\\s*(.+)", RegexOption.IGNORE_CASE).find(raw)?.groupValues?.get(1)?.trim()
+                val tipLine = Regex("(?:Correction|Tip):\\s*(.+)", RegexOption.IGNORE_CASE).find(raw)?.groupValues?.get(1)?.trim()
 
-                val finalGerman = germanLine?.takeIf { it.isNotBlank() } ?: raw.lines().firstOrNull().orEmpty().trim()
+                val finalGerman = germanLine?.takeIf { it.isNotBlank() }
+                    ?: raw.lines().firstOrNull { it.isNotBlank() }.orEmpty().trim()
                 val finalEnglish = englishLine.orEmpty()
+
+                conversationHistory.add("You" to clean)
+                conversationHistory.add(partner.speaker.displayName to finalGerman)
+                userTurns += 1
                 currentGerman = finalGerman
                 currentEnglish = finalEnglish
                 if (!tipLine.isNullOrBlank()) {
                     latestTip = tipLine
                     tipsCollected.add(tipLine)
                 }
-                conversationHistory.add(partner.speaker.displayName to finalGerman)
+                failedUserMessage = null
                 onAiTurnUsed()
                 ttsManager.speak(finalGerman, speaker = partner.speaker, slow = false)
-            }.onFailure {
-                callStatusNote = "Connection hiccup — please try speaking again."
+            } catch (e: TimeoutCancellationException) {
+                Log.e(CALL_TAG, "Video call AI timed out after fallback", e)
+                failedUserMessage = clean
+                callStatusNote = "Reply timed out — tap Retry Send below."
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(CALL_TAG, "Video call AI failed", e)
+                failedUserMessage = clean
+                callStatusNote = e.localizedMessage?.take(140)?.takeIf { it.isNotBlank() }
+                    ?: "Could not get AI reply — check internet and tap Retry Send."
+            } finally {
+                isThinking = false
+                activeAiJob = null
             }
         }
     }
 
-    // Stop audio & mic safely if user leaves VideoCallScreen
+    // Stop audio, mic, and pending AI request safely if user leaves VideoCallScreen
     DisposableEffect(Unit) {
         onDispose {
+            activeAiJob?.cancel()
+            activeAiJob = null
             ttsManager.stop()
-            speechRecognizer.stopListening()
+            speechRecognizer.cancelListening()
         }
     }
 
@@ -321,8 +428,7 @@ fun VideoCallScreen(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            callStatusNote = null
-            speechRecognizer.startListening()
+            beginMicListening()
         } else {
             callStatusNote = "Mic denied — use the keyboard icon to type in German."
         }
@@ -563,16 +669,52 @@ fun VideoCallScreen(
                             }
                         )
 
+                        val listeningPartial = (speechState as? SpeechUiState.Listening)?.partialText.orEmpty()
                         Text(
                             text = when {
                                 isThinking -> "${activePartner.speaker.displayName} is thinking…"
-                                isListening -> "Listening to your German…"
+                                isListening -> if (listeningPartial.isNotBlank()) "Hearing you… tap Stop to send" else "Listening… speak German now"
                                 isSpeaking -> "${activePartner.speaker.displayName} is speaking…"
                                 else -> "Tap the mic to reply in German"
                             },
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color.White.copy(alpha = 0.85f)
+                            color = Color.White.copy(alpha = 0.85f),
+                            textAlign = TextAlign.Center
                         )
+
+                        if (isListening && listeningPartial.isNotBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = Color(0xFF1E3A5F).copy(alpha = 0.9f),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("call_hearing_preview")
+                            ) {
+                                Text(
+                                    text = "Hearing: \"$listeningPartial\"",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.White,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                )
+                            }
+                        } else if (!lastUserMessage.isNullOrBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = Color.White.copy(alpha = 0.14f),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("call_last_user_msg")
+                            ) {
+                                Text(
+                                    text = "You: \"${lastUserMessage.orEmpty()}\"",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.White.copy(alpha = 0.92f),
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                )
+                            }
+                        }
 
                         if (showSubtitles) {
                             Surface(
@@ -605,13 +747,17 @@ fun VideoCallScreen(
                         }
 
                         if (!latestTip.isNullOrBlank()) {
+                            val correctionText = latestTip.orEmpty()
+                            val isPerfect = correctionText.contains("Perfekt", ignoreCase = true) ||
+                                correctionText.contains("Great sentence", ignoreCase = true)
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
-                                color = Color(0xFF0F4C4C).copy(alpha = 0.88f),
+                                color = if (isPerfect) Color(0xFF14532D).copy(alpha = 0.90f)
+                                else Color(0xFF0F4C4C).copy(alpha = 0.90f),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "Feedback: ${latestTip.orEmpty()}",
+                                    text = if (isPerfect) correctionText else "Korrektur: $correctionText",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = Color.White,
                                     textAlign = TextAlign.Center,
@@ -620,13 +766,27 @@ fun VideoCallScreen(
                             }
                         }
 
-                        if (!callStatusNote.isNullOrBlank()) {
+                        val currentStatus = callStatusNote
+                        if (!currentStatus.isNullOrBlank()) {
                             Text(
-                                text = callStatusNote.orEmpty(),
+                                text = currentStatus,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color(0xFFFFD54F),
                                 textAlign = TextAlign.Center
                             )
+                        }
+
+                        val pendingRetry = failedUserMessage
+                        if (!isThinking && !pendingRetry.isNullOrBlank() && remainingAiToday > 0) {
+                            OutlinedButton(
+                                onClick = { sendUserUtterance(pendingRetry) },
+                                modifier = Modifier
+                                    .height(48.dp)
+                                    .testTag("call_retry_btn"),
+                                border = BorderStroke(1.dp, Color(0xFFFFD54F))
+                            ) {
+                                Text("Retry Send", color = Color(0xFFFFD54F))
+                            }
                         }
 
                         if (isThinking) {
@@ -685,9 +845,9 @@ fun VideoCallScreen(
                                         Manifest.permission.RECORD_AUDIO
                                     ) == PackageManager.PERMISSION_GRANTED
                                     if (hasPerm) {
-                                        callStatusNote = null
-                                        speechRecognizer.startListening()
+                                        beginMicListening()
                                     } else {
+                                        ttsManager.stop()
                                         micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                                     }
                                 }

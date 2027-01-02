@@ -117,7 +117,16 @@ object FalouSpeakingData {
         }
 
         val matchedCount = feedback.count { it.matched }
-        val pct = ((matchedCount.toFloat() / targetTokens.size.toFloat()) * 100f).toInt().coerceIn(0, 100)
+        val recall = matchedCount.toFloat() / targetTokens.size.toFloat()
+        val extraWords = (spokenNormalized.size - usedIndices.size - 1).coerceAtLeast(0)
+        val pct = if (extraWords == 0) {
+            (recall * 100f).toInt().coerceIn(0, 100)
+        } else {
+            val totalSpoken = (matchedCount + extraWords).coerceAtLeast(1)
+            val precision = matchedCount.toFloat() / totalSpoken.toFloat()
+            val f1 = if (precision + recall > 0f) (2f * precision * recall) / (precision + recall) else 0f
+            (f1 * 100f).toInt().coerceIn(0, 100)
+        }
         val (title, tip) = when {
             pct >= 90 -> "Native Rhythm!" to "Amazing clarity — move to the next line."
             pct >= 70 -> "Great Speaking!" to "Clear pronunciation! Check any red words once more."

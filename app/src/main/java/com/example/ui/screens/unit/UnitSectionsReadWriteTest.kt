@@ -195,11 +195,17 @@ fun SchreibenSectionContent(
     var checked by remember { mutableStateOf(false) }
     var showModel by remember { mutableStateOf(false) }
 
-    val wordCount = draft.trim().split(Regex("\\s+")).count { it.isNotBlank() }
-    val normalizedDraft = draft.lowercase(Locale.GERMAN)
+    val draftTokens = com.example.audio.GermanWritingEvaluator.tokenize(draft)
+    val wordCount = draftTokens.size
     val matchedKeywords = task.requiredKeywords.filter { kw ->
-        normalizedDraft.contains(kw.lowercase(Locale.GERMAN))
+        com.example.audio.GermanWritingEvaluator.containsKeyword(draftTokens, kw)
     }
+    val writingEval = com.example.audio.GermanWritingEvaluator.evaluateFlat(
+        text = draft,
+        requiredKeywords = task.requiredKeywords,
+        minWords = task.minWords,
+        requireAllKeywords = true
+    )
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -299,15 +305,13 @@ fun SchreibenSectionContent(
 
                     if (checked) {
                         Spacer(modifier = Modifier.height(12.dp))
-                        val allGood = wordCount >= task.minWords && matchedKeywords.size == task.requiredKeywords.size
+                        val allGood = writingEval.passed
                         CharacterTipCard(
                             speaker = Speaker.SARA,
                             messageRomanUrdu = if (allGood) {
-                                "Excellent! You met the word count and included every required word (separable verbs + um/am). Compare your style with the model answer below!"
+                                "Excellent! You met the word count and included every required word cleanly. Compare your style with the model answer below!"
                             } else {
-                                "Nice try! Write at least ${task.minWords} words and include the missing keywords: ${
-                                    task.requiredKeywords.filterNot { matchedKeywords.contains(it) }.joinToString(", ")
-                                }."
+                                "Not quite yet: ${writingEval.reasons.joinToString(" ")}"
                             }
                         )
                     }
@@ -431,8 +435,8 @@ fun UnitTestSectionContent(
             }
         }
 
-        if (submittedScore != null) {
-            val score = submittedScore!!
+        val score = submittedScore
+        if (score != null) {
             val passed = score >= 70
             item(key = "result_card") {
                 Card(

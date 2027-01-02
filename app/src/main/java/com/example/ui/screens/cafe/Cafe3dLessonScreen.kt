@@ -246,8 +246,8 @@ fun Cafe3dLessonScreen(
 
     // Sync speaking / loading state into 3D mouth lip-sync & 2D mood
     LaunchedEffect(isSpeaking, activeSpeaker, voiceSource, use2dMode, sceneReady) {
-        if (isSpeaking && activeSpeaker != null) {
-            val sp = activeSpeaker!!
+        val sp = activeSpeaker
+        if (isSpeaking && sp != null) {
             if (sceneReady && !use2dMode) {
                 controller.setTalking(Scene3dSpec.speakerToSceneId(sp), true)
             }
@@ -606,14 +606,15 @@ fun Cafe3dLessonScreen(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                if (micPermissionNotice != null) {
+                val noticeText = micPermissionNotice
+                if (noticeText != null) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.errorContainer,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = micPermissionNotice!!,
+                            text = noticeText,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(10.dp)
@@ -845,7 +846,8 @@ fun Cafe3dLessonScreen(
                             }
                         }
 
-                        if (respondFeedback != null) {
+                        val currentRespondFeedback = respondFeedback
+                        if (currentRespondFeedback != null) {
                             val ok = respondStatus == "happy"
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
@@ -853,7 +855,7 @@ fun Cafe3dLessonScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = respondFeedback!!,
+                                    text = currentRespondFeedback,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (ok) semantic.success else MaterialTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.padding(12.dp)
@@ -988,7 +990,8 @@ fun Cafe3dLessonScreen(
                             }
                         }
 
-                        if (testAnswered && testFeedbackText != null) {
+                        val currentTestFeedback = testFeedbackText
+                        if (testAnswered && currentTestFeedback != null) {
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
                                 color = if (testWasCorrect) semantic.successContainer
@@ -996,7 +999,7 @@ fun Cafe3dLessonScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = testFeedbackText!!,
+                                    text = currentTestFeedback,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (testWasCorrect) semantic.success
                                     else MaterialTheme.colorScheme.onErrorContainer,

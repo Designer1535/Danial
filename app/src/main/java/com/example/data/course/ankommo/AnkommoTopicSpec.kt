@@ -123,10 +123,35 @@ object AnkommoChapterFlowFactory {
             else tokens.drop(tokens.size / 2) + tokens.take(tokens.size / 2).reversed()
         }
 
+        val cleanKeyword = { raw: String ->
+            raw.lowercase().split(Regex("[^a-zäöüß0-9]+")).firstOrNull { it.isNotBlank() } ?: raw.lowercase()
+        }
         val writeKeywords = listOf(
-            listOf(w0.german.lowercase().split(" ").first()),
-            listOf(w1.german.lowercase().split(" ").first(), w2.german.lowercase().split(" ").first())
+            listOf(cleanKeyword(w0.german)),
+            listOf(cleanKeyword(w1.german), cleanKeyword(w2.german)).distinct()
         )
+        val seed = spec.id.hashCode().let { if (it < 0) -it else it }
+        fun rotated(options: List<String>, correctText: String, salt: Int): Pair<List<String>, Int> {
+            val shift = (seed + salt) % options.size
+            val out = options.indices.map { i -> options[(i + shift) % options.size] }
+            val idx = out.indexOf(correctText).coerceAtLeast(0)
+            return out to idx
+        }
+
+        val (p1Opts, p1Idx) = rotated(listOf(w0.exampleEn, w1.exampleEn, w2.exampleEn), w0.exampleEn, 0)
+        val (ta1Opts, ta1Idx) = rotated(listOf(w2.exampleEn, spec.keySentenceEn, w3.exampleEn), spec.keySentenceEn, 1)
+        val (ta2Opts, ta2Idx) = rotated(
+            listOf(w1.exampleEn, "The speaker does not mention ${w1.english}.", "Nobody understands ${spec.titleGerman}."),
+            w1.exampleEn,
+            2
+        )
+        val (tb1Opts, tb1Idx) = rotated(listOf(w3.exampleEn, w0.exampleEn, w2.exampleEn), w2.exampleEn, 3)
+        val (tb2Opts, tb2Idx) = rotated(
+            listOf("Nothing was explained about ${w3.english}.", w3.exampleEn, w0.exampleEn),
+            w3.exampleEn,
+            4
+        )
+        val minWriteWords = if (spec.level == CefrLevel.A1) 5 else 6
 
         val practiceDrills = listOf(
             PracticeDrill.ListenAndChoose(
@@ -135,12 +160,8 @@ object AnkommoChapterFlowFactory {
                 speaker = spec.speaker,
                 audioGerman = w0.exampleDe,
                 promptRomanUrdu = "Listen carefully: what does this sentence mean?",
-                options = listOf(
-                    w0.exampleEn,
-                    w1.exampleEn,
-                    w2.exampleEn
-                ),
-                correctIndex = 0,
+                options = p1Opts,
+                correctIndex = p1Idx,
                 explanationRomanUrdu = "'${genderWord(w0)}' means '${w0.english}'."
             ),
             PracticeDrill.MatchingPairs(
@@ -181,12 +202,8 @@ object AnkommoChapterFlowFactory {
                 speaker = spec.speaker,
                 audioGerman = spec.keySentenceDe,
                 promptRomanUrdu = "What did ${spec.speaker.displayName} say?",
-                options = listOf(
-                    w2.exampleEn,
-                    spec.keySentenceEn,
-                    w3.exampleEn
-                ),
-                correctIndex = 1,
+                options = ta1Opts,
+                correctIndex = ta1Idx,
                 explanationRomanUrdu = "Correct: \"${spec.keySentenceDe}\" = ${spec.keySentenceEn}"
             ),
             ChapterTestItem.ReadingMcq(
@@ -194,12 +211,8 @@ object AnkommoChapterFlowFactory {
                 speaker = spec.partnerSpeaker,
                 passageGerman = "${w0.exampleDe} ${w1.exampleDe} ${spec.keySentenceDe}",
                 promptRomanUrdu = "Which statement matches the short text?",
-                options = listOf(
-                    w1.exampleEn,
-                    "The speaker does not mention ${w1.english}.",
-                    "Nobody understands ${spec.titleGerman}."
-                ),
-                correctIndex = 0,
+                options = ta2Opts,
+                correctIndex = ta2Idx,
                 explanationRomanUrdu = "The text clearly states: ${w1.exampleDe}"
             ),
             ChapterTestItem.SpeakingPromptItem(
@@ -213,9 +226,9 @@ object AnkommoChapterFlowFactory {
                 id = "${pid}_ta4",
                 speaker = Speaker.SARA,
                 promptRomanUrdu = "Write 1–2 short German sentences about '${spec.titleGerman}'. Mention '${w0.german}' and either '${w1.german}' or '${w2.german}'.",
-                hintRomanUrdu = "Example: ${w0.exampleDe}",
+                hintRomanUrdu = "Min $minWriteWords words. Example: ${w0.exampleDe}",
                 requiredKeywordsAnyGroup = writeKeywords,
-                minWords = if (spec.level == CefrLevel.A1) 4 else 6,
+                minWords = minWriteWords,
                 sampleAnswerGerman = "${w0.exampleDe} ${w1.exampleDe}",
                 explanationRomanUrdu = "Use accurate articles and keep the main verb in Position 2."
             )
@@ -227,12 +240,8 @@ object AnkommoChapterFlowFactory {
                 speaker = spec.partnerSpeaker,
                 audioGerman = w2.exampleDe,
                 promptRomanUrdu = "Listen and pick the matching meaning:",
-                options = listOf(
-                    w3.exampleEn,
-                    w0.exampleEn,
-                    w2.exampleEn
-                ),
-                correctIndex = 2,
+                options = tb1Opts,
+                correctIndex = tb1Idx,
                 explanationRomanUrdu = "'${genderWord(w2)}' means '${w2.english}'."
             ),
             ChapterTestItem.ReadingMcq(
@@ -240,12 +249,8 @@ object AnkommoChapterFlowFactory {
                 speaker = spec.speaker,
                 passageGerman = "${spec.questionDe} ${w2.exampleDe} ${w3.exampleDe}",
                 promptRomanUrdu = "What is TRUE according to the passage?",
-                options = listOf(
-                    "Nothing was explained about ${w3.english}.",
-                    w3.exampleEn,
-                    w0.exampleEn
-                ),
-                correctIndex = 1,
+                options = tb2Opts,
+                correctIndex = tb2Idx,
                 explanationRomanUrdu = "The passage says: ${w3.exampleDe}"
             ),
             ChapterTestItem.SpeakingPromptItem(
@@ -258,11 +263,11 @@ object AnkommoChapterFlowFactory {
             ChapterTestItem.WritingPromptItem(
                 id = "${pid}_tb4",
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Answer politely in German: \"${spec.questionDe}\" (use '${w0.german}' and '${w1.german}' or '${w2.german}').",
-                hintRomanUrdu = "Model: ${spec.keySentenceDe}",
+                promptRomanUrdu = "Answer politely in German: \"${spec.questionDe}\" (include '${w0.german}' and '${w2.german}' or '${w1.german}').",
+                hintRomanUrdu = "Min $minWriteWords words. Model: ${w0.exampleDe} ${w2.exampleDe}",
                 requiredKeywordsAnyGroup = writeKeywords,
-                minWords = if (spec.level == CefrLevel.A1) 4 else 6,
-                sampleAnswerGerman = spec.keySentenceDe,
+                minWords = minWriteWords,
+                sampleAnswerGerman = "${w0.exampleDe} ${w2.exampleDe}",
                 explanationRomanUrdu = "Good written responses combine clear vocabulary with clean verb placement."
             )
         )

@@ -72,6 +72,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audio.AppSoundEffects
 import com.example.audio.GermanSpeechRecognizer
 import com.example.audio.GermanTtsManager
+import com.example.audio.GermanWritingEvaluator
 import com.example.audio.SpeechUiState
 import com.example.audio.VoiceSource
 import com.example.audio.evaluateSpokenMatch
@@ -93,13 +94,12 @@ private fun formatTimer(seconds: Int): String {
 }
 
 private fun evaluateWriting(q: MockExamQuestion, text: String): Boolean {
-    val cleaned = text.trim()
-    val words = cleaned.split(Regex("\\s+")).filter { it.isNotEmpty() }
-    if (words.size < q.minWords) return false
-    if (q.requiredKeywords.isEmpty()) return true
-    val lower = cleaned.lowercase(Locale.GERMAN)
-    val hits = q.requiredKeywords.count { kw -> lower.contains(kw.lowercase(Locale.GERMAN)) }
-    return hits >= 2 || (q.requiredKeywords.size <= 2 && hits >= 1)
+    return GermanWritingEvaluator.evaluateFlat(
+        text = text,
+        requiredKeywords = q.requiredKeywords,
+        minWords = q.minWords,
+        requireAllKeywords = false
+    ).passed
 }
 
 private fun gradeMockExam(
@@ -246,14 +246,24 @@ fun MockExamSessionScreen(
         scrollState.scrollTo(0)
     }
 
-    // Capture mic transcript for the active speaking prompt
+    // Capture mic transcript or show clear error for the active speaking prompt
     LaunchedEffect(speechState, activeMicQuestionId) {
-        val result = speechState as? SpeechUiState.Result ?: return@LaunchedEffect
         val qid = activeMicQuestionId ?: return@LaunchedEffect
-        spokenTranscripts[qid] = result.transcript
-        skippedSpeakIds[qid] = false
-        speechRecognizer.reset()
-        activeMicQuestionId = null
+        when (val st = speechState) {
+            is SpeechUiState.Result -> {
+                spokenTranscripts[qid] = st.transcript
+                skippedSpeakIds[qid] = false
+                micNotice = null
+                speechRecognizer.reset()
+                activeMicQuestionId = null
+            }
+            is SpeechUiState.Error -> {
+                micNotice = st.messageRomanUrdu
+                speechRecognizer.reset()
+                activeMicQuestionId = null
+            }
+            else -> Unit
+        }
     }
 
     val micLauncher = rememberLauncherForActivityResult(
@@ -436,7 +446,8 @@ fun MockExamSessionScreen(
                         }
                     }
 
-                    if (micNotice != null) {
+                    val currentMicNotice = micNotice
+                    if (currentMicNotice != null) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.errorContainer,
@@ -445,7 +456,7 @@ fun MockExamSessionScreen(
                                 .padding(horizontal = 16.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = micNotice!!,
+                                text = currentMicNotice,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.padding(10.dp)
@@ -624,25 +635,44 @@ fun MockExamSessionScreen(
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
+                                            val activeListening = speechState as? SpeechUiState.Listening
+                                            if (activeListening != null && activeMicQuestionId == q.id) {
+                                                Text(
+                                                    text = if (activeListening.partialText.isNotBlank()) {
+                                                        "Hearing: \"${activeListening.partialText}\""
+                                                    } else {
+                                                        "Listening in German (de-DE)… speak clearly"
+                                                    },
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.primary
+                                                )
+                                            }
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                                             ) {
+                                                val isThisMicListening = activeListening != null && activeMicQuestionId == q.id
                                                 Button(
-                                                    onClick = { startMicFor(q.id) },
-                                                    enabled = speechState !is SpeechUiState.Listening,
+                                                    onClick = {
+                                                        if (isThisMicListening) {
+                                                            speechRecognizer.stopListening()
+                                                        } else {
+                                                            startMicFor(q.id)
+                                                        }
+                                                    },
+                                                    enabled = activeListening == null || isThisMicListening,
+                                                    colors = ButtonDefaults.buttonColors(
+                                                        containerColor = if (isThisMicListening) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+                                                    ),
                                                     modifier = Modifier
                                                         .weight(1f)
                                                         .height(48.dp)
                                                         .testTag("mock_mic_${q.id}"),
                                                     shape = RoundedCornerShape(12.dp)
                                                 ) {
-                                                    Icon(Icons.Rounded.Mic, contentDescription = null)
+                                                    Icon(if (isThisMicListening) Icons.Rounded.Stop else Icons.Rounded.Mic, contentDescription = null)
                                                     Spacer(modifier = Modifier.width(4.dp))
-                                                    Text(
-                                                        if (speechState is SpeechUiState.Listening && activeMicQuestionId == q.id) "Listening…"
-                                                        else "Speak"
-                                                    )
+                                                    Text(if (isThisMicListening) "Stop" else "Speak")
                                                 }
                                                 OutlinedButton(
                                                     onClick = {

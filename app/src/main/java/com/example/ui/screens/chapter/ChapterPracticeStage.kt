@@ -550,31 +550,34 @@ private fun MatchingPairsView(
     onCompleted: (mistakes: Int) -> Unit
 ) {
     val semantic = LocalSemanticColors.current
-    val germanWords = remember(drill.id) { drill.pairs.map { it.first } }
-    val urduWords = remember(drill.id) { drill.pairs.map { it.second }.shuffled() }
+    val indexedPairs = remember(drill.id) { drill.pairs.mapIndexed { idx, pair -> idx to pair } }
+    val urduOrder = remember(drill.id) { indexedPairs.shuffled() }
 
-    var selectedGerman by remember(drill.id) { mutableStateOf<String?>(null) }
-    var selectedUrdu by remember(drill.id) { mutableStateOf<String?>(null) }
-    val matchedMap = remember(drill.id) { mutableStateMapOf<String, Boolean>() }
+    var selectedGermanIdx by remember(drill.id) { mutableStateOf<Int?>(null) }
+    var selectedUrduIdx by remember(drill.id) { mutableStateOf<Int?>(null) }
+    val matchedMap = remember(drill.id) { mutableStateMapOf<Int, Boolean>() }
     var wrongFlash by remember(drill.id) { mutableStateOf(false) }
     var mistakeCount by remember(drill.id) { mutableIntStateOf(0) }
 
-    fun evaluatePair(g: String, u: String) {
-        val correctPair = drill.pairs.any { it.first == g && it.second == u }
+    fun evaluatePair(gIdx: Int, uIdx: Int) {
+        val correctPair = gIdx == uIdx || (
+            drill.pairs[gIdx].first == drill.pairs[uIdx].first &&
+                drill.pairs[gIdx].second == drill.pairs[uIdx].second
+            )
         if (correctPair) {
             wrongFlash = false
-            matchedMap[g] = true
-            ttsManager.speak(g, drill.speaker, false)
-            selectedGerman = null
-            selectedUrdu = null
+            matchedMap[gIdx] = true
+            ttsManager.speak(drill.pairs[gIdx].first, drill.speaker, false)
+            selectedGermanIdx = null
+            selectedUrduIdx = null
             if (matchedMap.size == drill.pairs.size) {
                 onCompleted(mistakeCount)
             }
         } else {
             wrongFlash = true
             mistakeCount++
-            selectedGerman = null
-            selectedUrdu = null
+            selectedGermanIdx = null
+            selectedUrduIdx = null
         }
     }
 
@@ -610,9 +613,10 @@ private fun MatchingPairsView(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                germanWords.forEach { g ->
-                    val matched = matchedMap[g] == true
-                    val selected = selectedGerman == g
+                indexedPairs.forEach { (gIdx, pair) ->
+                    val g = pair.first
+                    val matched = matchedMap[gIdx] == true
+                    val selected = selectedGermanIdx == gIdx
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -620,8 +624,8 @@ private fun MatchingPairsView(
                             .clip(RoundedCornerShape(14.dp))
                             .clickable(enabled = !matched) {
                                 wrongFlash = false
-                                selectedGerman = g
-                                selectedUrdu?.let { u -> evaluatePair(g, u) }
+                                selectedGermanIdx = gIdx
+                                selectedUrduIdx?.let { uIdx -> evaluatePair(gIdx, uIdx) }
                             },
                         color = when {
                             matched -> semantic.successContainer
@@ -651,10 +655,10 @@ private fun MatchingPairsView(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                urduWords.forEach { u ->
-                    val matchedGerman = drill.pairs.firstOrNull { it.second == u }?.first
-                    val matched = matchedGerman != null && matchedMap[matchedGerman] == true
-                    val selected = selectedUrdu == u
+                urduOrder.forEach { (uIdx, pair) ->
+                    val u = pair.second
+                    val matched = matchedMap[uIdx] == true
+                    val selected = selectedUrduIdx == uIdx
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -662,8 +666,8 @@ private fun MatchingPairsView(
                             .clip(RoundedCornerShape(14.dp))
                             .clickable(enabled = !matched) {
                                 wrongFlash = false
-                                selectedUrdu = u
-                                selectedGerman?.let { g -> evaluatePair(g, u) }
+                                selectedUrduIdx = uIdx
+                                selectedGermanIdx?.let { gIdx -> evaluatePair(gIdx, uIdx) }
                             },
                         color = when {
                             matched -> semantic.successContainer

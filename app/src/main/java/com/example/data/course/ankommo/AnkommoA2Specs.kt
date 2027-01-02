@@ -94,9 +94,9 @@ object AnkommoA2Specs {
             "Always put a comma before 'dass' and send the verb to the end.",
             "Do not confuse 'das' (article/pronoun) with 'dass' (conjunction).",
             Speaker.OMAR, Speaker.SARA, WordVisualKey.BOOK_QUESTION,
-            v("Meinung", WordGender.DIE, "opinion", "Ich finde, dass die Idee gut ist.", "I think that the idea is good.",
-              "Wahrheit", WordGender.DIE, "truth", "Ich weiß, dass du ehrlich bist.", "I know that you are honest.",
-              "Nachricht", WordGender.DIE, "news/message", "Er sagt, dass der Zug Verspätung hat.", "He says the train is delayed.",
+            v("Meinung", WordGender.DIE, "opinion", "Ich bin der Meinung, dass die Idee gut ist.", "I am of the opinion that the idea is good.",
+              "Wahrheit", WordGender.DIE, "truth", "Ich weiß, dass du die Wahrheit sagst.", "I know that you are telling the truth.",
+              "Nachricht", WordGender.DIE, "news/message", "Er schreibt eine Nachricht, dass der Zug Verspätung hat.", "He sends a message that the train is delayed.",
               "Hoffnung", WordGender.DIE, "hope", "Ich hoffe, dass alles klappt.", "I hope that everything works out."),
             "Ich bin sicher, dass du den Test bestehst.", "I am sure that you will pass the test.",
             "Glaubst du, dass das Wetter besser wird?", "Do you believe the weather will get better?"
@@ -159,9 +159,9 @@ object AnkommoA2Specs {
             "Place 'mich/dich/sich' directly after the conjugated verb in normal order.",
             "Notice preposition choice: sich freuen AUF (future) vs ÜBER (now/past).",
             Speaker.ALI, Speaker.LENA, WordVisualKey.SHOWER,
-            v("Laune", WordGender.DIE, "mood", "Ich bin heute richtig gut gelaunt.", "I am in a really good mood today.",
+            v("Laune", WordGender.DIE, "mood", "Ich habe heute richtig gute Laune.", "I am in a really good mood today.",
               "Entspannung", WordGender.DIE, "relaxation", "Nach der Arbeit brauche ich Entspannung.", "After work I need relaxation.",
-              "Plan", WordGender.DER, "plan", "Ich bereite mich auf die Reise vor.", "I prepare myself for the trip.",
+              "Plan", WordGender.DER, "plan", "Ich bereite mich auf meinen Plan für die Reise vor.", "I prepare myself for my travel plan.",
               "Treffen", WordGender.DAS, "meetup", "Ich freue mich schon auf unser Treffen.", "I am already looking forward to our meetup."),
             "Ich beeile mich, weil der Zug gleich abfährt.", "I hurry because the train departs soon.",
             "Worauf freust du dich diese Woche?", "What are you looking forward to this week?"
@@ -291,7 +291,7 @@ object AnkommoA2Specs {
             Speaker.OMAR, Speaker.HERR_WEBER, WordVisualKey.TRAIN_TRAVEL,
             v("Werkstatt", WordGender.DIE, "garage/workshop", "Das Auto steht heute in der Werkstatt.", "The car is at the garage today.",
               "Reifen", WordGender.DER, "tire", "Im Herbst wechseln wir auf Winterreifen.", "In autumn we switch to winter tires.",
-              "Parkplatz", WordGender.DER, "parking spot", "Hier darf man zwei Stunden parken.", "Here you may park for two hours.",
+              "Parkplatz", WordGender.DER, "parking spot", "Auf diesem Parkplatz darf man zwei Stunden parken.", "You may park in this parking spot for two hours.",
               "Führerschein", WordGender.DER, "driver's license", "Ich brauche einen gültigen Führerschein.", "I need a valid driver's license."),
             "Ich muss mein Auto nächste Woche reparieren lassen.", "I have to get my car repaired next week.",
             "Wie lange dauert die Reparatur ungefähr?", "Roughly how long does the repair take?"

@@ -292,10 +292,11 @@ fun ChapterFlowScreen(
                     }
 
                     ChapterStage.RESULT_PASS -> {
+                        val totalItems = chapter.testSetA.size.coerceAtLeast(1)
                         val summary = lastSummary ?: TestEvaluationSummary(
                             scorePercent = progress?.bestTestScore ?: 100,
-                            correctCount = 6,
-                            gradedCount = 6,
+                            correctCount = totalItems,
+                            gradedCount = totalItems,
                             skippedSpeechCount = 0,
                             weakTags = emptyList()
                         )
@@ -313,10 +314,11 @@ fun ChapterFlowScreen(
                     }
 
                     ChapterStage.RESULT_FAIL_RELSSON -> {
+                        val totalItems = chapter.testSetA.size.coerceAtLeast(1)
                         val summary = lastSummary ?: TestEvaluationSummary(
                             scorePercent = 50,
-                            correctCount = 3,
-                            gradedCount = 6,
+                            correctCount = totalItems / 2,
+                            gradedCount = totalItems,
                             skippedSpeechCount = 0,
                             weakTags = emptyList()
                         )

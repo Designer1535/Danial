@@ -312,7 +312,7 @@ fun StoryModeScreen(
                             )
                         }
                         IconButton(
-                            onClick = { startAdventure(currentAdventure!!) },
+                            onClick = { currentAdventure?.let { startAdventure(it) } },
                             modifier = Modifier.testTag("story_restart_btn")
                         ) {
                             Icon(

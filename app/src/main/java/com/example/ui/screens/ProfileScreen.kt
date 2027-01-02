@@ -77,11 +77,7 @@ fun ProfileScreen(
     onUpdateLearnerName: (String) -> Unit,
     onUpdateStartingLevel: (String) -> Unit,
     onSwitchLearnerProfile: (String) -> Unit,
-    onAddLearnerProfile: (name: String, startingLevel: String, email: String) -> Unit,
-    onLocalLoginByEmail: (email: String) -> Boolean = { false },
-    googleEmail: String? = null,
-    googlePhotoUrl: String? = null,
-    onSignOutGoogle: () -> Unit = {},
+    onAddLearnerProfile: (name: String, startingLevel: String) -> Unit,
     onSetDarkMode: (String) -> Unit,
     onSetDailyGoal: (Int) -> Unit,
     onUseStreakFreeze: () -> Unit,
@@ -130,14 +126,14 @@ fun ProfileScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            Icons.Rounded.CloudDone,
+                            Icons.Rounded.PhoneAndroid,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (!googleEmail.isNullOrBlank()) "Synced with Google • $googleEmail" else "Saved offline",
+                            text = "Saved locally on this device • No login required",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -174,14 +170,10 @@ fun ProfileScreen(
             item {
                 LearnerProfileAndAboutCard(
                     learnerState = learnerState,
-                    googleEmail = googleEmail,
-                    googlePhotoUrl = googlePhotoUrl,
                     onUpdateName = onUpdateLearnerName,
                     onUpdateStartLevel = onUpdateStartingLevel,
                     onSwitchProfile = onSwitchLearnerProfile,
-                    onAddProfile = onAddLearnerProfile,
-                    onLocalLoginByEmail = onLocalLoginByEmail,
-                    onSignOutGoogle = onSignOutGoogle
+                    onAddProfile = onAddLearnerProfile
                 )
             }
 

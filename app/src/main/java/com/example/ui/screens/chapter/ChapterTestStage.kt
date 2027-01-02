@@ -54,13 +54,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.audio.GermanTtsManager
+import com.example.audio.GermanWritingEvaluator
 import com.example.audio.SpeechUiState
 import com.example.audio.evaluateSpokenMatch
 import com.example.data.course.ChapterTestItem
 import com.example.data.course.WeakSkillTag
 import com.example.ui.components.AudioSpeedButtons
 import com.example.ui.theme.LocalSemanticColors
-import java.util.Locale
 
 data class TestEvaluationSummary(
     val scorePercent: Int,
@@ -209,7 +209,7 @@ fun ChapterTestStage(
                     onStopListening = onStopListening,
                     onResetSpeech = onResetSpeech,
                     locked = itemAnswered,
-                    onGraded = { passed ->
+                    onGraded = { passed, scorePct, usedTyped ->
                         gradedCount++
                         if (passed) correctCount++ else {
                             if (!weakTags.contains(current.tag)) weakTags.add(current.tag)
@@ -217,12 +217,17 @@ fun ChapterTestStage(
                                 current,
                                 "Say: ${current.romanUrduMeaning}",
                                 current.targetGerman,
-                                "Pronunciation match < 70%",
+                                if (usedTyped) "Typed match $scorePct%" else "Pronunciation match $scorePct%",
                                 current.pronunciationTip
                             )
                         }
                         itemFeedbackOk = passed
-                        itemFeedbackText = if (passed) "Great job! Clear pronunciation." else "Let's practice this sentence a bit more."
+                        val modeLabel = if (usedTyped) "Typed" else "Pronunciation"
+                        itemFeedbackText = if (passed) {
+                            "$modeLabel match $scorePct% — great job!"
+                        } else {
+                            "$modeLabel match $scorePct% (need 70%). Let's practice '${current.targetGerman}'."
+                        }
                         itemAnswered = true
                     },
                     onSkipNoPenalty = {
@@ -237,12 +242,12 @@ fun ChapterTestStage(
                     item = current,
                     locked = itemAnswered,
                     onSubmitText = { text ->
-                        val words = text.trim().split(Regex("\\s+")).count { it.isNotBlank() }
-                        val lower = text.lowercase(Locale.GERMAN)
-                        val groupsOk = current.requiredKeywordsAnyGroup.all { group ->
-                            group.any { kw -> lower.contains(kw.lowercase(Locale.GERMAN)) }
-                        }
-                        val ok = words >= current.minWords && groupsOk
+                        val result = GermanWritingEvaluator.evaluateGroups(
+                            text = text,
+                            requiredGroups = current.requiredKeywordsAnyGroup,
+                            minWords = current.minWords
+                        )
+                        val ok = result.passed
                         gradedCount++
                         if (ok) correctCount++ else {
                             if (!weakTags.contains(current.tag)) weakTags.add(current.tag)
@@ -256,9 +261,9 @@ fun ChapterTestStage(
                         }
                         itemFeedbackOk = ok
                         itemFeedbackText = if (ok) {
-                            "Well written! Sample: '${current.sampleAnswerGerman}'"
+                            "Correct! Well written (${result.wordCount} words). Sample: '${current.sampleAnswerGerman}'"
                         } else {
-                            "Use at least ${current.minWords} words and the required keywords. Sample: '${current.sampleAnswerGerman}'"
+                            "Not quite: ${result.reasons.joinToString(" ")} Sample: '${current.sampleAnswerGerman}'"
                         }
                         itemAnswered = true
                     }
@@ -423,7 +428,7 @@ private fun TestSpeakingView(
     onStopListening: () -> Unit,
     onResetSpeech: () -> Unit,
     locked: Boolean,
-    onGraded: (Boolean) -> Unit,
+    onGraded: (passed: Boolean, scorePercent: Int, usedTyped: Boolean) -> Unit,
     onSkipNoPenalty: () -> Unit
 ) {
     val context = LocalContext.current
@@ -446,8 +451,9 @@ private fun TestSpeakingView(
     }
 
     val listeningState = speechState as? SpeechUiState.Listening
-    val transcript = (speechState as? SpeechUiState.Result)?.transcript
-        ?: typedFallback.takeIf { showTypedFallback && it.isNotBlank() }
+    val spokenTranscript = (speechState as? SpeechUiState.Result)?.transcript
+    val usingTyped = spokenTranscript.isNullOrBlank() && showTypedFallback && typedFallback.isNotBlank()
+    val transcript = spokenTranscript ?: typedFallback.takeIf { showTypedFallback && it.isNotBlank() }
     val eval = if (!transcript.isNullOrBlank()) evaluateSpokenMatch(item.targetGerman, transcript) else null
     val speechError = speechState is SpeechUiState.Error || micDenied
 
@@ -527,10 +533,22 @@ private fun TestSpeakingView(
                             }
                         }
                     }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "${if (usingTyped) "Typed" else "Spoken"} match: ${eval.scorePercent}% (need 70%)",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = if (eval.scorePercent >= 70) semantic.success else MaterialTheme.colorScheme.error
+                    )
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { onResetSpeech() }) { Text("Retry") }
-                        Button(onClick = { onGraded(eval.scorePercent >= 70) }) { Text("Score Confirm") }
+                        OutlinedButton(onClick = {
+                            typedFallback = ""
+                            onResetSpeech()
+                        }) { Text("Retry") }
+                        Button(onClick = { onGraded(eval.scorePercent >= 70, eval.scorePercent, usingTyped) }) {
+                            Text("Confirm Score")
+                        }
                     }
                 }
 
@@ -595,6 +613,8 @@ private fun TestWritingView(
     onSubmitText: (String) -> Unit
 ) {
     var draft by remember(item.id) { mutableStateOf("") }
+    val semantic = LocalSemanticColors.current
+    val currentWords = GermanWritingEvaluator.tokenize(draft).size
     Text(text = item.promptRomanUrdu, style = MaterialTheme.typography.headlineSmall)
     Text(text = item.hintRomanUrdu, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
     OutlinedTextField(
@@ -606,6 +626,11 @@ private fun TestWritingView(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("test_writing_input")
+    )
+    Text(
+        text = "Words: $currentWords / ${item.minWords} minimum",
+        style = MaterialTheme.typography.labelSmall,
+        color = if (currentWords >= item.minWords) semantic.success else MaterialTheme.colorScheme.onSurfaceVariant
     )
     if (!locked) {
         Button(

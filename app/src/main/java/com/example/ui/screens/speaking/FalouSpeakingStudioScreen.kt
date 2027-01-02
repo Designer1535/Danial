@@ -273,8 +273,8 @@ fun FalouSpeakingStudioScreen(
             }
         }
 
-        if (activeScenario != null) {
-            val sc = activeScenario!!
+        val sc = activeScenario
+        if (sc != null) {
             val turn = sc.turns[activeTurnIndex.coerceIn(0, sc.turns.lastIndex)]
             Column(
                 modifier = Modifier

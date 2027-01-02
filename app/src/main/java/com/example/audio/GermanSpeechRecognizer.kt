@@ -64,10 +64,20 @@ fun evaluateSpokenMatch(targetGerman: String, spokenGerman: String): SpokenEvalu
     }
 
     val total = targetTokens.size.coerceAtLeast(1)
-    val score = ((matchedCount * 100f) / total).toInt()
+    val recall = matchedCount.toFloat() / total.toFloat()
+    val extraWords = (spokenNormalized.size - 1).coerceAtLeast(0)
+    // Allow 1 stray STT filler word with no penalty; gently penalize long unrelated stuffing.
+    val score = if (extraWords == 0) {
+        (recall * 100f).toInt()
+    } else {
+        val totalSpoken = (matchedCount + extraWords).coerceAtLeast(1)
+        val precision = matchedCount.toFloat() / totalSpoken.toFloat()
+        val f1 = if (precision + recall > 0f) (2f * precision * recall) / (precision + recall) else 0f
+        (f1 * 100f).toInt()
+    }
     return SpokenEvaluation(
         words = matches,
-        scorePercent = score,
+        scorePercent = score.coerceIn(0, 100),
         matchedCount = matchedCount,
         totalCount = targetTokens.size
     )
@@ -93,6 +103,7 @@ class GermanSpeechRecognizer(context: Context) {
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private var recognizer: SpeechRecognizer? = null
     private var pendingStartRunnable: Runnable? = null
+    private var pendingStopTimeoutRunnable: Runnable? = null
     private var lastPartialText: String = ""
 
     private val _state = MutableStateFlow<SpeechUiState>(SpeechUiState.Idle)
@@ -109,8 +120,8 @@ class GermanSpeechRecognizer(context: Context) {
             return
         }
 
-        // Cancel any previous pending start and give the audio HAL a short moment to release the mic.
-        pendingStartRunnable?.let { mainHandler.removeCallbacks(it) }
+        // Cancel any previous pending callbacks and give the audio HAL a short moment to release the mic.
+        cancelPendingCallbacks()
         val hadActiveRecognizer = recognizer != null
         destroyInternal()
         lastPartialText = ""
@@ -123,22 +134,28 @@ class GermanSpeechRecognizer(context: Context) {
                 recognizer = sr
                 sr.setRecognitionListener(object : RecognitionListener {
                     override fun onReadyForSpeech(params: Bundle?) {
-                        _state.value = SpeechUiState.Listening(lastPartialText)
+                        if (_state.value is SpeechUiState.Listening) {
+                            _state.value = SpeechUiState.Listening(lastPartialText)
+                        }
                     }
 
                     override fun onBeginningOfSpeech() {}
                     override fun onRmsChanged(rmsdB: Float) {}
                     override fun onBufferReceived(buffer: ByteArray?) {}
-                    override fun onEndOfSpeech() {}
+                    override fun onEndOfSpeech() {
+                        scheduleStopFallback(delayMs = 2200L)
+                    }
 
                     override fun onError(error: Int) {
+                        cancelStopFallback()
                         val fallback = lastPartialText.trim()
                         if (fallback.isNotBlank() &&
                             (error == SpeechRecognizer.ERROR_NO_MATCH ||
-                                error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
+                                error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ||
+                                error == SpeechRecognizer.ERROR_CLIENT)
                         ) {
-                            _state.value = SpeechUiState.Result(fallback)
                             lastPartialText = ""
+                            _state.value = SpeechUiState.Result(fallback)
                             return
                         }
                         val msg = when (error) {
@@ -152,6 +169,11 @@ class GermanSpeechRecognizer(context: Context) {
                                 "Did not hear clearly — speak closer to the mic and try again."
                             SpeechRecognizer.ERROR_RECOGNIZER_BUSY ->
                                 "Microphone was busy — tap the mic once more in a second."
+                            SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED,
+                            SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE ->
+                                "German speech pack is unavailable — install German in Google Speech settings or type."
+                            SpeechRecognizer.ERROR_CLIENT ->
+                                "Mic stopped early — tap again or type your German message."
                             else ->
                                 "Speech recognizer is not ready — please try again."
                         }
@@ -159,6 +181,7 @@ class GermanSpeechRecognizer(context: Context) {
                     }
 
                     override fun onResults(results: Bundle?) {
+                        cancelStopFallback()
                         val candidates = results
                             ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                             .orEmpty()
@@ -201,6 +224,7 @@ class GermanSpeechRecognizer(context: Context) {
                 }
                 sr.startListening(intent)
             }.onFailure {
+                cancelStopFallback()
                 _state.value = SpeechUiState.Error(
                     "Could not start microphone — please retry or type your answer."
                 )
@@ -216,14 +240,56 @@ class GermanSpeechRecognizer(context: Context) {
     }
 
     fun stopListening() {
+        if (_state.value !is SpeechUiState.Listening) return
         runCatching { recognizer?.stopListening() }
+        // Guard against OEM recognizers that hang after stopListening() without firing onResults/onError.
+        scheduleStopFallback(delayMs = 1500L)
     }
 
     fun reset() {
-        pendingStartRunnable?.let { mainHandler.removeCallbacks(it) }
-        pendingStartRunnable = null
+        cancelPendingCallbacks()
         lastPartialText = ""
         _state.value = SpeechUiState.Idle
+    }
+
+    /** Immediately stops and releases an active recognizer (e.g., when leaving a call screen). */
+    fun cancelListening() {
+        cancelPendingCallbacks()
+        lastPartialText = ""
+        destroyInternal()
+        _state.value = SpeechUiState.Idle
+    }
+
+    private fun scheduleStopFallback(delayMs: Long) {
+        cancelStopFallback()
+        val fallbackRunnable = Runnable {
+            pendingStopTimeoutRunnable = null
+            if (_state.value is SpeechUiState.Listening) {
+                val captured = lastPartialText.trim()
+                lastPartialText = ""
+                destroyInternal()
+                if (captured.isNotBlank()) {
+                    _state.value = SpeechUiState.Result(captured)
+                } else {
+                    _state.value = SpeechUiState.Error(
+                        "No speech heard — tap the mic again or use the keyboard."
+                    )
+                }
+            }
+        }
+        pendingStopTimeoutRunnable = fallbackRunnable
+        mainHandler.postDelayed(fallbackRunnable, delayMs)
+    }
+
+    private fun cancelStopFallback() {
+        pendingStopTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
+        pendingStopTimeoutRunnable = null
+    }
+
+    private fun cancelPendingCallbacks() {
+        pendingStartRunnable?.let { mainHandler.removeCallbacks(it) }
+        pendingStartRunnable = null
+        cancelStopFallback()
     }
 
     private fun destroyInternal() {
@@ -233,8 +299,7 @@ class GermanSpeechRecognizer(context: Context) {
     }
 
     fun destroy() {
-        pendingStartRunnable?.let { mainHandler.removeCallbacks(it) }
-        pendingStartRunnable = null
+        cancelPendingCallbacks()
         lastPartialText = ""
         destroyInternal()
     }

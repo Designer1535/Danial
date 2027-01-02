@@ -27,7 +27,7 @@ object AnkommoB1Specs {
             "Relative pronouns agree in gender/number with the noun and take case from the relative clause.",
             "Keep the relative verb strictly at the end after the pronoun.",
             Speaker.SARA, Speaker.HERR_WEBER, WordVisualKey.BOOK_QUESTION,
-            v("Verfassung", WordGender.DIE, "constitution", "Das Grundgesetz schützt die Menschenwürde.", "The Basic Law protects human dignity.",
+            v("Verfassung", WordGender.DIE, "constitution", "Die Verfassung schützt die Menschenwürde.", "The constitution protects human dignity.",
               "Pflicht", WordGender.DIE, "duty", "Steuern zu zahlen ist eine Bürgerpflicht.", "Paying taxes is a civic duty.",
               "Wahl", WordGender.DIE, "election", "Bürger nehmen an demokratischen Wahlen teil.", "Citizens participate in democratic elections.",
               "Staatsbürgerschaft", WordGender.DIE, "citizenship", "Für die Einbürgerung braucht man B1.", "B1 is needed for citizenship."),

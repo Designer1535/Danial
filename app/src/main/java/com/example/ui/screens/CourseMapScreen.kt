@@ -153,6 +153,9 @@ fun CourseMapScreen(
     val falcoPainter = if (LocalInspectionMode.current) {
         painterResource(R.drawable.ic_falcon_mascot)
     } else null
+    val developerPainter = if (LocalInspectionMode.current) {
+        painterResource(R.drawable.img_developer_danial)
+    } else null
 
     Column(
         modifier = modifier
@@ -308,6 +311,52 @@ fun CourseMapScreen(
                                     .fillMaxWidth()
                                     .testTag("hero_start_a2_1_btn")
                             )
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("dashboard_developer_badge")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    AsyncImage(
+                                        model = R.drawable.img_developer_danial,
+                                        contentDescription = "Danial Ahmad, developer of Falcon Deutsch",
+                                        placeholder = developerPainter,
+                                        error = developerPainter,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(CircleShape)
+                                            .border(
+                                                width = 2.dp,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                shape = CircleShape
+                                            )
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "Developed by Danial Ahmad",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = "Falcon Deutsch • A1 to B2",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
