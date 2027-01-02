@@ -173,7 +173,7 @@ fun ChapterTestStage(
                             )
                         }
                         itemFeedbackOk = ok
-                        itemFeedbackText = if (ok) "Durust! ${current.explanationRomanUrdu}" else "Ghalat: ${current.explanationRomanUrdu}"
+                        itemFeedbackText = if (ok) "Correct! ${current.explanationRomanUrdu}" else "Not quite: ${current.explanationRomanUrdu}"
                         itemAnswered = true
                     }
                 )
@@ -195,7 +195,7 @@ fun ChapterTestStage(
                             )
                         }
                         itemFeedbackOk = ok
-                        itemFeedbackText = if (ok) "Durust! ${current.explanationRomanUrdu}" else "Ghalat: ${current.explanationRomanUrdu}"
+                        itemFeedbackText = if (ok) "Correct! ${current.explanationRomanUrdu}" else "Not quite: ${current.explanationRomanUrdu}"
                         itemAnswered = true
                     }
                 )
@@ -214,20 +214,20 @@ fun ChapterTestStage(
                             if (!weakTags.contains(current.tag)) weakTags.add(current.tag)
                             onWrongTestItem(
                                 current,
-                                "Bolen: ${current.romanUrduMeaning}",
+                                "Say: ${current.romanUrduMeaning}",
                                 current.targetGerman,
                                 "Pronunciation match < 70%",
                                 current.pronunciationTip
                             )
                         }
                         itemFeedbackOk = passed
-                        itemFeedbackText = if (passed) "Shabash! Saaf awaz." else "Is jumle ki thori aur practice karein."
+                        itemFeedbackText = if (passed) "Great job! Clear pronunciation." else "Let's practice this sentence a bit more."
                         itemAnswered = true
                     },
                     onSkipNoPenalty = {
                         skippedSpeechCount++
                         itemFeedbackOk = true
-                        itemFeedbackText = "Speech question skip kiya gaya — aapke marks nahi kate!"
+                        itemFeedbackText = "Speaking question skipped — no marks lost!"
                         itemAnswered = true
                     }
                 )
@@ -249,15 +249,15 @@ fun ChapterTestStage(
                                 current,
                                 current.promptRomanUrdu,
                                 current.sampleAnswerGerman,
-                                text.ifBlank { "(khali)" },
+                                text.ifBlank { "(empty)" },
                                 current.explanationRomanUrdu
                             )
                         }
                         itemFeedbackOk = ok
                         itemFeedbackText = if (ok) {
-                            "Bohat khoob! Sample: '${current.sampleAnswerGerman}'"
+                            "Well written! Sample: '${current.sampleAnswerGerman}'"
                         } else {
-                            "Kam az kam ${current.minWords} alfaaz aur zaroori keywords shamil karein. Sample: '${current.sampleAnswerGerman}'"
+                            "Use at least ${current.minWords} words and the required keywords. Sample: '${current.sampleAnswerGerman}'"
                         }
                         itemAnswered = true
                     }
@@ -309,7 +309,7 @@ fun ChapterTestStage(
                     .testTag("test_next_btn"),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Text(if (index < items.lastIndex) "Agla Sawal" else "Result Dekhein")
+                Text(if (index < items.lastIndex) "Next Question" else "See Results")
                 Spacer(modifier = Modifier.width(6.dp))
                 Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null)
             }
@@ -331,8 +331,8 @@ private fun TestListeningView(
     Text(text = item.promptRomanUrdu, style = MaterialTheme.typography.headlineSmall)
     AudioSpeedButtons(
         isActive = false,
-        normalLabel = "Sunain",
-        slowLabel = "Ahista",
+        normalLabel = "Listen",
+        slowLabel = "Slow",
         onPlayNormal = { ttsManager.speak(item.audioGerman, item.speaker, false) },
         onPlaySlow = { ttsManager.speak(item.audioGerman, item.speaker, true) },
         onStop = { ttsManager.stop() }
@@ -448,15 +448,15 @@ private fun TestSpeakingView(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text("Sprechen: Yeh jumla bolein", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text("Speaking: Say this sentence", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.height(6.dp))
             Text(item.targetGerman, style = MaterialTheme.typography.headlineSmall)
             Text(item.romanUrduMeaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(modifier = Modifier.height(10.dp))
             AudioSpeedButtons(
                 isActive = false,
-                normalLabel = "Sunain",
-                slowLabel = "Ahista",
+                normalLabel = "Listen",
+                slowLabel = "Slow",
                 onPlayNormal = { ttsManager.speak(item.targetGerman, item.speaker, false) },
                 onPlaySlow = { ttsManager.speak(item.targetGerman, item.speaker, true) },
                 onStop = { ttsManager.stop() }
@@ -483,7 +483,7 @@ private fun TestSpeakingView(
                 ) {
                     Icon(if (isListening) Icons.Rounded.Stop else Icons.Rounded.Mic, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(if (isListening) "Sun raha hoon..." else "Mic Daba Kar Bolein")
+                    Text(if (isListening) "Listening..." else "Tap Mic & Speak")
                 }
 
                 if (eval != null) {
@@ -516,7 +516,7 @@ private fun TestSpeakingView(
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = (speechState as? SpeechUiState.Error)?.messageRomanUrdu
-                            ?: "Microphone nahi chala — aap retry ya bina marks khoey skip kar sakte hain.",
+                            ?: "Microphone unavailable — you can retry or skip with no penalty.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -543,7 +543,7 @@ private fun TestSpeakingView(
                             .fillMaxWidth()
                             .testTag("test_speak_skip_fallback_btn")
                     ) {
-                        Text("Speech Masla? Skip Karein (No Marks Lost)")
+                        Text("Can't speak now? Skip (No Penalty)")
                     }
                 }
             }
@@ -564,7 +564,7 @@ private fun TestWritingView(
         value = draft,
         onValueChange = { draft = it },
         enabled = !locked,
-        label = { Text("Yahan German mein likhein...") },
+        label = { Text("Type your answer in German...") },
         minLines = 3,
         modifier = Modifier
             .fillMaxWidth()
@@ -579,7 +579,7 @@ private fun TestWritingView(
                 .height(50.dp)
                 .testTag("test_writing_submit_btn")
         ) {
-            Text("Jawab Check Karein")
+            Text("Check Answer")
         }
     }
 }

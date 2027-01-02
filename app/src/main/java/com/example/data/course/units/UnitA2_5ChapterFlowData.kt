@@ -18,7 +18,7 @@ object UnitA2_5ChapterFlowData {
         unitId = "A2_5",
         code = "A2-5",
         titleGerman = "Arbeit & Beruf",
-        subtitleRomanUrdu = "Office emails, pichle kaam aur Herr Weber se guftagu",
+        subtitleRomanUrdu = "Office emails, past tasks, and talking with Mr. Weber",
         nextUnitTitle = "A2-6: Reisen & Verkehr",
 
         learnWords = listOf(
@@ -28,10 +28,10 @@ object UnitA2_5ChapterFlowData {
                 german = "Besprechung",
                 gender = WordGender.DIE,
                 plural = "die Besprechungen",
-                romanUrduMeaning = "meeting / office guftagu",
+                romanUrduMeaning = "meeting",
                 exampleGerman = "Um zehn Uhr hatten wir eine wichtige Besprechung.",
-                exampleRomanUrdu = "10 baje hamari ek ahem meeting thi.",
-                characterReactionRomanUrdu = "Herr Weber: Germany mein 'Besprechung' aur 'Meeting' dono bol sakte hain.",
+                exampleRomanUrdu = "At ten o'clock we had an important meeting.",
+                characterReactionRomanUrdu = "Herr Weber: In Germany you can say both 'Besprechung' and 'Meeting'.",
                 visualKey = WordVisualKey.OFFICE_MEETING
             ),
             LearnWordSlide(
@@ -40,10 +40,10 @@ object UnitA2_5ChapterFlowData {
                 german = "Kollege",
                 gender = WordGender.DER,
                 plural = "die Kollegen",
-                romanUrduMeaning = "saathi mulazim (colleague)",
+                romanUrduMeaning = "colleague (coworker)",
                 exampleGerman = "Mein Kollege hat mir beim Projekt geholfen.",
-                exampleRomanUrdu = "Mere saathi ne project mein meri madad ki.",
-                characterReactionRomanUrdu = "Sara: Khatoon colleague ke liye 'die Kollegin' use karein!",
+                exampleRomanUrdu = "My colleague helped me with the project.",
+                characterReactionRomanUrdu = "Sara: For a female colleague, use 'die Kollegin'!",
                 visualKey = WordVisualKey.OFFICE_MEETING
             ),
             LearnWordSlide(
@@ -52,20 +52,20 @@ object UnitA2_5ChapterFlowData {
                 german = "Aufgabe",
                 gender = WordGender.DIE,
                 plural = "die Aufgaben",
-                romanUrduMeaning = "kaam / task / zimmedari",
+                romanUrduMeaning = "task / responsibility",
                 exampleGerman = "Ich habe alle Aufgaben pünktlich erledigt.",
-                exampleRomanUrdu = "Maine saare kaam waqt par poore kar liye.",
-                characterReactionRomanUrdu = "Herr Weber: 'erledigen' office email mein bohat professional verb hai!",
+                exampleRomanUrdu = "I finished all tasks on time.",
+                characterReactionRomanUrdu = "Herr Weber: 'erledigen' is a very professional verb for office emails!",
                 visualKey = WordVisualKey.WORK_EMAIL
             ),
             LearnWordSlide(
                 id = "a2_5_email",
                 speaker = Speaker.SARA,
                 german = "E-Mail schreiben",
-                romanUrduMeaning = "email likhna",
+                romanUrduMeaning = "to write an email",
                 exampleGerman = "Gestern habe ich eine E-Mail an den Kunden geschrieben.",
-                exampleRomanUrdu = "Kal maine client ko ek email likhi.",
-                characterReactionRomanUrdu = "Sara: Formal email 'Sehr geehrter Herr Weber,' se shuru aur 'Mit freundlichen Grüßen' par khatam!",
+                exampleRomanUrdu = "Yesterday I wrote an email to the client.",
+                characterReactionRomanUrdu = "Sara: Formal emails start with 'Sehr geehrter Herr Weber,' and end with 'Mit freundlichen Grüßen'!",
                 visualKey = WordVisualKey.WORK_EMAIL
             ),
             LearnWordSlide(
@@ -74,10 +74,10 @@ object UnitA2_5ChapterFlowData {
                 german = "Überstunden",
                 gender = WordGender.DIE,
                 plural = "Plural",
-                romanUrduMeaning = "extra working hours (overtime)",
+                romanUrduMeaning = "overtime (extra working hours)",
                 exampleGerman = "Am Montag musste Ali zwei Überstunden machen.",
-                exampleRomanUrdu = "Peer ko Ali ko do ghantay overtime lagana para.",
-                characterReactionRomanUrdu = "Ali: Overtime ke liye 'Überstunden machen' ya 'abbauen' (chhutti lena) bolte hain.",
+                exampleRomanUrdu = "On Monday Ali had to work two hours of overtime.",
+                characterReactionRomanUrdu = "Ali: Say 'Überstunden machen' (work overtime) or 'abbauen' (take time off for it).",
                 visualKey = WordVisualKey.PUNCTUAL_WATCH
             ),
             LearnWordSlide(
@@ -86,10 +86,10 @@ object UnitA2_5ChapterFlowData {
                 german = "Urlaub",
                 gender = WordGender.DER,
                 plural = "die Urlaube",
-                romanUrduMeaning = "chhuttiyan (vacation)",
+                romanUrduMeaning = "vacation / paid leave",
                 exampleGerman = "Nächsten Monat nehme ich eine Woche Urlaub.",
-                exampleRomanUrdu = "Agle mahine main ek hafte ki chhutti le raha hoon.",
-                characterReactionRomanUrdu = "Sara: 'Urlaub' = lambi chhutti (vacation). Weekend ko 'Wochenende' kehte hain.",
+                exampleRomanUrdu = "Next month I am taking one week of vacation.",
+                characterReactionRomanUrdu = "Sara: 'Urlaub' = longer vacation. The weekend is called 'Wochenende'.",
                 visualKey = WordVisualKey.SOFA_EVENING
             )
         ),
@@ -97,38 +97,38 @@ object UnitA2_5ChapterFlowData {
         grammarTip = ShortGrammarTip(
             id = "a2_5_tip_perfekt",
             speaker = Speaker.SARA,
-            title = "Perfekt (Past Tense bolchal) + war/hatte",
-            oneLineIdeaRomanUrdu = "Guzra hua waqt batane ke liye 'haben/sein' position 2 par aur Partizip II (ge-...-t / ge-...-en) sentence ke aakhir mein!",
+            title = "Perfekt (Spoken Past Tense) + war/hatte",
+            oneLineIdeaRomanUrdu = "To talk about the past, put 'haben/sein' in position 2 and the Partizip II (ge-...-t / ge-...-en) at the end of the sentence!",
             formula = "haben + gemacht / geschrieben   •   sein + gegangen / gefahren   •   war / hatte",
             examples = listOf(
-                GrammarExample("Ich habe die E-Mail schon geschickt.", "habe ... geschickt", "Maine email pehle hi bhej di hai."),
-                GrammarExample("Ali ist pünktlich ins Büro gekommen.", "ist ... gekommen", "Ali waqt par office aaya."),
-                GrammarExample("Gestern war ich sehr müde.", "war (sein past)", "Kal main bohat thaka hua tha.")
+                GrammarExample("Ich habe die E-Mail schon geschickt.", "habe ... geschickt", "I have already sent the email."),
+                GrammarExample("Ali ist pünktlich ins Büro gekommen.", "ist ... gekommen", "Ali arrived at the office on time."),
+                GrammarExample("Gestern war ich sehr müde.", "war (sein past)", "Yesterday I was very tired.")
             ),
-            commonMistakeRomanUrdu = "Ghalat: 'Ich habe nach Berlin gegangen.'  •  Sahih: 'Ich BIN nach Berlin gegangen.' (movement ke saath SEIN!)"
+            commonMistakeRomanUrdu = "Wrong: 'Ich habe nach Berlin gegangen.'  •  Right: 'Ich BIN nach Berlin gegangen.' (use SEIN for movement verbs!)"
         ),
 
-        dialogueTitle = "Ali Aur Herr Weber Ki Subah Ki Baat",
+        dialogueTitle = "Ali and Mr. Weber's Morning Check-In",
         dialogueLines = listOf(
             DialogueLine(
                 speaker = Speaker.HERR_WEBER,
                 german = "Guten Morgen, Ali! Haben Sie die E-Mail an den Kunden geschickt?",
-                romanUrdu = "Subah bakhair Ali! Kya aapne client ko email bhej di?"
+                romanUrdu = "Good morning, Ali! Did you send the email to the client?"
             ),
             DialogueLine(
                 speaker = Speaker.ALI,
                 german = "Ja, Herr Weber. Ich habe sie gestern Abend erledigt.",
-                romanUrdu = "Jee Herr Weber. Maine woh kal shaam ko hi mukammal kar li thi."
+                romanUrdu = "Yes, Mr. Weber. I finished it yesterday evening."
             ),
             DialogueLine(
                 speaker = Speaker.HERR_WEBER,
                 german = "Sehr gut! Die Besprechung war wirklich erfolgreich.",
-                romanUrdu = "Bohat acha! Meeting waqai kamyab rahi."
+                romanUrdu = "Very good! The meeting was really successful."
             ),
             DialogueLine(
                 speaker = Speaker.ALI,
                 german = "Danke! Mein Kollege hat mir auch sehr geholfen.",
-                romanUrdu = "Shukriya! Mere colleague ne bhi meri bohat madad ki."
+                romanUrdu = "Thank you! My colleague also helped me a lot."
             )
         ),
 
@@ -138,50 +138,50 @@ object UnitA2_5ChapterFlowData {
                 tag = WeakSkillTag.HOEREN,
                 speaker = Speaker.HERR_WEBER,
                 audioGerman = "Ich habe alle Aufgaben schon erledigt.",
-                promptRomanUrdu = "Herr Weber ne kya kaha?",
-                options = listOf("Saare kaam ho gaye", "Abhi kaam shuru nahi hua", "Kal meeting hai"),
+                promptRomanUrdu = "What did Mr. Weber say?",
+                options = listOf("All tasks are already done", "Work has not started yet", "There is a meeting tomorrow"),
                 correctIndex = 0,
-                explanationRomanUrdu = "'schon erledigt' = pehle hi poora kar liya."
+                explanationRomanUrdu = "'schon erledigt' = already completed."
             ),
             PracticeDrill.TapTheWords(
                 id = "a2_5_p_t1",
                 tag = WeakSkillTag.GRAMMAR,
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Perfekt jumla banayein: 'Maine ek email likhi hai.'",
+                promptRomanUrdu = "Build the Perfekt sentence: 'I wrote an email.'",
                 targetSentenceTokens = listOf("Ich", "habe", "eine", "E-Mail", "geschrieben"),
                 wordBank = listOf("geschrieben", "habe", "E-Mail", "Ich", "bin", "eine"),
-                explanationRomanUrdu = "'schreiben' ka Perfekt 'habe ... geschrieben' hai (sein nahi!)."
+                explanationRomanUrdu = "The Perfekt form of 'schreiben' is 'habe ... geschrieben' (not 'bin')."
             ),
             PracticeDrill.MatchingPairs(
                 id = "a2_5_p_m1",
                 tag = WeakSkillTag.VOCAB,
                 speaker = Speaker.ALI,
-                promptRomanUrdu = "Office alfaaz milayein:",
+                promptRomanUrdu = "Match the office words:",
                 pairs = listOf(
                     "die Besprechung" to "meeting",
-                    "der Kollege" to "saathi mulazim",
-                    "die Aufgabe" to "task / kaam",
-                    "der Urlaub" to "chhuttiyan"
+                    "der Kollege" to "colleague",
+                    "die Aufgabe" to "task",
+                    "der Urlaub" to "vacation"
                 ),
-                explanationRomanUrdu = "Shabash! Yeh alfaaz German office mein roz istemal hote hain."
+                explanationRomanUrdu = "Nice work! These words are used every day in German offices."
             ),
             PracticeDrill.RepeatAfterCharacter(
                 id = "a2_5_p_s1",
                 tag = WeakSkillTag.SPRECHEN,
                 speaker = Speaker.ALI,
                 targetGerman = "Ich bin pünktlich ins Büro gekommen.",
-                romanUrduMeaning = "Main waqt par office aaya.",
-                tipRomanUrdu = "Movement verb 'kommen' ke saath hamesha 'bin' use karein!"
+                romanUrduMeaning = "I arrived at the office on time.",
+                tipRomanUrdu = "Always use 'bin' with the movement verb 'kommen'!"
             ),
             PracticeDrill.ListenAndChoose(
                 id = "a2_5_p_l2",
                 tag = WeakSkillTag.HOEREN,
                 speaker = Speaker.ALI,
                 audioGerman = "Gestern musste ich zwei Überstunden machen.",
-                promptRomanUrdu = "Ali ko kal kya karna para?",
-                options = listOf("2 ghantay overtime", "Doctor ke paas jaana", "Chhutti lena"),
+                promptRomanUrdu = "What did Ali have to do yesterday?",
+                options = listOf("2 hours of overtime", "Go to the doctor", "Take a day off"),
                 correctIndex = 0,
-                explanationRomanUrdu = "'zwei Überstunden machen' = do ghantay extra kaam karna."
+                explanationRomanUrdu = "'zwei Überstunden machen' = work two extra hours."
             )
         ),
 
@@ -190,41 +190,41 @@ object UnitA2_5ChapterFlowData {
                 id = "a2_5_ta_h1",
                 speaker = Speaker.HERR_WEBER,
                 audioGerman = "Unser Team hatte am Dienstag ein langes Meeting.",
-                promptRomanUrdu = "Hören: Lambi meeting kab thi?",
-                options = listOf("Peer ko", "Mangal ko", "Budh ko"),
+                promptRomanUrdu = "Listening: When was the long meeting?",
+                options = listOf("Monday", "Tuesday", "Wednesday"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'am Dienstag' = Mangal ko!"
+                explanationRomanUrdu = "'am Dienstag' = on Tuesday!"
             ),
             ChapterTestItem.ListeningMcq(
                 id = "a2_5_ta_h2",
                 speaker = Speaker.SARA,
                 audioGerman = "Im Juli nimmt Ali zwei Wochen Urlaub.",
-                promptRomanUrdu = "Hören: Ali July mein kitne hafte chhutti lega?",
-                options = listOf("1 hafta", "2 hafte", "3 hafte"),
+                promptRomanUrdu = "Listening: How many weeks of vacation is Ali taking in July?",
+                options = listOf("1 week", "2 weeks", "3 weeks"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'zwei Wochen Urlaub' = do hafte ki chhutti."
+                explanationRomanUrdu = "'zwei Wochen Urlaub' = two weeks of vacation."
             ),
             ChapterTestItem.SpeakingPromptItem(
                 id = "a2_5_ta_s1",
                 speaker = Speaker.ALI,
                 targetGerman = "Ich habe die E-Mail schon geschickt.",
-                romanUrduMeaning = "Maine email pehle hi bhej di hai.",
+                romanUrduMeaning = "I have already sent the email.",
                 pronunciationTip = "'geschickt' = ge-shikt."
             ),
             ChapterTestItem.ReadingMcq(
                 id = "a2_5_ta_l1",
                 speaker = Speaker.HERR_WEBER,
                 passageGerman = "Sehr geehrte Kolleginnen und Kollegen, die Besprechung am Freitag beginnt nicht um 10 Uhr, sondern erst um 14 Uhr in Raum 3B.",
-                promptRomanUrdu = "Lesen: Jummay ki meeting ab kitne baje hogi?",
-                options = listOf("Subah 10 baje", "Dopeher 2 baje (14 Uhr)", "Shaam 4 baje"),
+                promptRomanUrdu = "Reading: What time will Friday's meeting start now?",
+                options = listOf("10 AM", "2 PM (14 Uhr)", "4 PM"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'erst um 14 Uhr' = dopeher 2 baje."
+                explanationRomanUrdu = "'erst um 14 Uhr' = not until 2 PM."
             ),
             ChapterTestItem.WritingPromptItem(
                 id = "a2_5_ta_w1",
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Schreiben: Perfekt mein likhein ke aapne kal kya kaam kiya.",
-                hintRomanUrdu = "Shamil karein: 'ich', 'habe'/'bin' aur 'gemacht'/'geschrieben'/'gekommen' (min 4 alfaaz).",
+                promptRomanUrdu = "Writing: Write in Perfekt what work you did yesterday.",
+                hintRomanUrdu = "Include: 'ich', 'habe'/'bin', and 'gemacht'/'geschrieben'/'gekommen' (min 4 words).",
                 requiredKeywordsAnyGroup = listOf(
                     listOf("ich"),
                     listOf("habe", "bin"),
@@ -232,7 +232,7 @@ object UnitA2_5ChapterFlowData {
                 ),
                 minWords = 4,
                 sampleAnswerGerman = "Gestern habe ich viel gearbeitet.",
-                explanationRomanUrdu = "Perfekt: haben/sein position 2 par, Partizip II sentence ke end mein."
+                explanationRomanUrdu = "Perfekt: haben/sein in position 2, Partizip II at the end of the sentence."
             )
         ),
 
@@ -241,41 +241,41 @@ object UnitA2_5ChapterFlowData {
                 id = "a2_5_tb_h1",
                 speaker = Speaker.ALI,
                 audioGerman = "Mein Kollege hat mir gestern beim Projekt geholfen.",
-                promptRomanUrdu = "Hören: Ali ki madad kis ne ki?",
-                options = listOf("Uss ke colleague ne", "Doctor ne", "Dukandar ne"),
+                promptRomanUrdu = "Listening: Who helped Ali yesterday?",
+                options = listOf("His colleague", "The doctor", "A shopkeeper"),
                 correctIndex = 0,
-                explanationRomanUrdu = "'Mein Kollege hat mir ... geholfen' = saathi ne madad ki."
+                explanationRomanUrdu = "'Mein Kollege hat mir ... geholfen' = my colleague helped me."
             ),
             ChapterTestItem.ListeningMcq(
                 id = "a2_5_tb_h2",
                 speaker = Speaker.SARA,
                 audioGerman = "Letzte Woche war ich in München auf Dienstreise.",
-                promptRomanUrdu = "Hören: Pichle hafte Sara kahan thi?",
+                promptRomanUrdu = "Listening: Where was Sara last week?",
                 options = listOf("Hamburg", "Munich (München)", "Berlin"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'in München auf Dienstreise' = Munich business trip par."
+                explanationRomanUrdu = "'in München auf Dienstreise' = on a business trip in Munich."
             ),
             ChapterTestItem.SpeakingPromptItem(
                 id = "a2_5_tb_s1",
                 speaker = Speaker.HERR_WEBER,
                 targetGerman = "Vielen Dank für Ihre schnelle Antwort.",
-                romanUrduMeaning = "Aapke jaldi jawab ka bohat shukriya.",
-                pronunciationTip = "Professional email aur call mein yeh golden sentence hai!"
+                romanUrduMeaning = "Thank you very much for your quick reply.",
+                pronunciationTip = "This is a golden phrase for professional emails and calls!"
             ),
             ChapterTestItem.ReadingMcq(
                 id = "a2_5_tb_l1",
                 speaker = Speaker.ALI,
                 passageGerman = "Hallo Ali, kannst du heute bitte das Protokoll schreiben? Ich bin ab 13 Uhr im Urlaub. Viele Grüße, Anna",
-                promptRomanUrdu = "Lesen: Anna dopeher 1 baje se kahan ja rahi hai?",
-                options = listOf("Chhutti (Urlaub) par", "Meeting mein", "Ghar shift kar rahi hai"),
+                promptRomanUrdu = "Reading: Where is Anna starting at 1 PM?",
+                options = listOf("On vacation (Urlaub)", "In a meeting", "Moving house"),
                 correctIndex = 0,
-                explanationRomanUrdu = "'ab 13 Uhr im Urlaub' = 1 baje se vacation par."
+                explanationRomanUrdu = "'ab 13 Uhr im Urlaub' = on vacation from 1 PM."
             ),
             ChapterTestItem.WritingPromptItem(
                 id = "a2_5_tb_w1",
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Schreiben: Likhein ke aap kal kahan gaye thay ya kya kar rahe thay ('war' ya 'bin ... gegangen/gefahren').",
-                hintRomanUrdu = "Shamil karein: 'ich', 'war'/'bin' (min 4 alfaaz).",
+                promptRomanUrdu = "Writing: Write where you were or went yesterday (using 'war' or 'bin ... gegangen/gefahren').",
+                hintRomanUrdu = "Include: 'ich' and 'war'/'bin' (min 4 words).",
                 requiredKeywordsAnyGroup = listOf(
                     listOf("ich"),
                     listOf("war", "bin", "hatte"),
@@ -283,7 +283,7 @@ object UnitA2_5ChapterFlowData {
                 ),
                 minWords = 4,
                 sampleAnswerGerman = "Gestern war ich im Büro.",
-                explanationRomanUrdu = "'war' = tha/thi, 'hatte' = rakhta tha!"
+                explanationRomanUrdu = "'war' = was, 'hatte' = had!"
             )
         ),
 
@@ -292,52 +292,52 @@ object UnitA2_5ChapterFlowData {
                 tag = WeakSkillTag.GRAMMAR,
                 speaker = Speaker.SARA,
                 title = "Perfekt Quick Fix: haben vs sein",
-                explanationRomanUrdu = "Jagah badalne (gehen, fahren, kommen) wale verbs ke saath SEIN! Baaqi aksar HABEN!",
+                explanationRomanUrdu = "Movement verbs (gehen, fahren, kommen) take SEIN! Most other verbs take HABEN!",
                 newExamples = listOf(
-                    GrammarExample("Ich habe Deutsch gelernt.", "habe ... gelernt", "Maine German seekhi."),
-                    GrammarExample("Wir sind früh nach Hause gefahren.", "sind ... gefahren", "Hum jaldi ghar gaye.")
+                    GrammarExample("Ich habe Deutsch gelernt.", "habe ... gelernt", "I learned German."),
+                    GrammarExample("Wir sind früh nach Hause gefahren.", "sind ... gefahren", "We drove home early.")
                 ),
-                quickTipRomanUrdu = "'war' (sein) aur 'hatte' (haben) seedhe Präteritum mein use hote hain."
+                quickTipRomanUrdu = "'war' (sein) and 'hatte' (haben) are used directly in simple past."
             ),
             WeakSkillTag.HOEREN to ReLessonCard(
                 tag = WeakSkillTag.HOEREN,
                 speaker = Speaker.HERR_WEBER,
-                title = "Hören Quick Fix: Office Days",
-                explanationRomanUrdu = "Montag, Dienstag (Mangal), Mittwoch, Donnerstag (Jumeraat), Freitag — aur time 14 Uhr = 2 PM!",
+                title = "Listening Quick Fix: Office Days",
+                explanationRomanUrdu = "Montag, Dienstag (Tuesday), Mittwoch, Donnerstag (Thursday), Freitag — and 14 Uhr = 2 PM!",
                 newExamples = listOf(
-                    GrammarExample("Am Dienstag um 15 Uhr haben wir Pause.", "15 Uhr", "Mangal ko 3 baje break hai.")
+                    GrammarExample("Am Dienstag um 15 Uhr haben wir Pause.", "15 Uhr", "On Tuesday at 3 PM we have a break.")
                 ),
-                quickTipRomanUrdu = "24-hour clock mein 12 minus karein (14 - 12 = 2 PM)."
+                quickTipRomanUrdu = "Subtract 12 from 24-hour times (14 - 12 = 2 PM)."
             ),
             WeakSkillTag.LESEN to ReLessonCard(
                 tag = WeakSkillTag.LESEN,
                 speaker = Speaker.SARA,
-                title = "Lesen Quick Fix: E-Mails",
-                explanationRomanUrdu = "'nicht um X, sondern erst um Y' ka matlab: X baje nahi, balkeh Y baje!",
+                title = "Reading Quick Fix: E-Mails",
+                explanationRomanUrdu = "'nicht um X, sondern erst um Y' means: not at X o'clock, but rather at Y o'clock!",
                 newExamples = listOf(
-                    GrammarExample("Der Kurs startet erst am Montag.", "erst", "Course Peer ko hi shuru hoga.")
+                    GrammarExample("Der Kurs startet erst am Montag.", "erst", "The course does not start until Monday.")
                 ),
-                quickTipRomanUrdu = "Email mein 'sondern', 'aber' aur 'ab' par ghaur karein."
+                quickTipRomanUrdu = "Pay close attention to 'sondern', 'aber', and 'ab' in emails."
             ),
             WeakSkillTag.SCHREIBEN to ReLessonCard(
                 tag = WeakSkillTag.SCHREIBEN,
                 speaker = Speaker.SARA,
-                title = "Schreiben Quick Fix: Email Start & End",
+                title = "Writing Quick Fix: Email Start & End",
                 explanationRomanUrdu = "Formal: 'Sehr geehrter Herr Weber,' ... 'Mit freundlichen Grüßen'.",
                 newExamples = listOf(
-                    GrammarExample("Ich habe die Aufgabe fertig gemacht.", "fertig gemacht", "Maine kaam khatam kar diya.")
+                    GrammarExample("Ich habe die Aufgabe fertig gemacht.", "fertig gemacht", "I finished the task.")
                 ),
-                quickTipRomanUrdu = "Har sentence ke baad verb ki jagah zaroor check karein."
+                quickTipRomanUrdu = "Always check where the verb sits in each sentence."
             ),
             WeakSkillTag.SPRECHEN to ReLessonCard(
                 tag = WeakSkillTag.SPRECHEN,
                 speaker = Speaker.ALI,
-                title = "Sprechen Quick Fix: 'ge-' Rhythm",
-                explanationRomanUrdu = "'geschickt', 'gearbeitet', 'gekommen' — halka sa 'ge' bol kar main word par zor dein!",
+                title = "Speaking Quick Fix: 'ge-' Rhythm",
+                explanationRomanUrdu = "'geschickt', 'gearbeitet', 'gekommen' — keep 'ge' light and stress the main stem!",
                 newExamples = listOf(
-                    GrammarExample("Ich habe viel gelernt.", "gelernt", "Maine bohat seekha.")
+                    GrammarExample("Ich habe viel gelernt.", "gelernt", "I learned a lot.")
                 ),
-                quickTipRomanUrdu = "Skip bina marks katwaye allowed hai."
+                quickTipRomanUrdu = "Skipping is allowed without losing points if needed."
             ),
             WeakSkillTag.VOCAB to ReLessonCard(
                 tag = WeakSkillTag.VOCAB,
@@ -345,9 +345,9 @@ object UnitA2_5ChapterFlowData {
                 title = "Vocabulary Quick Fix: Work",
                 explanationRomanUrdu = "die Besprechung, der Kollege, die Aufgabe, die Überstunden, der Urlaub.",
                 newExamples = listOf(
-                    GrammarExample("Ich mache heute keine Überstunden.", "Überstunden", "Aaj main overtime nahi kar raha.")
+                    GrammarExample("Ich mache heute keine Überstunden.", "Überstunden", "I am not doing overtime today.")
                 ),
-                quickTipRomanUrdu = "Article ke saath yaad karein — gender pakka ho jata hai!"
+                quickTipRomanUrdu = "Memorize nouns with their article so the gender sticks!"
             )
         )
     )

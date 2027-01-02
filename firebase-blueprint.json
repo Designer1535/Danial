@@ -1,0 +1,135 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner profile synced with Google Sign-In for Falcon Deutsch.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the signed-in owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Learner display name (1-60 chars)."
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified Google/Gmail address (optional)."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Google avatar URL (optional)."
+        },
+        "startingLevel": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1"],
+          "description": "Chosen CEFR starting level."
+        },
+        "totalXp": {
+          "type": "integer",
+          "description": "Total earned XP across all lessons."
+        },
+        "currentStreak": {
+          "type": "integer",
+          "description": "Current daily learning streak."
+        },
+        "dailyGoalXp": {
+          "type": "integer",
+          "description": "Target XP per day."
+        },
+        "passedUnitsCount": {
+          "type": "integer",
+          "description": "Number of course units passed with 70%+."
+        },
+        "passedA2Mocks": {
+          "type": "integer",
+          "description": "Number of A2 mock exams passed."
+        },
+        "passedB1Mocks": {
+          "type": "integer",
+          "description": "Number of B1 mock exams passed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "startingLevel",
+        "totalXp",
+        "currentStreak",
+        "dailyGoalXp",
+        "passedUnitsCount",
+        "passedA2Mocks",
+        "passedB1Mocks",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UnitProgressDoc": {
+      "title": "UnitProgressDoc",
+      "description": "Per-unit completion progress stored under each user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "unitId": {
+          "type": "string",
+          "description": "Course unit identifier (e.g. A1_0, A2_1)."
+        },
+        "bestTestScore": {
+          "type": "integer",
+          "description": "Highest unit test score percentage (0-100)."
+        },
+        "completedStages": {
+          "type": "integer",
+          "description": "Stages completed out of 3."
+        },
+        "passed": {
+          "type": "boolean",
+          "description": "Whether the unit was passed (70%+)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "unitId",
+        "bestTestScore",
+        "completedStages",
+        "passed",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private learner profile document scoped to the authenticated Google user."
+    },
+    "/users/{userId}/unitProgress/{unitId}": {
+      "schema": { "$ref": "#/entities/UnitProgressDoc" },
+      "description": "Per-unit lesson progress documents owned by the user."
+    }
+  }
+}

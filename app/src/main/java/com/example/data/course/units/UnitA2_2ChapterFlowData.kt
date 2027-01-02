@@ -18,7 +18,7 @@ object UnitA2_2ChapterFlowData {
         unitId = "A2_2",
         code = "A2-2",
         titleGerman = "Wohnen & Stadt",
-        subtitleRomanUrdu = "Ghar dhoondhna, kiraya, kamre aur raasta batana",
+        subtitleRomanUrdu = "Finding an apartment, rent, rooms, and giving directions",
         nextUnitTitle = "A2-3: Einkaufen & Geld",
 
         learnWords = listOf(
@@ -30,8 +30,8 @@ object UnitA2_2ChapterFlowData {
                 plural = "die Wohnungen",
                 romanUrduMeaning = "flat / apartment",
                 exampleGerman = "Ich suche eine günstige Wohnung in Berlin.",
-                exampleRomanUrdu = "Main Berlin mein ek sasta flat dhoondh raha hoon.",
-                characterReactionRomanUrdu = "Ali: Germany mein achi Wohnung milna sab se bara mission hai!",
+                exampleRomanUrdu = "I am looking for an affordable apartment in Berlin.",
+                characterReactionRomanUrdu = "Ali: Finding a good Wohnung in Germany is the biggest mission!",
                 visualKey = WordVisualKey.HOME_KEY
             ),
             LearnWordSlide(
@@ -40,10 +40,10 @@ object UnitA2_2ChapterFlowData {
                 german = "Miete",
                 gender = WordGender.DIE,
                 plural = "die Mieten",
-                romanUrduMeaning = "kiraya (rent)",
+                romanUrduMeaning = "rent",
                 exampleGerman = "Die Miete kostet 600 Euro warm.",
-                exampleRomanUrdu = "Kiraya bijli/heating mila kar 600 Euro hai.",
-                characterReactionRomanUrdu = "Sara: 'Kaltmiete' = sirf flat, 'Warmmiete' = paani aur heating shamil!",
+                exampleRomanUrdu = "The rent is 600 euros including heating and utilities.",
+                characterReactionRomanUrdu = "Sara: 'Kaltmiete' = base rent only, 'Warmmiete' = water and heating included!",
                 visualKey = WordVisualKey.PRICE_TAG
             ),
             LearnWordSlide(
@@ -52,20 +52,20 @@ object UnitA2_2ChapterFlowData {
                 german = "Schlüssel",
                 gender = WordGender.DER,
                 plural = "die Schlüssel",
-                romanUrduMeaning = "chaabi (key)",
+                romanUrduMeaning = "key",
                 exampleGerman = "Der Schlüssel liegt auf dem Tisch.",
-                exampleRomanUrdu = "Chaabi mez par rakhi hai.",
-                characterReactionRomanUrdu = "Sara: 'liegt auf dem Tisch' = jaga fix hai, is liye Dativ!",
+                exampleRomanUrdu = "The key is lying on the table.",
+                characterReactionRomanUrdu = "Sara: 'liegt auf dem Tisch' = fixed position, so use Dativ!",
                 visualKey = WordVisualKey.HOME_KEY
             ),
             LearnWordSlide(
                 id = "a2_2_links",
                 speaker = Speaker.SARA,
                 german = "links / rechts",
-                romanUrduMeaning = "bayen / dayen (left / right)",
+                romanUrduMeaning = "left / right",
                 exampleGerman = "Gehen Sie an der Ampel nach links.",
-                exampleRomanUrdu = "Traffic signal par bayen murein.",
-                characterReactionRomanUrdu = "Sara: 'geradeaus' = seedha! In 3 lafzon se raasta kabhi nahi bhoolte.",
+                exampleRomanUrdu = "Turn left at the traffic light.",
+                characterReactionRomanUrdu = "Sara: 'geradeaus' = straight ahead! With these 3 words you never get lost.",
                 visualKey = WordVisualKey.MAP_COMPASS
             ),
             LearnWordSlide(
@@ -74,10 +74,10 @@ object UnitA2_2ChapterFlowData {
                 german = "Bahnhof",
                 gender = WordGender.DER,
                 plural = "die Bahnhöfe",
-                romanUrduMeaning = "railway / train station",
+                romanUrduMeaning = "train station",
                 exampleGerman = "Die Wohnung ist nah am Bahnhof.",
-                exampleRomanUrdu = "Flat station ke bilkul qareeb hai.",
-                characterReactionRomanUrdu = "Herr Weber: 'nah am Bahnhof' — office aane ke liye bohat asaan!",
+                exampleRomanUrdu = "The apartment is close to the train station.",
+                characterReactionRomanUrdu = "Herr Weber: 'nah am Bahnhof' — super easy for getting to the office!",
                 visualKey = WordVisualKey.MAP_COMPASS
             ),
             LearnWordSlide(
@@ -86,10 +86,10 @@ object UnitA2_2ChapterFlowData {
                 german = "Nachbar",
                 gender = WordGender.DER,
                 plural = "die Nachbarn",
-                romanUrduMeaning = "parosi (neighbor)",
+                romanUrduMeaning = "neighbor",
                 exampleGerman = "Mein Nachbar ist sehr freundlich und ruhig.",
-                exampleRomanUrdu = "Mera parosi bohat milansaar aur pur-sukoon hai.",
-                characterReactionRomanUrdu = "Ali: Raat 10 ke baad Germany mein 'Ruhezeit' hoti hai — parosi khush rehte hain!",
+                exampleRomanUrdu = "My neighbor is very friendly and quiet.",
+                characterReactionRomanUrdu = "Ali: After 10 PM in Germany is 'Ruhezeit' (quiet hours) — keeps neighbors happy!",
                 visualKey = WordVisualKey.HOME_KEY
             )
         ),
@@ -97,43 +97,43 @@ object UnitA2_2ChapterFlowData {
         grammarTip = ShortGrammarTip(
             id = "a2_2_tip_wechsel",
             speaker = Speaker.SARA,
-            title = "Wechselpräpositionen (Wo? vs Wohin?)",
-            oneLineIdeaRomanUrdu = "in, auf, an, unter, neben: Agar cheez WAHIN ruki hai (Wo?) to Dativ! Agar harkat/movement hai (Wohin?) to Akkusativ!",
-            formula = "Wo? (sukun) → DATIV (dem/der)   •   Wohin? (harkat) → AKKUSATIV (den/die/das)",
+            title = "Two-Way Prepositions (Wo? vs Wohin?)",
+            oneLineIdeaRomanUrdu = "With in, auf, an, unter, neben: if something stays in ONE place (Wo?), use Dativ! If there is movement to a place (Wohin?), use Akkusativ!",
+            formula = "Wo? (location) → DATIV (dem/der)   •   Wohin? (movement) → AKKUSATIV (den/die/das)",
             examples = listOf(
-                GrammarExample("Der Schlüssel liegt auf dem Tisch.", "Wo? → dem Tisch", "Chaabi mez par rakhi hai."),
-                GrammarExample("Ich lege den Schlüssel auf den Tisch.", "Wohin? → den Tisch", "Main chaabi mez par rakh raha hoon."),
-                GrammarExample("Die Lampe hängt über dem Bett.", "Wo? → dem Bett", "Lamp bistar ke upar latka hai.")
+                GrammarExample("Der Schlüssel liegt auf dem Tisch.", "Wo? → dem Tisch", "The key is lying on the table."),
+                GrammarExample("Ich lege den Schlüssel auf den Tisch.", "Wohin? → den Tisch", "I am putting the key onto the table."),
+                GrammarExample("Die Lampe hängt über dem Bett.", "Wo? → dem Bett", "The lamp hangs above the bed.")
             ),
-            commonMistakeRomanUrdu = "Ghalat: 'Ich hänge das Bild an der Wand.'  •  Sahih: 'an die Wand' (kyunke aap harkat kar rahe hain — Wohin?)"
+            commonMistakeRomanUrdu = "Wrong: 'Ich hänge das Bild an der Wand.'  •  Right: 'an die Wand' (because you are moving it — Wohin?)"
         ),
 
-        dialogueTitle = "Ali ko Raasta Dhoondhna Hai",
+        dialogueTitle = "Ali Asks for Directions",
         dialogueLines = listOf(
             DialogueLine(
                 speaker = Speaker.ALI,
                 german = "Entschuldigung, Herr Weber! Wie komme ich zur neuen Wohnung?",
-                romanUrdu = "Maaf kijiye Herr Weber! Main naye flat tak kaise jaun?"
+                romanUrdu = "Excuse me, Mr. Weber! How do I get to the new apartment?"
             ),
             DialogueLine(
                 speaker = Speaker.HERR_WEBER,
                 german = "Gehen Sie hier geradeaus und an der Ampel nach links.",
-                romanUrdu = "Yahan se seedha jayein aur signal par bayen mur jayein."
+                romanUrdu = "Go straight ahead here and turn left at the traffic light."
             ),
             DialogueLine(
                 speaker = Speaker.ALI,
                 german = "Ist das weit vom Bahnhof?",
-                romanUrdu = "Kya woh station se door hai?"
+                romanUrdu = "Is it far from the train station?"
             ),
             DialogueLine(
                 speaker = Speaker.HERR_WEBER,
                 german = "Nein, nur fünf Minuten zu Fuß! Der Supermarkt ist direkt neben dem Haus.",
-                romanUrdu = "Nahi, sirf paanch minute paidal! Supermarket ghar ke bilkul saath hai."
+                romanUrdu = "No, only five minutes on foot! The supermarket is right next to the building."
             ),
             DialogueLine(
                 speaker = Speaker.SARA,
                 german = "Super! Und die Miete ist wirklich günstig.",
-                romanUrdu = "Zabardast! Aur kiraya bhi waqai sasta hai."
+                romanUrdu = "Great! And the rent is really affordable."
             )
         ),
 
@@ -143,50 +143,50 @@ object UnitA2_2ChapterFlowData {
                 tag = WeakSkillTag.HOEREN,
                 speaker = Speaker.HERR_WEBER,
                 audioGerman = "Gehen Sie geradeaus und an der Ampel nach links.",
-                promptRomanUrdu = "Herr Weber ne kya raasta bataya?",
-                options = listOf("Seedha jayein aur signal par bayen", "Peeche mur jayein aur dayen", "Train se station jayein"),
+                promptRomanUrdu = "What directions did Mr. Weber give?",
+                options = listOf("Go straight and turn left at the light", "Turn around and go right", "Take the train to the station"),
                 correctIndex = 0,
-                explanationRomanUrdu = "'geradeaus' = seedha, 'nach links' = bayen!"
+                explanationRomanUrdu = "'geradeaus' = straight ahead, 'nach links' = to the left!"
             ),
             PracticeDrill.TapTheWords(
                 id = "a2_2_p_t1",
                 tag = WeakSkillTag.GRAMMAR,
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Jumla banayein: 'Chaabi mez par rakhi hai.' (Wo? → Dativ)",
+                promptRomanUrdu = "Build the sentence: 'The key is on the table.' (Wo? → Dativ)",
                 targetSentenceTokens = listOf("Der", "Schlüssel", "liegt", "auf", "dem", "Tisch"),
                 wordBank = listOf("Tisch", "dem", "Der", "auf", "den", "Schlüssel", "liegt"),
-                explanationRomanUrdu = "Chaabi hili nahi (Wo?), is liye Dativ 'auf dem Tisch' aayega!"
+                explanationRomanUrdu = "The key is not moving (Wo?), so use Dativ 'auf dem Tisch'!"
             ),
             PracticeDrill.MatchingPairs(
                 id = "a2_2_p_m1",
                 tag = WeakSkillTag.VOCAB,
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Lafzon ko unke matlab se milayein:",
+                promptRomanUrdu = "Match the words with their meanings:",
                 pairs = listOf(
-                    "die Miete" to "kiraya (rent)",
-                    "der Schlüssel" to "chaabi (key)",
-                    "der Nachbar" to "parosi",
+                    "die Miete" to "rent",
+                    "der Schlüssel" to "key",
+                    "der Nachbar" to "neighbor",
                     "der Bahnhof" to "train station"
                 ),
-                explanationRomanUrdu = "Shabash! Ghar aur shehar ki baat cheet mein yeh sab se aham alfaaz hain."
+                explanationRomanUrdu = "Nice work! These are key words for talking about home and the city."
             ),
             PracticeDrill.RepeatAfterCharacter(
                 id = "a2_2_p_s1",
                 tag = WeakSkillTag.SPRECHEN,
                 speaker = Speaker.ALI,
                 targetGerman = "Ich suche eine Wohnung in der Nähe.",
-                romanUrduMeaning = "Main qareeb hi ek flat dhoondh raha hoon.",
-                tipRomanUrdu = "'Nähe' mein 'ä' = khula 'ae' (Nae-he)."
+                romanUrduMeaning = "I am looking for an apartment nearby.",
+                tipRomanUrdu = "In 'Nähe', pronounce 'ä' as an open 'ae' (Nae-he)."
             ),
             PracticeDrill.ListenAndChoose(
                 id = "a2_2_p_l2",
                 tag = WeakSkillTag.HOEREN,
                 speaker = Speaker.SARA,
                 audioGerman = "Der Supermarkt ist direkt neben dem Haus.",
-                promptRomanUrdu = "Supermarket kahan hai?",
-                options = listOf("Ghar ke bilkul saath", "Station ke peeche", "Shehar se bahar"),
+                promptRomanUrdu = "Where is the supermarket?",
+                options = listOf("Right next to the building", "Behind the station", "Outside the city"),
                 correctIndex = 0,
-                explanationRomanUrdu = "'direkt neben dem Haus' = ghar ke bilkul barabar mein."
+                explanationRomanUrdu = "'direkt neben dem Haus' = right next to the house/building."
             )
         ),
 
@@ -195,41 +195,41 @@ object UnitA2_2ChapterFlowData {
                 id = "a2_2_ta_h1",
                 speaker = Speaker.HERR_WEBER,
                 audioGerman = "Die Warmmiete kostet sechshundert Euro.",
-                promptRomanUrdu = "Hören: Warmmiete kitni hai?",
+                promptRomanUrdu = "Listening: How much is the warm rent?",
                 options = listOf("500 Euro", "600 Euro", "700 Euro"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'sechshundert' = 600 Euro."
+                explanationRomanUrdu = "'sechshundert' = 600 euros."
             ),
             ChapterTestItem.ListeningMcq(
                 id = "a2_2_ta_h2",
                 speaker = Speaker.ALI,
                 audioGerman = "Gehen Sie an der Ampel nach rechts.",
-                promptRomanUrdu = "Hören: Signal par kis taraf murna hai?",
-                options = listOf("Bayen (links)", "Dayen (rechts)", "Seedha (geradeaus)"),
+                promptRomanUrdu = "Listening: Which way should you turn at the light?",
+                options = listOf("Left (links)", "Right (rechts)", "Straight (geradeaus)"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'nach rechts' = right / dayen taraf."
+                explanationRomanUrdu = "'nach rechts' = to the right."
             ),
             ChapterTestItem.SpeakingPromptItem(
                 id = "a2_2_ta_s1",
                 speaker = Speaker.ALI,
                 targetGerman = "Der Schlüssel liegt auf dem Tisch.",
-                romanUrduMeaning = "Chaabi mez par rakhi hai.",
-                pronunciationTip = "'Schlüssel' mein 'sch' aur 'ü' saaf bolein."
+                romanUrduMeaning = "The key is lying on the table.",
+                pronunciationTip = "Say 'sch' and 'ü' clearly in 'Schlüssel'."
             ),
             ChapterTestItem.ReadingMcq(
                 id = "a2_2_ta_l1",
                 speaker = Speaker.SARA,
                 passageGerman = "Anzeige: Helle 2-Zimmer-Wohnung, 55 qm, mit Balkon. Kaltmiete: 550 €. Nur 3 Minuten vom Bahnhof entfernt.",
-                promptRomanUrdu = "Lesen: Is flat mein kya maujood hai?",
-                options = listOf("Sirf 1 kamra", "2 kamre aur balcony", "Garden aur pool"),
+                promptRomanUrdu = "Reading: What does this apartment have?",
+                options = listOf("Only 1 room", "2 rooms and a balcony", "A garden and pool"),
                 correctIndex = 1,
                 explanationRomanUrdu = "'2-Zimmer-Wohnung ... mit Balkon'."
             ),
             ChapterTestItem.WritingPromptItem(
                 id = "a2_2_ta_w1",
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Schreiben: Batayein ke chaabi ya mobile mez par rakha hai.",
-                hintRomanUrdu = "Shamil karein: 'auf', 'dem' aur 'Tisch' (min 5 alfaaz).",
+                promptRomanUrdu = "Writing: Say that the key or phone is lying on the table.",
+                hintRomanUrdu = "Include: 'auf', 'dem', and 'Tisch' (min 5 words).",
                 requiredKeywordsAnyGroup = listOf(
                     listOf("auf"),
                     listOf("dem"),
@@ -237,7 +237,7 @@ object UnitA2_2ChapterFlowData {
                 ),
                 minWords = 5,
                 sampleAnswerGerman = "Mein Schlüssel liegt auf dem Tisch.",
-                explanationRomanUrdu = "Wo? (sukun) = Dativ -> 'auf dem Tisch'."
+                explanationRomanUrdu = "Wo? (location) = Dativ → 'auf dem Tisch'."
             )
         ),
 
@@ -246,41 +246,41 @@ object UnitA2_2ChapterFlowData {
                 id = "a2_2_tb_h1",
                 speaker = Speaker.SARA,
                 audioGerman = "Die Haltestelle ist gleich um die Ecke.",
-                promptRomanUrdu = "Hören: Bus stop kahan hai?",
-                options = listOf("Agle mor par hi", "2 kilometer door", "Railway station ke andar"),
+                promptRomanUrdu = "Listening: Where is the bus stop?",
+                options = listOf("Right around the corner", "2 kilometers away", "Inside the train station"),
                 correctIndex = 0,
-                explanationRomanUrdu = "'um die Ecke' = bilkul qareeb / mor ke paas."
+                explanationRomanUrdu = "'um die Ecke' = just around the corner."
             ),
             ChapterTestItem.ListeningMcq(
                 id = "a2_2_tb_h2",
                 speaker = Speaker.ALI,
                 audioGerman = "Ich stelle die Lampe neben das Sofa.",
-                promptRomanUrdu = "Hören: Ali lamp kahan rakh raha hai?",
-                options = listOf("Sofa ke paas", "Kitchen mein", "Darwaze par"),
+                promptRomanUrdu = "Listening: Where is Ali putting the lamp?",
+                options = listOf("Next to the sofa", "In the kitchen", "By the door"),
                 correctIndex = 0,
-                explanationRomanUrdu = "'neben das Sofa' (Wohin? Akkusativ) = sofa ke barabar mein."
+                explanationRomanUrdu = "'neben das Sofa' (Wohin? Akkusativ) = next to the sofa."
             ),
             ChapterTestItem.SpeakingPromptItem(
                 id = "a2_2_tb_s1",
                 speaker = Speaker.HERR_WEBER,
                 targetGerman = "Gehen Sie hier geradeaus.",
-                romanUrduMeaning = "Yahan se seedha jayein.",
+                romanUrduMeaning = "Go straight ahead here.",
                 pronunciationTip = "'geradeaus' = ge-raa-de-aus."
             ),
             ChapterTestItem.ReadingMcq(
                 id = "a2_2_tb_l1",
                 speaker = Speaker.ALI,
                 passageGerman = "Mein neuer Nachbar heißt Thomas. Er wohnt über mir im dritten Stock und hilft mir oft mit Paketen.",
-                promptRomanUrdu = "Lesen: Thomas kahan rehta hai?",
-                options = listOf("Neeche ground floor par", "Upar teesri manzil par", "Doosre shehar mein"),
+                promptRomanUrdu = "Reading: Where does Thomas live?",
+                options = listOf("Below on the ground floor", "Above on the third floor", "In another city"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'über mir im dritten Stock' = mere upar 3rd floor par."
+                explanationRomanUrdu = "'über mir im dritten Stock' = above me on the 3rd floor."
             ),
             ChapterTestItem.WritingPromptItem(
                 id = "a2_2_tb_w1",
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Schreiben: Likhein ke aap Berlin/city mein ek sasta flat dhoondh rahe hain.",
-                hintRomanUrdu = "Shamil karein: 'suche', 'eine' aur 'Wohnung' (min 5 alfaaz).",
+                promptRomanUrdu = "Writing: Say that you are looking for an affordable apartment in Berlin or your city.",
+                hintRomanUrdu = "Include: 'suche', 'eine', and 'Wohnung' (min 5 words).",
                 requiredKeywordsAnyGroup = listOf(
                     listOf("suche"),
                     listOf("eine"),
@@ -288,7 +288,7 @@ object UnitA2_2ChapterFlowData {
                 ),
                 minWords = 5,
                 sampleAnswerGerman = "Ich suche eine günstige Wohnung in Berlin.",
-                explanationRomanUrdu = "'die Wohnung' = feminine, is liye 'eine Wohnung'."
+                explanationRomanUrdu = "'die Wohnung' is feminine, so use 'eine Wohnung'."
             )
         ),
 
@@ -297,62 +297,62 @@ object UnitA2_2ChapterFlowData {
                 tag = WeakSkillTag.GRAMMAR,
                 speaker = Speaker.SARA,
                 title = "Wo? vs Wohin? Quick Fix",
-                explanationRomanUrdu = "Sawaal poochein: 'Kahan ruka hai?' = Dativ (dem/der). 'Kahan le ja rahe ho?' = Akkusativ (den/die/das).",
+                explanationRomanUrdu = "Ask yourself: 'Where is it staying?' = Dativ (dem/der). 'Where is it moving to?' = Akkusativ (den/die/das).",
                 newExamples = listOf(
-                    GrammarExample("Die Tasche steht unter dem Stuhl.", "Wo? → dem Stuhl", "Bag kursi ke neeche rakha hai."),
-                    GrammarExample("Ich stelle die Tasche unter den Stuhl.", "Wohin? → den Stuhl", "Main bag kursi ke neeche rakh raha hoon.")
+                    GrammarExample("Die Tasche steht unter dem Stuhl.", "Wo? → dem Stuhl", "The bag is under the chair."),
+                    GrammarExample("Ich stelle die Tasche unter den Stuhl.", "Wohin? → den Stuhl", "I am putting the bag under the chair.")
                 ),
                 quickTipRomanUrdu = "liegen/stehen = Wo? (Dativ) • legen/stellen = Wohin? (Akkusativ)."
             ),
             WeakSkillTag.HOEREN to ReLessonCard(
                 tag = WeakSkillTag.HOEREN,
                 speaker = Speaker.ALI,
-                title = "Hören Quick Fix: Directions",
-                explanationRomanUrdu = "links (bayen), rechts (dayen), geradeaus (seedha) aur um die Ecke (mor par).",
+                title = "Listening Quick Fix: Directions",
+                explanationRomanUrdu = "links (left), rechts (right), geradeaus (straight ahead), and um die Ecke (around the corner).",
                 newExamples = listOf(
-                    GrammarExample("Biegen Sie an der Post nach rechts ab.", "nach rechts", "Post office par dayen mur jayein.")
+                    GrammarExample("Biegen Sie an der Post nach rechts ab.", "nach rechts", "Turn right at the post office.")
                 ),
-                quickTipRomanUrdu = "Pehle slow audio play karein aur direction pakrein."
+                quickTipRomanUrdu = "Play slow audio first to catch the direction."
             ),
             WeakSkillTag.LESEN to ReLessonCard(
                 tag = WeakSkillTag.LESEN,
                 speaker = Speaker.SARA,
-                title = "Lesen Quick Fix: Flat Ads",
-                explanationRomanUrdu = "Anzeige mein 'qm' = area, 'Zimmer' = kamre, 'Warmmiete' = total kiraya.",
+                title = "Reading Quick Fix: Flat Ads",
+                explanationRomanUrdu = "In ads: 'qm' = square meters, 'Zimmer' = rooms, 'Warmmiete' = total rent with utilities.",
                 newExamples = listOf(
-                    GrammarExample("Die Wohnung hat drei Zimmer und eine Küche.", "3 Zimmer", "Flat mein 3 kamre aur ek kitchen hai.")
+                    GrammarExample("Die Wohnung hat drei Zimmer und eine Küche.", "3 Zimmer", "The flat has 3 rooms and a kitchen.")
                 ),
-                quickTipRomanUrdu = "Numbers aur 'mit / ohne' zaroor parhein."
+                quickTipRomanUrdu = "Always check numbers and 'mit / ohne' (with / without)."
             ),
             WeakSkillTag.SCHREIBEN to ReLessonCard(
                 tag = WeakSkillTag.SCHREIBEN,
                 speaker = Speaker.SARA,
-                title = "Schreiben Quick Fix: Position Sentences",
-                explanationRomanUrdu = "Cheez + liegt/steht + auf/in/neben + dem/der + jagah.",
+                title = "Writing Quick Fix: Position Sentences",
+                explanationRomanUrdu = "Pattern: Thing + liegt/steht + auf/in/neben + dem/der + place.",
                 newExamples = listOf(
-                    GrammarExample("Das Buch liegt in der Tasche.", "in der Tasche", "Kitab bag ke andar rakhi hai.")
+                    GrammarExample("Das Buch liegt in der Tasche.", "in der Tasche", "The book is in the bag.")
                 ),
-                quickTipRomanUrdu = "Noun ko hamesha capital letter mein likhein."
+                quickTipRomanUrdu = "Always capitalize every German noun."
             ),
             WeakSkillTag.SPRECHEN to ReLessonCard(
                 tag = WeakSkillTag.SPRECHEN,
                 speaker = Speaker.HERR_WEBER,
-                title = "Sprechen Quick Fix: Directions Clarity",
-                explanationRomanUrdu = "'rechts' aur 'links' saaf bolein; 'ch' halka gale se nikalta hai.",
+                title = "Speaking Quick Fix: Clear Directions",
+                explanationRomanUrdu = "Say 'rechts' and 'links' clearly; the 'ch' sound is soft from the back of the throat.",
                 newExamples = listOf(
-                    GrammarExample("Die Wohnung ist ruhig und hell.", "ruhig", "Flat pur-sukoon aur roshan hai.")
+                    GrammarExample("Die Wohnung ist ruhig und hell.", "ruhig", "The apartment is quiet and bright.")
                 ),
-                quickTipRomanUrdu = "Skip karne se marks nahi kat'te agar mic na chale."
+                quickTipRomanUrdu = "You can skip without penalty if the microphone does not work."
             ),
             WeakSkillTag.VOCAB to ReLessonCard(
                 tag = WeakSkillTag.VOCAB,
                 speaker = Speaker.ALI,
-                title = "Vocabulary Quick Fix: Ghar ke Alfaaz",
-                explanationRomanUrdu = "der Schlüssel, die Miete, die Wohnung, der Nachbar — rozana bolne se pakke hote hain.",
+                title = "Vocabulary Quick Fix: Home Words",
+                explanationRomanUrdu = "der Schlüssel, die Miete, die Wohnung, der Nachbar — using them daily makes them stick.",
                 newExamples = listOf(
-                    GrammarExample("Der Aufzug ist leider kaputt.", "der Aufzug", "Lift afsos ke saath kharab hai.")
+                    GrammarExample("Der Aufzug ist leider kaputt.", "der Aufzug", "Unfortunately, the elevator is broken.")
                 ),
-                quickTipRomanUrdu = "Har noun ko blue/red/green gender ke saath yaad karein."
+                quickTipRomanUrdu = "Learn each noun with its blue/red/green gender color."
             )
         )
     )

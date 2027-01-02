@@ -87,7 +87,7 @@ fun UnitDetailScreen(
     if (lesson == null) {
         BackHandler(onBack = onBack)
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("Yeh unit agle phase mein dastiyab hoga.")
+            Text("This unit will be available in an upcoming update.")
         }
         return
     }
@@ -140,7 +140,7 @@ fun UnitDetailScreen(
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = "Peeche jayein"
+                                contentDescription = "Go back"
                             )
                         }
                     },
@@ -152,7 +152,7 @@ fun UnitDetailScreen(
                                 maxLines = 1
                             )
                             Text(
-                                text = "${progress?.completedSections ?: 0}/7 hissay mukammal • Test Best: ${progress?.bestTestScore ?: 0}%",
+                                text = "${progress?.completedSections ?: 0}/7 parts done • Best Test: ${progress?.bestTestScore ?: 0}%",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -188,7 +188,7 @@ fun UnitDetailScreen(
                                     if (done) {
                                         Icon(
                                             Icons.Rounded.CheckCircle,
-                                            contentDescription = "Mukammal",
+                                            contentDescription = "Completed",
                                             tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else semantic.success,
                                             modifier = Modifier.size(15.dp)
                                         )

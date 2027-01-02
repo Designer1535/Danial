@@ -101,7 +101,7 @@ class GermanSpeechRecognizer(context: Context) {
     fun startListening() {
         if (!isAvailable) {
             _state.value = SpeechUiState.Error(
-                "Is phone/emulator par speech-to-text service available nahi hai. Neeche sentence type karke bhi practice kar sakte hain."
+                "Speech-to-text is not available on this device. You can choose an option below instead."
             )
             return
         }
@@ -121,13 +121,13 @@ class GermanSpeechRecognizer(context: Context) {
 
             override fun onError(error: Int) {
                 val msg = when (error) {
-                    SpeechRecognizer.ERROR_AUDIO -> "Microphone audio record nahi hua. Dobara try karein."
-                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Microphone ki ijazat nahi mili."
+                    SpeechRecognizer.ERROR_AUDIO -> "Could not record audio. Please try again."
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Microphone permission was denied."
                     SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
-                        "Internet connection slow hai — ya offline typing se check karein."
+                        "Slow connection — you can choose an answer instead."
                     SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
-                        "Awaz saaf nahi sunai di — thora qareeb bol kar dobara koshish karein."
-                    else -> "Speech recognizer abhi tayar nahi — dobara koshish karein."
+                        "Did not hear clearly — speak closer and try again."
+                    else -> "Speech recognizer is not ready — please try again."
                 }
                 _state.value = SpeechUiState.Error(msg)
             }
@@ -138,7 +138,7 @@ class GermanSpeechRecognizer(context: Context) {
                     ?.firstOrNull()
                     .orEmpty()
                 if (text.isBlank()) {
-                    _state.value = SpeechUiState.Error("Kuch alfaaz sunai nahi diye — dobara bolein.")
+                    _state.value = SpeechUiState.Error("No speech heard — please try speaking again.")
                 } else {
                     _state.value = SpeechUiState.Result(text)
                 }

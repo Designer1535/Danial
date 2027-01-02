@@ -36,7 +36,7 @@ class ProgressRepository(private val dao: DeutschDao) {
         val defaults = CourseCatalog.allUnits.map { unit ->
             UnitProgressEntity(
                 unitId = unit.id,
-                isUnlocked = unit.id == "A1_1" || unit.id == "A2_1"
+                isUnlocked = unit.id == "A1_0" || unit.id == "A1_1" || unit.id == "A2_1"
             )
         }
         dao.insertAllUnitProgressIgnore(defaults)
@@ -216,6 +216,20 @@ class ProgressRepository(private val dao: DeutschDao) {
     suspend fun setDailyGoalXp(goal: Int) {
         val current = dao.getUserStats() ?: UserStatsEntity(todayDate = todayKey())
         dao.upsertUserStats(current.copy(dailyGoalXp = goal))
+    }
+
+    suspend fun awardBonusXp(amount: Int) {
+        if (amount > 0) awardXp(amount)
+    }
+
+    suspend fun protectStreakWithFreeze() {
+        val current = dao.getUserStats() ?: UserStatsEntity(todayDate = todayKey())
+        val today = todayKey()
+        val yesterday = yesterdayKey()
+        // Setting lastActiveDate to yesterday bridges a missed day so the next XP award continues the streak.
+        if (current.lastActiveDate != today && current.lastActiveDate != yesterday && current.currentStreak > 0) {
+            dao.upsertUserStats(current.copy(lastActiveDate = yesterday))
+        }
     }
 
     private suspend fun awardXp(amount: Int) {

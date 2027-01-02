@@ -18,7 +18,7 @@ object UnitA2_4ChapterFlowData {
         unitId = "A2_4",
         code = "A2-4",
         titleGerman = "Gesundheit & Arzt",
-        subtitleRomanUrdu = "Doctor appointment, bimari aur mashwara dena",
+        subtitleRomanUrdu = "Doctor appointments, feeling sick, and giving advice",
         nextUnitTitle = "A2-5: Arbeit & Beruf",
 
         learnWords = listOf(
@@ -28,10 +28,10 @@ object UnitA2_4ChapterFlowData {
                 german = "Termin",
                 gender = WordGender.DER,
                 plural = "die Termine",
-                romanUrduMeaning = "appointment / waqt",
+                romanUrduMeaning = "appointment",
                 exampleGerman = "Ich habe morgen einen Termin beim Arzt.",
-                exampleRomanUrdu = "Mera kal doctor ke paas appointment hai.",
-                characterReactionRomanUrdu = "Sara: Germany mein doctor ke paas jaane se pehle hamesha Termin book karein!",
+                exampleRomanUrdu = "I have a doctor's appointment tomorrow.",
+                characterReactionRomanUrdu = "Sara: In Germany, always book a Termin before visiting a doctor!",
                 visualKey = WordVisualKey.PUNCTUAL_WATCH
             ),
             LearnWordSlide(
@@ -39,10 +39,10 @@ object UnitA2_4ChapterFlowData {
                 speaker = Speaker.ALI,
                 german = "Fieber",
                 gender = WordGender.DAS,
-                romanUrduMeaning = "bukhar",
+                romanUrduMeaning = "fever",
                 exampleGerman = "Ali hat hohes Fieber und bleibt zu Hause.",
-                exampleRomanUrdu = "Ali ko tez bukhar hai aur woh ghar par ruk raha hai.",
-                characterReactionRomanUrdu = "Ali: Bukhar ho to 'Ich habe Fieber' bolein — 'Ich bin Fieber' nahi!",
+                exampleRomanUrdu = "Ali has a high fever and is staying home.",
+                characterReactionRomanUrdu = "Ali: Say 'Ich habe Fieber' — never 'Ich bin Fieber'!",
                 visualKey = WordVisualKey.MEDICAL_CROSS
             ),
             LearnWordSlide(
@@ -51,10 +51,10 @@ object UnitA2_4ChapterFlowData {
                 german = "Kopfschmerzen",
                 gender = WordGender.DIE,
                 plural = "Plural",
-                romanUrduMeaning = "sar dard",
+                romanUrduMeaning = "headache",
                 exampleGerman = "Seit gestern habe ich starke Kopfschmerzen.",
-                exampleRomanUrdu = "Kal se mujhe shadeed sar dard hai.",
-                characterReactionRomanUrdu = "Sara: Kisi bhi jism ke hissay ke saath '-schmerzen' laga dein: Bauchschmerzen, Rückenschmerzen!",
+                exampleRomanUrdu = "I have had a bad headache since yesterday.",
+                characterReactionRomanUrdu = "Sara: Add '-schmerzen' to any body part: Bauchschmerzen (stomach), Rückenschmerzen (back)!",
                 visualKey = WordVisualKey.MEDICAL_CROSS
             ),
             LearnWordSlide(
@@ -63,10 +63,10 @@ object UnitA2_4ChapterFlowData {
                 german = "Rezept",
                 gender = WordGender.DAS,
                 plural = "die Rezepte",
-                romanUrduMeaning = "dawai ki parchi (prescription)",
+                romanUrduMeaning = "prescription (or cooking recipe)",
                 exampleGerman = "Für dieses Medikament brauchen Sie ein Rezept.",
-                exampleRomanUrdu = "Is dawai ke liye aapko doctor ki parchi chahiye.",
-                characterReactionRomanUrdu = "Sara: 'das Rezept' khane ki recipe ke liye bhi use hota hai — context dekhain!",
+                exampleRomanUrdu = "You need a prescription for this medicine.",
+                characterReactionRomanUrdu = "Sara: 'das Rezept' can also mean a food recipe — check the context!",
                 visualKey = WordVisualKey.MEDICAL_CROSS
             ),
             LearnWordSlide(
@@ -75,10 +75,10 @@ object UnitA2_4ChapterFlowData {
                 german = "Apotheke",
                 gender = WordGender.DIE,
                 plural = "die Apotheken",
-                romanUrduMeaning = "medical store / pharmacy",
+                romanUrduMeaning = "pharmacy",
                 exampleGerman = "Die Medikamente bekommen Sie in der Apotheke.",
-                exampleRomanUrdu = "Dawaiyan aapko medical store se milengi.",
-                characterReactionRomanUrdu = "Herr Weber: Germany mein dawai supermarket mein nahi, Apotheke (laal 'A') se milti hai.",
+                exampleRomanUrdu = "You get medicines at the pharmacy.",
+                characterReactionRomanUrdu = "Herr Weber: In Germany, medicine comes from the Apotheke (red 'A' sign), not the supermarket.",
                 visualKey = WordVisualKey.MEDICAL_CROSS
             ),
             LearnWordSlide(
@@ -87,10 +87,10 @@ object UnitA2_4ChapterFlowData {
                 german = "Krankmeldung",
                 gender = WordGender.DIE,
                 plural = "die Krankmeldungen",
-                romanUrduMeaning = "bemari ki chhutti ka notice",
+                romanUrduMeaning = "sick note",
                 exampleGerman = "Bitte schicken Sie die Krankmeldung ans Büro.",
-                exampleRomanUrdu = "Baraye meherbani sick note office bhej dein.",
-                characterReactionRomanUrdu = "Herr Weber: Subah sab se pehle boss ko call ya email zaroor karein!",
+                exampleRomanUrdu = "Please send the sick note to the office.",
+                characterReactionRomanUrdu = "Herr Weber: Always call or email your boss first thing in the morning!",
                 visualKey = WordVisualKey.WORK_EMAIL
             )
         ),
@@ -98,38 +98,38 @@ object UnitA2_4ChapterFlowData {
         grammarTip = ShortGrammarTip(
             id = "a2_4_tip_modal",
             speaker = Speaker.SARA,
-            title = "Modalverben (sollen / dürfen / müssen)",
-            oneLineIdeaRomanUrdu = "Doctor ki hidayat ya rule batane ke liye Modal verb position 2 par aur asal verb aakhir (Infinitiv) mein rakhein!",
-            formula = "sollen (mashwara/hidayat)  •  müssen (lazmi)  •  nicht dürfen (mana hai)",
+            title = "Modal Verbs (sollen / dürfen / müssen)",
+            oneLineIdeaRomanUrdu = "To give doctor's advice or state rules, put the modal verb in position 2 and the main verb at the end (Infinitiv)!",
+            formula = "sollen (advice/should)  •  müssen (must)  •  nicht dürfen (not allowed)",
             examples = listOf(
-                GrammarExample("Sie sollen viel Wasser trinken.", "sollen ... trinken", "Aapko zyada paani peena chahiye (doctor ki hidayat)."),
-                GrammarExample("Ich muss heute im Bett bleiben.", "muss ... bleiben", "Mujhe aaj bistar mein rehna hi hoga."),
-                GrammarExample("Hier dürfen Sie nicht rauchen.", "dürfen nicht ... rauchen", "Yahan cigarette peena mana hai.")
+                GrammarExample("Sie sollen viel Wasser trinken.", "sollen ... trinken", "You should drink plenty of water (doctor's advice)."),
+                GrammarExample("Ich muss heute im Bett bleiben.", "muss ... bleiben", "I have to stay in bed today."),
+                GrammarExample("Hier dürfen Sie nicht rauchen.", "dürfen nicht ... rauchen", "You are not allowed to smoke here.")
             ),
-            commonMistakeRomanUrdu = "Ghalat: 'Du musst nicht rauchen' (= zaroori nahi).  •  Sahih: 'Du darfst nicht rauchen' (= bilkul mana hai!)"
+            commonMistakeRomanUrdu = "Wrong: 'Du musst nicht rauchen' (= you don't have to).  •  Right: 'Du darfst nicht rauchen' (= you must not / it's forbidden!)"
         ),
 
-        dialogueTitle = "Ali Doctor Ke Paas",
+        dialogueTitle = "Ali Visits the Doctor",
         dialogueLines = listOf(
             DialogueLine(
                 speaker = Speaker.SARA,
                 german = "Guten Tag, Ali! Was fehlt Ihnen denn?",
-                romanUrdu = "Salam Ali! Aapko kya takleef hai?"
+                romanUrdu = "Hello, Ali! What seems to be the matter?"
             ),
             DialogueLine(
                 speaker = Speaker.ALI,
                 german = "Ich habe seit zwei Tagen Fieber und starke Kopfschmerzen.",
-                romanUrdu = "Mujhe do din se bukhar aur tez sar dard hai."
+                romanUrdu = "I have had a fever and a bad headache for two days."
             ),
             DialogueLine(
                 speaker = Speaker.SARA,
                 german = "Sie sollen drei Tage im Bett bleiben und viel Tee trinken.",
-                romanUrdu = "Aap teen din bistar mein rahein aur khoob chai piyen."
+                romanUrdu = "You should stay in bed for three days and drink lots of tea."
             ),
             DialogueLine(
                 speaker = Speaker.ALI,
                 german = "Danke! Brauche ich eine Krankmeldung für meinen Chef?",
-                romanUrdu = "Shukriya! Kya mujhe apne boss ke liye sick note chahiye?"
+                romanUrdu = "Thank you! Do I need a sick note for my boss?"
             )
         ),
 
@@ -139,50 +139,50 @@ object UnitA2_4ChapterFlowData {
                 tag = WeakSkillTag.HOEREN,
                 speaker = Speaker.SARA,
                 audioGerman = "Sie sollen viel Tee trinken und im Bett bleiben.",
-                promptRomanUrdu = "Doctor ne kya mashwara diya?",
-                options = listOf("Chai piyen aur aaram karein", "Office jayein", "Exercise karein"),
+                promptRomanUrdu = "What advice did the doctor give?",
+                options = listOf("Drink tea and rest in bed", "Go to the office", "Do exercise"),
                 correctIndex = 0,
-                explanationRomanUrdu = "'viel Tee trinken' = zyada chai piyen, 'im Bett bleiben' = bistar mein aaram karein."
+                explanationRomanUrdu = "'viel Tee trinken' = drink lots of tea, 'im Bett bleiben' = stay in bed."
             ),
             PracticeDrill.TapTheWords(
                 id = "a2_4_p_t1",
                 tag = WeakSkillTag.GRAMMAR,
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Jumla banayein: 'Mujhe aaj ghar par rehna hai.'",
+                promptRomanUrdu = "Build the sentence: 'I have to stay home today.'",
                 targetSentenceTokens = listOf("Ich", "muss", "heute", "zu", "Hause", "bleiben"),
                 wordBank = listOf("bleiben", "zu", "muss", "Ich", "Hause", "heute", "darf"),
-                explanationRomanUrdu = "'muss' position 2 par aur 'bleiben' (Infinitiv) aakhir mein!"
+                explanationRomanUrdu = "'muss' goes in position 2 and 'bleiben' (Infinitiv) goes at the end!"
             ),
             PracticeDrill.MatchingPairs(
                 id = "a2_4_p_m1",
                 tag = WeakSkillTag.VOCAB,
                 speaker = Speaker.ALI,
-                promptRomanUrdu = "Sehat ke alfaaz milayein:",
+                promptRomanUrdu = "Match the health words:",
                 pairs = listOf(
-                    "das Fieber" to "bukhar",
-                    "das Rezept" to "dawai ki parchi",
-                    "die Apotheke" to "medical store",
+                    "das Fieber" to "fever",
+                    "das Rezept" to "prescription",
+                    "die Apotheke" to "pharmacy",
                     "der Termin" to "appointment"
                 ),
-                explanationRomanUrdu = "Bohat khoob! Doctor visit mein yeh chaar alfaaz har waqt kaam aate hain."
+                explanationRomanUrdu = "Great work! These four words come up at every doctor visit."
             ),
             PracticeDrill.RepeatAfterCharacter(
                 id = "a2_4_p_s1",
                 tag = WeakSkillTag.SPRECHEN,
                 speaker = Speaker.ALI,
                 targetGerman = "Ich brauche bitte einen Termin beim Arzt.",
-                romanUrduMeaning = "Mujhe doctor ke paas appointment chahiye.",
-                tipRomanUrdu = "'Arzt' mein 'z' ko 'ts' bolein: Aarts-t."
+                romanUrduMeaning = "I need an appointment with the doctor, please.",
+                tipRomanUrdu = "Pronounce 'z' in 'Arzt' like 'ts': Aarts-t."
             ),
             PracticeDrill.ListenAndChoose(
                 id = "a2_4_p_l2",
                 tag = WeakSkillTag.HOEREN,
                 speaker = Speaker.HERR_WEBER,
                 audioGerman = "Hier im Krankenhaus darf man nicht rauchen.",
-                promptRomanUrdu = "Hospital mein kya mana hai?",
-                options = listOf("Paani peena", "Cigarette peena (rauchen)", "Baithna"),
+                promptRomanUrdu = "What is not allowed in the hospital?",
+                options = listOf("Drinking water", "Smoking (rauchen)", "Sitting down"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'darf man nicht rauchen' = cigarette peena mana hai."
+                explanationRomanUrdu = "'darf man nicht rauchen' = smoking is not allowed."
             )
         ),
 
@@ -191,41 +191,41 @@ object UnitA2_4ChapterFlowData {
                 id = "a2_4_ta_h1",
                 speaker = Speaker.SARA,
                 audioGerman = "Mein Termin beim Arzt ist am Donnerstag um zehn Uhr.",
-                promptRomanUrdu = "Hören: Appointment kab hai?",
-                options = listOf("Budh 9 baje", "Jumeraat 10 baje", "Jummah 10 baje"),
+                promptRomanUrdu = "Listening: When is the appointment?",
+                options = listOf("Wednesday at 9", "Thursday at 10", "Friday at 10"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'Donnerstag um zehn Uhr' = Jumeraat 10 baje."
+                explanationRomanUrdu = "'Donnerstag um zehn Uhr' = Thursday at 10 o'clock."
             ),
             ChapterTestItem.ListeningMcq(
                 id = "a2_4_ta_h2",
                 speaker = Speaker.HERR_WEBER,
                 audioGerman = "Gute Besserung, Ali! Bleiben Sie bis Freitag zu Hause.",
-                promptRomanUrdu = "Hören: Herr Weber ne Ali ko kya kaha?",
-                options = listOf("Aaj foran office aayein", "Jummay tak ghar rahein", "Meeting tayar karein"),
+                promptRomanUrdu = "Listening: What did Mr. Weber tell Ali?",
+                options = listOf("Come to the office right away", "Stay home until Friday", "Prepare the meeting"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'bis Freitag zu Hause' = Jummay tak ghar par aaram karein."
+                explanationRomanUrdu = "'bis Freitag zu Hause' = rest at home until Friday."
             ),
             ChapterTestItem.SpeakingPromptItem(
                 id = "a2_4_ta_s1",
                 speaker = Speaker.ALI,
                 targetGerman = "Ich habe Kopfschmerzen und Fieber.",
-                romanUrduMeaning = "Mujhe sar dard aur bukhar hai.",
+                romanUrduMeaning = "I have a headache and a fever.",
                 pronunciationTip = "'Kopfschmerzen' = Kopf-shmer-tsen."
             ),
             ChapterTestItem.ReadingMcq(
                 id = "a2_4_ta_l1",
                 speaker = Speaker.SARA,
                 passageGerman = "Praxis Dr. Klein: Öffnungszeiten Montag bis Freitag von 8 bis 16 Uhr. Am Mittwoch nachmittag geschlossen. Notfall: 112.",
-                promptRomanUrdu = "Lesen: Clinic kab band hoti hai?",
-                options = listOf("Peer ki subah", "Budh ki dopeher", "Jummay ki subah"),
+                promptRomanUrdu = "Reading: When is the clinic closed?",
+                options = listOf("Monday morning", "Wednesday afternoon", "Friday morning"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'Am Mittwoch nachmittag geschlossen' = Budh dopeher band."
+                explanationRomanUrdu = "'Am Mittwoch nachmittag geschlossen' = closed Wednesday afternoon."
             ),
             ChapterTestItem.WritingPromptItem(
                 id = "a2_4_ta_w1",
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Schreiben: Likhein ke aapko doctor ki parchi chahiye ya aap ghar par rahenge.",
-                hintRomanUrdu = "Shamil karein: 'ich', 'muss' ya 'soll', aur 'bleiben'/'rezept' (min 4 alfaaz).",
+                promptRomanUrdu = "Writing: Say that you need a prescription or that you have to stay home.",
+                hintRomanUrdu = "Include: 'ich', 'muss' or 'soll', and 'bleiben'/'rezept' (min 4 words).",
                 requiredKeywordsAnyGroup = listOf(
                     listOf("ich"),
                     listOf("muss", "soll", "brauche"),
@@ -233,7 +233,7 @@ object UnitA2_4ChapterFlowData {
                 ),
                 minWords = 4,
                 sampleAnswerGerman = "Ich muss heute zu Hause bleiben.",
-                explanationRomanUrdu = "Modal verb position 2 par aur asal verb aakhir mein rakhna na bhoolen."
+                explanationRomanUrdu = "Remember: modal verb in position 2 and main verb at the end."
             )
         ),
 
@@ -242,41 +242,41 @@ object UnitA2_4ChapterFlowData {
                 id = "a2_4_tb_h1",
                 speaker = Speaker.ALI,
                 audioGerman = "Die Apotheke ist gleich neben dem Bahnhof.",
-                promptRomanUrdu = "Hören: Medical store kahan hai?",
-                options = listOf("Train station ke bilkul paas", "School ke peeche", "Park ke andar"),
+                promptRomanUrdu = "Listening: Where is the pharmacy?",
+                options = listOf("Right next to the train station", "Behind the school", "Inside the park"),
                 correctIndex = 0,
-                explanationRomanUrdu = "'neben dem Bahnhof' = railway station ke paas."
+                explanationRomanUrdu = "'neben dem Bahnhof' = next to the train station."
             ),
             ChapterTestItem.ListeningMcq(
                 id = "a2_4_tb_h2",
                 speaker = Speaker.SARA,
                 audioGerman = "Sie müssen diese Tabletten morgens und abends nehmen.",
-                promptRomanUrdu = "Hören: Dawai kab leni hai?",
-                options = listOf("Sirf raat ko", "Subah aur shaam", "Hafte mein ek baar"),
+                promptRomanUrdu = "Listening: When should the medicine be taken?",
+                options = listOf("Only at night", "Morning and evening", "Once a week"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'morgens und abends' = subah aur shaam."
+                explanationRomanUrdu = "'morgens und abends' = morning and evening."
             ),
             ChapterTestItem.SpeakingPromptItem(
                 id = "a2_4_tb_s1",
                 speaker = Speaker.SARA,
                 targetGerman = "Nehmen Sie die Medizin nach dem Essen.",
-                romanUrduMeaning = "Dawai khane ke baad lein.",
+                romanUrduMeaning = "Take the medicine after eating.",
                 pronunciationTip = "'Medizin' = Me-di-tseen."
             ),
             ChapterTestItem.ReadingMcq(
                 id = "a2_4_tb_l1",
                 speaker = Speaker.HERR_WEBER,
                 passageGerman = "Liebe Mitarbeiter, wenn Sie krank sind, informieren Sie uns bitte bis 9 Uhr per E-Mail und senden die Krankmeldung ab dem dritten Tag.",
-                promptRomanUrdu = "Lesen: Kab tak office ko inform karna lazmi hai?",
-                options = listOf("Subah 9 baje tak", "Dopeher 2 baje tak", "Agle din tak"),
+                promptRomanUrdu = "Reading: By what time must you inform the office?",
+                options = listOf("By 9 AM", "By 2 PM", "The next day"),
                 correctIndex = 0,
-                explanationRomanUrdu = "'bis 9 Uhr per E-Mail' = subah 9 baje tak email se batayein."
+                explanationRomanUrdu = "'bis 9 Uhr per E-Mail' = email us by 9 AM."
             ),
             ChapterTestItem.WritingPromptItem(
                 id = "a2_4_tb_w1",
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Schreiben: Ek mashwara likhein jis mein 'sollen' ya 'dürfen nicht' ho.",
-                hintRomanUrdu = "Shamil karein: 'sie'/'du', 'sollen'/'sollst'/'darfst'/'dürfen' aur verb (min 4 alfaaz).",
+                promptRomanUrdu = "Writing: Write a piece of advice using 'sollen' or 'dürfen nicht'.",
+                hintRomanUrdu = "Include: 'sie'/'du', 'sollen'/'sollst'/'darfst'/'dürfen', and a verb (min 4 words).",
                 requiredKeywordsAnyGroup = listOf(
                     listOf("sie", "du"),
                     listOf("sollen", "sollst", "dürfen", "duerfen", "darfst", "nicht"),
@@ -284,7 +284,7 @@ object UnitA2_4ChapterFlowData {
                 ),
                 minWords = 4,
                 sampleAnswerGerman = "Sie sollen viel Wasser trinken.",
-                explanationRomanUrdu = "Mashwaray ke liye 'sollen' sab se behtar hai!"
+                explanationRomanUrdu = "'sollen' is the best verb for giving advice!"
             )
         ),
 
@@ -292,63 +292,63 @@ object UnitA2_4ChapterFlowData {
             WeakSkillTag.GRAMMAR to ReLessonCard(
                 tag = WeakSkillTag.GRAMMAR,
                 speaker = Speaker.SARA,
-                title = "Modalverben Quick Fix",
-                explanationRomanUrdu = "Position 2 = Modalverb (soll/muss/darf). Sentence ke end mein = normal Infinitiv verb!",
+                title = "Modal Verbs Quick Fix",
+                explanationRomanUrdu = "Position 2 = modal verb (soll/muss/darf). End of sentence = normal Infinitiv verb!",
                 newExamples = listOf(
-                    GrammarExample("Du sollst früh schlafen.", "sollst ... schlafen", "Tumhein jaldi sona chahiye."),
-                    GrammarExample("Hier darf man nicht telefonieren.", "darf nicht ... telefonieren", "Yahan phone karna mana hai.")
+                    GrammarExample("Du sollst früh schlafen.", "sollst ... schlafen", "You should sleep early."),
+                    GrammarExample("Hier darf man nicht telefonieren.", "darf nicht ... telefonieren", "Phone calls are not allowed here.")
                 ),
-                quickTipRomanUrdu = "'nicht dürfen' = mana hai. 'nicht müssen' = zaroori nahi."
+                quickTipRomanUrdu = "'nicht dürfen' = forbidden. 'nicht müssen' = not necessary."
             ),
             WeakSkillTag.HOEREN to ReLessonCard(
                 tag = WeakSkillTag.HOEREN,
                 speaker = Speaker.ALI,
-                title = "Hören Quick Fix: Doctor Times",
-                explanationRomanUrdu = "Din aur waqt par dhyan dein: morgens (subah), abends (shaam), Donnerstag (Jumeraat).",
+                title = "Listening Quick Fix: Doctor Times",
+                explanationRomanUrdu = "Listen for days and times: morgens (morning), abends (evening), Donnerstag (Thursday).",
                 newExamples = listOf(
-                    GrammarExample("Am Freitag bin ich wieder gesund.", "Freitag", "Jumme ko main wapas theek ho jaunga.")
+                    GrammarExample("Am Freitag bin ich wieder gesund.", "Freitag", "I will be healthy again on Friday.")
                 ),
-                quickTipRomanUrdu = "Slow button zaroor istemal karein!"
+                quickTipRomanUrdu = "Use the Slow button whenever needed!"
             ),
             WeakSkillTag.LESEN to ReLessonCard(
                 tag = WeakSkillTag.LESEN,
                 speaker = Speaker.SARA,
-                title = "Lesen Quick Fix: Notices",
-                explanationRomanUrdu = "'geschlossen' = band, 'geöffnet' = khula, 'Notfall' = emergency (112).",
+                title = "Reading Quick Fix: Clinic Notices",
+                explanationRomanUrdu = "'geschlossen' = closed, 'geöffnet' = open, 'Notfall' = emergency (112).",
                 newExamples = listOf(
-                    GrammarExample("Die Apotheke hat bis 19 Uhr geöffnet.", "geöffnet", "Pharmacy shaam 7 baje tak khuli hai.")
+                    GrammarExample("Die Apotheke hat bis 19 Uhr geöffnet.", "geöffnet", "The pharmacy is open until 7 PM.")
                 ),
-                quickTipRomanUrdu = "Waqt aur din ko underline kar ke sochain."
+                quickTipRomanUrdu = "Focus on times and days first."
             ),
             WeakSkillTag.SCHREIBEN to ReLessonCard(
                 tag = WeakSkillTag.SCHREIBEN,
                 speaker = Speaker.SARA,
-                title = "Schreiben Quick Fix: Sick Note",
-                explanationRomanUrdu = "Saaf chhota jumla: 'Ich bin heute krank und bleibe zu Hause.'",
+                title = "Writing Quick Fix: Sick Note",
+                explanationRomanUrdu = "Clear, simple sentence: 'Ich bin heute krank und bleibe zu Hause.'",
                 newExamples = listOf(
-                    GrammarExample("Ich schicke die Krankmeldung morgen.", "Krankmeldung", "Main kal sick note bhej dunga.")
+                    GrammarExample("Ich schicke die Krankmeldung morgen.", "Krankmeldung", "I will send the sick note tomorrow.")
                 ),
-                quickTipRomanUrdu = "Pehle Subject, phir Modal verb, aakhir mein action verb."
+                quickTipRomanUrdu = "Subject first, modal verb second, action verb at the end."
             ),
             WeakSkillTag.SPRECHEN to ReLessonCard(
                 tag = WeakSkillTag.SPRECHEN,
                 speaker = Speaker.ALI,
-                title = "Sprechen Quick Fix: 'sch' & 'z'",
-                explanationRomanUrdu = "'Schmerzen' = shmer-tsen, 'Arzt' = aarts-t. Ahista aur saaf bolein!",
+                title = "Speaking Quick Fix: 'sch' & 'z'",
+                explanationRomanUrdu = "'Schmerzen' = shmer-tsen, 'Arzt' = aarts-t. Speak slowly and clearly!",
                 newExamples = listOf(
-                    GrammarExample("Gute Besserung!", "Besserung", "Jaldi sehat-yaab hon!")
+                    GrammarExample("Gute Besserung!", "Besserung", "Get well soon!")
                 ),
-                quickTipRomanUrdu = "Agar mic fail ho to Retry ya Skip bina number katwaye kar sakte hain."
+                quickTipRomanUrdu = "If the mic fails, you can retry or skip without losing points."
             ),
             WeakSkillTag.VOCAB to ReLessonCard(
                 tag = WeakSkillTag.VOCAB,
                 speaker = Speaker.SARA,
-                title = "Vocabulary Quick Fix: Sehat",
+                title = "Vocabulary Quick Fix: Health",
                 explanationRomanUrdu = "das Fieber, die Apotheke, das Rezept, der Termin, die Krankmeldung.",
                 newExamples = listOf(
-                    GrammarExample("Ich hole die Tabletten in der Apotheke.", "Tabletten", "Main medical store se goliyan la raha hoon.")
+                    GrammarExample("Ich hole die Tabletten in der Apotheke.", "Tabletten", "I am picking up the tablets at the pharmacy.")
                 ),
-                quickTipRomanUrdu = "Revision tab mein yeh alfaaz roz dekhein."
+                quickTipRomanUrdu = "Practice these words daily in the Review tab."
             )
         )
     )

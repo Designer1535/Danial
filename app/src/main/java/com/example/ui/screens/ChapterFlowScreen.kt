@@ -128,7 +128,7 @@ fun ChapterFlowScreen(
                             },
                             modifier = Modifier.testTag("chapter_back_btn")
                         ) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Peeche jayein")
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Go back")
                         }
                     },
                     title = {
@@ -249,7 +249,7 @@ fun ChapterFlowScreen(
 
                     ChapterStage.TEST -> {
                         val activeTestItems = if (useRetakeSetB) chapter.testSetB else chapter.testSetA
-                        val label = if (useRetakeSetB) "RETAKE TEST (Naye Sawal)" else "CHAPTER TEST"
+                        val label = if (useRetakeSetB) "RETAKE TEST (New Questions)" else "CHAPTER TEST"
                         ChapterTestStage(
                             items = activeTestItems,
                             testLabel = label,
@@ -359,7 +359,7 @@ private fun StageChip(
                 when {
                     done -> Icon(
                         Icons.Rounded.CheckCircle,
-                        contentDescription = "Mukammal",
+                        contentDescription = "Done",
                         tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else semantic.success,
                         modifier = Modifier.size(14.dp)
                     )

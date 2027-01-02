@@ -1,6 +1,6 @@
 {
-  "name": "DeutschDanial",
-  "description": "Step-by-step German learning app from A1 revision through A2 and Goethe B1 to B2 with Roman Urdu explanations, offline progress tracking, spaced repetition, Hören/Sprechen practice, mock exams, and Gemini AI role-play.",
+  "name": "Falcon Deutsch",
+  "description": "Learn German from A1 zero through A2, B1, and B2 in simple English with Falco the mascot, onboarding placement test, animated characters, 3D scenes, mock exams, and offline progress tracking. Developed by Danial Ahmad.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

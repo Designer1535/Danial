@@ -72,7 +72,7 @@ fun LesenSectionContent(
     ) {
         item {
             SectionStatusHeaderCard(
-                title = "Lesen (Parhna & Samajhna)",
+                title = "Lesen (Read & Understand)",
                 subtitleRomanUrdu = reading.title,
                 isCompleted = isCompleted
             )
@@ -103,7 +103,7 @@ fun LesenSectionContent(
                         IconButton(onClick = { onSpeak(reading.paragraphsGerman.joinToString(" "), false) }) {
                             Icon(
                                 Icons.Rounded.VolumeUp,
-                                contentDescription = "Poori email sunain",
+                                contentDescription = "Listen to full email",
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -121,7 +121,7 @@ fun LesenSectionContent(
                         onClick = { showGlossary = !showGlossary },
                         modifier = Modifier.testTag("toggle_glossary_btn")
                     ) {
-                        Text(if (showGlossary) "Mushkil Alfaaz Chhupayein" else "Mushkil Alfaaz (Glossary)")
+                        Text(if (showGlossary) "Hide Word Help" else "Word Help (Glossary)")
                     }
                     if (showGlossary) {
                         Spacer(modifier = Modifier.height(10.dp))
@@ -174,7 +174,7 @@ fun LesenSectionContent(
             ) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(if (isCompleted) "Lesen Dobara Mukammal (+5 XP)" else "Lesen Mukammal — Schreiben Par Jayein (+25 XP)")
+                Text(if (isCompleted) "Reading Completed Again (+5 XP)" else "Reading Done — Go to Writing (+25 XP)")
             }
             Spacer(modifier = Modifier.height(20.dp))
         }
@@ -208,7 +208,7 @@ fun SchreibenSectionContent(
     ) {
         item {
             SectionStatusHeaderCard(
-                title = "Schreiben (Likhna)",
+                title = "Schreiben (Writing)",
                 subtitleRomanUrdu = task.title,
                 isCompleted = isCompleted
             )
@@ -236,7 +236,7 @@ fun SchreibenSectionContent(
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = "Zaroori alfaaz (live check):",
+                        text = "Required words (live check):",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -268,7 +268,7 @@ fun SchreibenSectionContent(
                             draft = it
                             checked = false
                         },
-                        label = { Text("Yahan German mein likhein...") },
+                        label = { Text("Write in German here...") },
                         minLines = 5,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -276,7 +276,7 @@ fun SchreibenSectionContent(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Alfaaz: $wordCount / ${task.minWords} minimum",
+                        text = "Words: $wordCount / ${task.minWords} minimum",
                         style = MaterialTheme.typography.labelSmall,
                         color = if (wordCount >= task.minWords) semantic.success else MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -287,13 +287,13 @@ fun SchreibenSectionContent(
                             onClick = { checked = true },
                             modifier = Modifier.testTag("schreiben_check_btn")
                         ) {
-                            Text("Check Karein")
+                            Text("Check Writing")
                         }
                         OutlinedButton(
                             onClick = { showModel = !showModel },
                             modifier = Modifier.testTag("schreiben_model_btn")
                         ) {
-                            Text(if (showModel) "Model Chhupayein" else "Model Jawab")
+                            Text(if (showModel) "Hide Model" else "Model Answer")
                         }
                     }
 
@@ -303,9 +303,9 @@ fun SchreibenSectionContent(
                         CharacterTipCard(
                             speaker = Speaker.SARA,
                             messageRomanUrdu = if (allGood) {
-                                "Bohat umda! Aapne length bhi poori ki aur sab zaroori alfaaz (trennbare verbs + um/am) sahi shamil kiye. Ab neeche Model Jawab se apna style compare karein!"
+                                "Excellent! You met the word count and included every required word (separable verbs + um/am). Compare your style with the model answer below!"
                             } else {
-                                "Achi koshish! Kam az kam ${task.minWords} alfaaz likhein aur baqi keywords shamil karein: ${
+                                "Nice try! Write at least ${task.minWords} words and include the missing keywords: ${
                                     task.requiredKeywords.filterNot { matchedKeywords.contains(it) }.joinToString(", ")
                                 }."
                             }
@@ -326,14 +326,14 @@ fun SchreibenSectionContent(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Sara ka Model Jawab:",
+                                        text = "Sara's Model Answer:",
                                         style = MaterialTheme.typography.labelLarge,
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                     IconButton(onClick = { onSpeak(task.modelAnswerGerman, false) }) {
                                         Icon(
                                             Icons.Rounded.VolumeUp,
-                                            contentDescription = "Model jawab sunain",
+                                            contentDescription = "Listen to model answer",
                                             tint = MaterialTheme.colorScheme.primary
                                         )
                                     }
@@ -367,7 +367,7 @@ fun SchreibenSectionContent(
             ) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(if (isCompleted) "Schreiben Dobara Mukammal (+5 XP)" else "Schreiben Mukammal — Unit Test Dain (+25 XP)")
+                Text(if (isCompleted) "Writing Completed Again (+5 XP)" else "Writing Done — Take Unit Test (+25 XP)")
             }
             Spacer(modifier = Modifier.height(20.dp))
         }
@@ -399,7 +399,7 @@ fun UnitTestSectionContent(
         item {
             SectionStatusHeaderCard(
                 title = "Unit Test (${lesson.summary.code})",
-                subtitleRomanUrdu = "70% ya zyada score se agla unit khulta hai • Best: $bestScore%",
+                subtitleRomanUrdu = "Score 70% or higher to unlock the next unit • Best: $bestScore%",
                 isCompleted = bestScore >= 70
             )
         }
@@ -411,7 +411,7 @@ fun UnitTestSectionContent(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Jawabaat: $answeredCount / ${questions.size}",
+                        text = "Answered: $answeredCount / ${questions.size}",
                         style = MaterialTheme.typography.labelMedium
                     )
                     Text(
@@ -466,10 +466,10 @@ fun UnitTestSectionContent(
                         )
                         Text(
                             text = if (passed) {
-                                if (unlockedNext) "Mubarak! Aapne pass kar liya aur agla unit unlock ho gaya!"
-                                else "Shabash! Aapne ${lesson.summary.code} pass kar liya!"
+                                if (unlockedNext) "Congratulations! You passed and unlocked the next unit!"
+                                else "Great job! You passed ${lesson.summary.code}!"
                             } else {
-                                "Koi baat nahi! 70% se kam score hai — ghalat jawabaat Revision tab mein save ho gaye hain."
+                                "Almost there! Score is below 70% — missed questions were saved to the Review tab."
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface
@@ -485,7 +485,7 @@ fun UnitTestSectionContent(
                             ) {
                                 Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Dobara Dain")
+                                Text("Try Again")
                             }
                             Button(
                                 onClick = onBackToMap,
@@ -538,9 +538,9 @@ fun UnitTestSectionContent(
             ) {
                 Text(
                     if (answeredCount < questions.size) {
-                        "Tamam Sawal Hal Karein ($answeredCount/${questions.size})"
+                        "Answer All Questions ($answeredCount/${questions.size})"
                     } else {
-                        "Test Submit Karein & Score Dekhein"
+                        "Submit Test & See Score"
                     }
                 )
             }

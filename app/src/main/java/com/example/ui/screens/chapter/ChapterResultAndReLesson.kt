@@ -74,7 +74,7 @@ fun ChapterPassCelebrationScreen(
             LivingCharacterAvatar(
                 speaker = Speaker.SARA,
                 size = 86.dp,
-                mood = CharacterMood.HAPPY
+                mood = CharacterMood.CELEBRATING
             )
             Spacer(modifier = Modifier.height(14.dp))
             Icon(
@@ -85,7 +85,7 @@ fun ChapterPassCelebrationScreen(
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Shabash! Pass Ho Gaye!",
+                text = "Great job! You Passed!",
                 style = MaterialTheme.typography.displaySmall,
                 color = semantic.success,
                 textAlign = TextAlign.Center
@@ -97,7 +97,7 @@ fun ChapterPassCelebrationScreen(
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = "${summary.correctCount}/${summary.gradedCount} sahih" +
+                text = "${summary.correctCount}/${summary.gradedCount} correct" +
                     if (summary.skippedSpeechCount > 0) " • ${summary.skippedSpeechCount} speech skipped (no penalty)" else "",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -133,7 +133,7 @@ fun ChapterPassCelebrationScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (unlockedNext) "Agla Chapter Unlocked!" else "Chapter Complete",
+                            text = if (unlockedNext) "Next Chapter Unlocked!" else "Chapter Complete",
                             style = MaterialTheme.typography.labelLarge,
                             color = semantic.success
                         )
@@ -144,7 +144,7 @@ fun ChapterPassCelebrationScreen(
             Spacer(modifier = Modifier.height(18.dp))
             CharacterTipCard(
                 speaker = Speaker.SARA,
-                messageRomanUrdu = "Mujhe aap par fakhar hai! '${chapter.nextUnitTitle}' ab unlock ho gaya hai. Purani ghaltiyan Revision tab aur agle chapters ke Practice mein khud wapas aayengi."
+                messageRomanUrdu = "Well done! '${chapter.nextUnitTitle}' is now unlocked. Any mistakes will return automatically in the Review tab and upcoming practice."
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -156,7 +156,7 @@ fun ChapterPassCelebrationScreen(
                     .testTag("chapter_pass_map_btn"),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Text("Course Map Dekhein")
+                Text("Back to Course Map")
             }
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(
@@ -165,7 +165,7 @@ fun ChapterPassCelebrationScreen(
                     .fillMaxWidth()
                     .height(48.dp)
             ) {
-                Text("Learn / Practice Dobara Dekhein")
+                Text("Review Lesson Again")
             }
         }
     }
@@ -214,14 +214,14 @@ fun ChapterFailReLessonScreen(
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
-                    text = "Himmat na harein — ${summary.scorePercent}%",
+                    text = "Keep going — ${summary.scorePercent}%",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Pass karne ke liye 70% chahiye. Agla chapter abhi locked hai, lekin hum sirf aapke weak points par chhoti si revision karke naya test denge!",
+                    text = "You need 70% to pass. Review these quick tips on your weak areas, then try a fresh set of test questions.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     textAlign = TextAlign.Center
@@ -243,7 +243,7 @@ fun ChapterFailReLessonScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "${chapter.nextUnitTitle} abhi locked hai",
+                            text = "${chapter.nextUnitTitle} is still locked",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -253,7 +253,7 @@ fun ChapterFailReLessonScreen(
         }
 
         Text(
-            text = "Aapke Weak Points:",
+            text = "Areas to Review:",
             style = MaterialTheme.typography.titleMedium
         )
         FlowRow(
@@ -276,7 +276,7 @@ fun ChapterFailReLessonScreen(
         }
 
         Text(
-            text = "Chhota Re-Lesson (Nayi Misaalon Ke Saath)",
+            text = "Quick Review (New Examples)",
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary
         )
@@ -300,7 +300,7 @@ fun ChapterFailReLessonScreen(
         ) {
             Icon(Icons.Rounded.Refresh, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Naya Test Shuru Karein (Alag Sawal)")
+            Text("Start Retake Test (New Questions)")
         }
         OutlinedButton(
             onClick = onBackToMap,
@@ -308,7 +308,7 @@ fun ChapterFailReLessonScreen(
                 .fillMaxWidth()
                 .height(48.dp)
         ) {
-            Text("Baad Mein — Course Map")
+            Text("Back to Course Map")
         }
         Spacer(modifier = Modifier.height(16.dp))
     }
@@ -367,7 +367,7 @@ private fun ReLessonCardView(
                         IconButton(onClick = { onSpeak(ex.german, true) }) {
                             Icon(
                                 Icons.Rounded.VolumeUp,
-                                contentDescription = "Ahista sunain",
+                                contentDescription = "Listen slowly",
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }

@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DeutschDanial 3D Stage</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #efe6d8;
+      touch-action: none;
+      font-family: sans-serif;
+    }
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #hint {
+      position: fixed;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 42, 46, 0.72);
+      color: #ffffff;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+      opacity: 1;
+      transition: opacity 0.6s ease;
+    }
+    #hint.hide { opacity: 0; }
+  </style>
+</head>
+<body>
+  <canvas id="scene-canvas"></canvas>
+  <div id="hint">Drag to look • Pinch to zoom • Tap objects or characters</div>
+  <script src="three.min.js"></script>
+  <script>
+    (function () {
+      function notifyError(msg) {
+        try {
+          if (window.AndroidBridge && window.AndroidBridge.onWebGlError) {
+            window.AndroidBridge.onWebGlError(String(msg || "WebGL error"));
+          }
+        } catch (e) {}
+      }
+
+      if (typeof THREE === "undefined") {
+        notifyError("Three.js failed to load");
+        return;
+      }
+
+      var canvas = document.getElementById("scene-canvas");
+      var renderer;
+      var animFrameId = 0;
+      var isDisposed = false;
+
+      function disposeScene() {
+        if (isDisposed) return;
+        isDisposed = true;
+        if (animFrameId) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = 0;
+        }
+        try {
+          if (renderer) renderer.dispose();
+        } catch (e) {}
+      }
+
+      window.addEventListener("pagehide", disposeScene);
+      window.addEventListener("beforeunload", disposeScene);
+
+      canvas.addEventListener("webglcontextlost", function (e) {
+        e.preventDefault();
+        disposeScene();
+        notifyError("WebGL context lost");
+      }, false);
+
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas: canvas,
+          antialias: false,
+          alpha: false,
+          precision: "mediump",
+          preserveDrawingBuffer: false,
+          powerPreference: "low-power"
+        });
+      } catch (err) {
+        notifyError("WebGL not supported on this device");
+        return;
+      }
+
+      if (!renderer || !renderer.getContext()) {
+        notifyError("WebGL context unavailable");
+        return;
+      }
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+      renderer.setSize(window.innerWidth, window.innerHeight || 1);
+
+      var scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xefe6d8);
+
+      var camera = new THREE.PerspectiveCamera(44, window.innerWidth / (window.innerHeight || 1), 0.2, 30);
+
+      // Lightweight warm lighting (stable on Android WebView)
+      var hemiLight = new THREE.HemisphereLight(0xfffaf0, 0x8f7a62, 1.05);
+      hemiLight.position.set(0, 8, 0);
+      scene.add(hemiLight);
+
+      var mainLight = new THREE.DirectionalLight(0xfff2dc, 0.88);
+      mainLight.position.set(4, 7, 6);
+      scene.add(mainLight);
+
+      var rimLight = new THREE.DirectionalLight(0xbde3f4, 0.28);
+      rimLight.position.set(-5, 3, -3);
+      scene.add(rimLight);
+
+      function mat(color, opts) {
+        var cfg = Object.assign({ color: color }, opts || {});
+        delete cfg.roughness;
+        delete cfg.metalness;
+        return new THREE.MeshLambertMaterial(cfg);
+      }
+
+      // ---- SMALL PROCEDURAL TEXTURES (ZERO CDN) ----
+      function makeFloorTexture(c1, c2) {
+        var c = document.createElement("canvas");
+        c.width = 128; c.height = 128;
+        var ctx = c.getContext("2d");
+        ctx.fillStyle = c1 || "#d9b991";
+        ctx.fillRect(0, 0, 128, 128);
+        for (var y = 0; y < 4; y++) {
+          for (var x = 0; x < 4; x++) {
+            ctx.fillStyle = (x + y) % 2 === 0 ? (c1 || "#d2b085") : (c2 || "#e1c49d");
+            ctx.fillRect(x * 32 + 1, y * 32 + 1, 30, 30);
+          }
+        }
+        var tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 3);
+        return tex;
+      }
+
+      var boardCanvas = document.createElement("canvas");
+      boardCanvas.width = 256;
+      boardCanvas.height = 128;
+      var boardCtx = boardCanvas.getContext("2d");
+      var boardTexture = new THREE.CanvasTexture(boardCanvas);
+
+      function drawBoard(title, line1, line2, bg, accent) {
+        boardCtx.fillStyle = bg || "#223331";
+        boardCtx.fillRect(0, 0, 256, 128);
+        boardCtx.strokeStyle = "#8a6240";
+        boardCtx.lineWidth = 8;
+        boardCtx.strokeRect(4, 4, 248, 120);
+        boardCtx.fillStyle = "#f7f0e2";
+        boardCtx.font = "bold 20px sans-serif";
+        boardCtx.textAlign = "center";
+        boardCtx.fillText(title || "CAFÉ FALCO", 128, 38);
+        boardCtx.fillStyle = accent || "#f2c14e";
+        boardCtx.font = "bold 12px sans-serif";
+        boardCtx.fillText(line1 || "der Kaffee • der Kuchen", 128, 68);
+        boardCtx.fillStyle = "#d1e8df";
+        boardCtx.font = "11px sans-serif";
+        boardCtx.fillText(line2 || "das Wasser • die Rechnung", 128, 96);
+        boardTexture.needsUpdate = true;
+      }
+      drawBoard();
+
+      // ---- SHARED ROOM ARCHITECTURE ----
+      var floorMat = new THREE.MeshLambertMaterial({ map: makeFloorTexture("#d2b085", "#e1c49d") });
+      var floor = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 10), floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      scene.add(floor);
+
+      var backWallMat = mat(0xf6efe3);
+      var backWall = new THREE.Mesh(new THREE.BoxGeometry(11.5, 4.6, 0.25), backWallMat);
+      backWall.position.set(0, 2.3, -3.45);
+      scene.add(backWall);
+
+      var dadoMat = mat(0x95b2a0);
+      var backDado = new THREE.Mesh(new THREE.BoxGeometry(11.5, 1.15, 0.3), dadoMat);
+      backDado.position.set(0, 0.57, -3.42);
+      scene.add(backDado);
+
+      var sideWallMat = mat(0xf2e9da);
+      var leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.6, 10), sideWallMat);
+      leftWall.position.set(-5.5, 2.3, 1.4);
+      scene.add(leftWall);
+
+      var rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.6, 10), sideWallMat);
+      rightWall.position.set(5.5, 2.3, 1.4);
+      scene.add(rightWall);
+
+      var windowSkyMat = mat(0xb9e2f5, { emissive: 0x7bc2e8, emissiveIntensity: 0.28 });
+      var windowSky = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.1, 2.8), windowSkyMat);
+      windowSky.position.set(-5.42, 2.25, -0.3);
+      scene.add(windowSky);
+
+      var winFrameV = new THREE.Mesh(new THREE.BoxGeometry(0.36, 2.18, 0.12), mat(0xffffff));
+      winFrameV.position.set(-5.4, 2.25, -0.3);
+      scene.add(winFrameV);
+      var winFrameH = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 2.88), mat(0xffffff));
+      winFrameH.position.set(-5.4, 2.25, -0.3);
+      scene.add(winFrameH);
+
+      var sunBeamMat = mat(0xfff5d6, { transparent: true, opacity: 0.09, side: THREE.DoubleSide });
+      var sunBeam = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.2), sunBeamMat);
+      sunBeam.position.set(-3.4, 1.45, -0.3);
+      sunBeam.rotation.y = Math.PI / 3.2;
+      sunBeam.rotation.z = -0.35;
+      scene.add(sunBeam);
+
+      var board = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.2, 1.55),
+        new THREE.MeshLambertMaterial({ map: boardTexture })
+      );
+      board.position.set(-0.85, 2.6, -3.28);
+      scene.add(board);
+
+      var pendants = [];
+      function addPendant(x, z) {
+        var pivot = new THREE.Group();
+        pivot.position.set(x, 4.6, z);
+        var cord = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 1.25, 6), mat(0x2a2a2a));
+        cord.position.y = -0.62;
+        pivot.add(cord);
+        var shade = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.28, 12, 1, true), mat(0x1f4e52, { side: THREE.DoubleSide }));
+        shade.position.y = -1.22;
+        pivot.add(shade);
+        var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), mat(0xffe7a8, { emissive: 0xffc857, emissiveIntensity: 0.9 }));
+        bulb.position.y = -1.32;
+        pivot.add(bulb);
+        scene.add(pivot);
+        pendants.push(pivot);
+      }
+      addPendant(-1.1, 0.2);
+      addPendant(1.75, -1.6);
+
+      var pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.48, 10), mat(0xc46b47));
+      pot.position.set(-3.9, 0.24, -2.55);
+      scene.add(pot);
+      var plantGroup = new THREE.Group();
+      plantGroup.position.set(-3.9, 0.45, -2.55);
+      var leaf1 = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.98, 7), mat(0x3f8f5a));
+      leaf1.position.y = 0.48;
+      plantGroup.add(leaf1);
+      var leaf2 = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.72, 7), mat(0x52a86e));
+      leaf2.position.set(0.18, 0.36, 0.14);
+      leaf2.rotation.z = -0.35;
+      plantGroup.add(leaf2);
+      var leaf3 = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.64, 7), mat(0x2f7d4b));
+      leaf3.position.set(-0.18, 0.32, 0.12);
+      leaf3.rotation.z = 0.32;
+      plantGroup.add(leaf3);
+      scene.add(plantGroup);
+
+      var motes = [];
+      for (var m = 0; m < 10; m++) {
+        var mote = new THREE.Mesh(
+          new THREE.SphereGeometry(0.025, 4, 4),
+          mat(0xfff7dc, { transparent: true, opacity: 0.45 })
+        );
+        mote.position.set(-3.6 + (m % 5) * 1.45, 1.0 + Math.floor(m / 5) * 1.15, -1.5 + (m % 3) * 0.9);
+        mote.userData.baseY = mote.position.y;
+        mote.userData.phase = m * 0.9;
+        scene.add(mote);
+        motes.push(mote);
+      }
+
+      // ---- SCENE PROP GROUPS & PER-SCENE TAPPABLE MAPS ----
+      var sceneGroups = {
+        cafe: new THREE.Group(),
+        supermarket: new THREE.Group(),
+        clinic: new THREE.Group(),
+        station: new THREE.Group(),
+        workshop: new THREE.Group()
+      };
+      var activeSceneKey = "cafe";
+      Object.keys(sceneGroups).forEach(function (k) {
+        sceneGroups[k].visible = (k === "cafe");
+        scene.add(sceneGroups[k]);
+      });
+
+      var tappables = [];
+      var sceneObjectMaps = {
+        cafe: {},
+        supermarket: {},
+        clinic: {},
+        station: {},
+        workshop: {}
+      };
+
+      function registerTappable(sceneKey, objectId, group) {
+        group.userData.objectId = objectId;
+        group.userData.sceneKey = sceneKey;
+        sceneObjectMaps[sceneKey][objectId] = group;
+        group.traverse(function (child) {
+          if (child.isMesh) {
+            child.userData.objectId = objectId;
+            child.userData.sceneKey = sceneKey;
+            tappables.push(child);
+            if (child.material && child.material.emissive && child.userData.origEmissive === undefined) {
+              child.userData.origEmissive = child.material.emissive.getHex();
+              child.userData.origEmissiveInt = child.material.emissiveIntensity || 0;
+            }
+          }
+        });
+      }
+
+      function isChainVisible(obj) {
+        var cur = obj;
+        while (cur) {
+          if (cur.visible === false) return false;
+          cur = cur.parent;
+        }
+        return true;
+      }
+
+      var selRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.32, 0.032, 8, 24),
+        mat(0xf59e0b, { emissive: 0xf59e0b, emissiveIntensity: 0.9 })
+      );
+      selRing.rotation.x = Math.PI / 2;
+      selRing.visible = false;
+      scene.add(selRing);
+
+      var activeFocusPos = null;
+      var activeFocusTimer = 0;
+
+      // Helper builders
+      function buildChair(x, z, rotY, seatColor) {
+        var g = new THREE.Group();
+        g.position.set(x, 0, z);
+        g.rotation.y = rotY;
+        var seat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.09, 0.54), mat(seatColor || 0x2a6f75));
+        seat.position.y = 0.48;
+        g.add(seat);
+        var back = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.52, 0.08), mat(0x7c4f2d));
+        back.position.set(0, 0.78, -0.24);
+        g.add(back);
+        [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22]].forEach(function (p) {
+          var l = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.46, 6), mat(0x613e24));
+          l.position.set(p[0], 0.23, p[1]);
+          g.add(l);
+        });
+        return g;
+      }
+
+      function addTableMesh(parent, x, z, radius, topColor) {
+        var tg = new THREE.Group();
+        tg.position.set(x, 0, z);
+        var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.78, 10), mat(0x3a322c));
+        leg.position.y = 0.39;
+        tg.add(leg);
+        var base = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.5, 0.06, 14), mat(0x3a322c));
+        base.position.y = 0.03;
+        tg.add(base);
+        var top = new THREE.Mesh(new THREE.CylinderGeometry(radius || 0.86, radius || 0.86, 0.08, 18), mat(topColor || 0x9e6a40));
+        top.position.y = 0.81;
+        tg.add(top);
+        parent.add(tg);
+        return tg;
+      }
+
+      // ================================================================
+      // SCENE 1: CAFÉ FALCO
+      // ================================================================
+      var cafeG = sceneGroups.cafe;
+      var counterMat = mat(0x1d5c63);
+      var counterBase = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.0, 1.05), counterMat);
+      counterBase.position.set(1.5, 0.5, -1.78);
+      cafeG.add(counterBase);
+
+      var counterTop = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 1.2), mat(0x8a5a36));
+      counterTop.position.set(1.5, 1.06, -1.78);
+      cafeG.add(counterTop);
+
+      var espBody = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.62, 0.52), mat(0xbcc6c9));
+      espBody.position.set(2.65, 1.43, -1.88);
+      cafeG.add(espBody);
+      var espTop = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.1, 0.54), mat(0x28363a));
+      espTop.position.set(2.65, 1.76, -1.88);
+      cafeG.add(espTop);
+      var espLedMat = mat(0x22c55e, { emissive: 0x22c55e, emissiveIntensity: 0.9 });
+      var espLed = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 6), espLedMat);
+      espLed.position.set(2.48, 1.56, -1.61);
+      cafeG.add(espLed);
+
+      var glassCase = new THREE.Mesh(
+        new THREE.BoxGeometry(1.15, 0.6, 0.68),
+        mat(0xdcf1f7, { transparent: true, opacity: 0.3 })
+      );
+      glassCase.position.set(0.3, 1.42, -1.75);
+      cafeG.add(glassCase);
+
+      var dispCake = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.18, 12), mat(0xf2a6b8));
+      dispCake.position.set(0.3, 1.24, -1.75);
+      cafeG.add(dispCake);
+
+      var tableGroup = addTableMesh(cafeG, -1.1, 0.28, 0.86, 0x9e6a40);
+      registerTappable("cafe", "tisch", tableGroup);
+
+      var chairMain = buildChair(-2.15, 0.46, 1.35, 0x2a6f75);
+      cafeG.add(chairMain);
+      registerTappable("cafe", "stuhl", chairMain);
+      cafeG.add(buildChair(-0.08, 0.72, -2.05, 0x2a6f75));
+
+      var kaffeeGroup = new THREE.Group();
+      kaffeeGroup.position.set(-1.32, 0.85, 0.14);
+      var kMug = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.095, 0.19, 12), mat(0x4b2e21));
+      kMug.position.y = 0.095;
+      kaffeeGroup.add(kMug);
+      var kCoffee = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.098, 0.02, 12), mat(0x2a1810));
+      kCoffee.position.y = 0.185;
+      kaffeeGroup.add(kCoffee);
+      var kHandle = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 6, 10), mat(0x4b2e21));
+      kHandle.position.set(0.11, 0.1, 0);
+      kaffeeGroup.add(kHandle);
+      var steamPuffs = [];
+      for (var s = 0; s < 4; s++) {
+        var puff = new THREE.Mesh(
+          new THREE.SphereGeometry(0.03 + s * 0.006, 6, 5),
+          mat(0xffffff, { transparent: true, opacity: 0.42 })
+        );
+        puff.position.set((s - 1.5) * 0.015, 0.25 + s * 0.08, 0);
+        kaffeeGroup.add(puff);
+        steamPuffs.push(puff);
+      }
+      cafeG.add(kaffeeGroup);
+      registerTappable("cafe", "kaffee", kaffeeGroup);
+
+      var tasseGroup = new THREE.Group();
+      tasseGroup.position.set(1.55, 1.12, -1.5);
+      var saucer = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.03, 12), mat(0xffffff));
+      saucer.position.y = 0.015;
+      tasseGroup.add(saucer);
+      var tCup = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.08, 0.15, 12), mat(0xfff9f0));
+      tCup.position.y = 0.095;
+      tasseGroup.add(tCup);
+      var tRim = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.012, 6, 12), mat(0x0f766e));
+      tRim.rotation.x = Math.PI / 2;
+      tRim.position.y = 0.165;
+      tasseGroup.add(tRim);
+      var tHandle = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.013, 6, 10), mat(0xfff9f0));
+      tHandle.position.set(0.1, 0.095, 0);
+      tasseGroup.add(tHandle);
+      cafeG.add(tasseGroup);
+      registerTappable("cafe", "tasse", tasseGroup);
+
+      var kuchenGroup = new THREE.Group();
+      kuchenGroup.position.set(-0.76, 0.85, 0.05);
+      var kPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.025, 12), mat(0xffffff));
+      kPlate.position.y = 0.012;
+      kuchenGroup.add(kPlate);
+      var cakeBase = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.18), mat(0xe6b873));
+      cakeBase.position.y = 0.08;
+      kuchenGroup.add(cakeBase);
+      var cakeFrost = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.045, 0.19), mat(0xf472b6));
+      cakeFrost.position.y = 0.155;
+      kuchenGroup.add(cakeFrost);
+      var berry = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), mat(0xdc2626));
+      berry.position.set(0, 0.2, 0);
+      kuchenGroup.add(berry);
+      cafeG.add(kuchenGroup);
+      registerTappable("cafe", "kuchen", kuchenGroup);
+
+      var menuGroup = new THREE.Group();
+      menuGroup.position.set(-1.18, 0.85, 0.58);
+      menuGroup.rotation.y = 0.35;
+      var menuCover = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.025, 0.24), mat(0x9f1239));
+      menuCover.position.y = 0.012;
+      menuGroup.add(menuCover);
+      var menuPage = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.012, 0.2), mat(0xfffbeb));
+      menuPage.position.y = 0.028;
+      menuGroup.add(menuPage);
+      cafeG.add(menuGroup);
+      registerTappable("cafe", "speisekarte", menuGroup);
+
+      var wasserGroup = new THREE.Group();
+      wasserGroup.position.set(-0.84, 0.85, 0.46);
+      var bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.32, 10), mat(0x60a5fa, { transparent: true, opacity: 0.72 }));
+      bottle.position.y = 0.16;
+      wasserGroup.add(bottle);
+      var bottleNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.055, 0.09, 10), mat(0x93c5fd, { transparent: true, opacity: 0.8 }));
+      bottleNeck.position.y = 0.36;
+      wasserGroup.add(bottleNeck);
+      var cap = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.035, 8), mat(0x1d4ed8));
+      cap.position.y = 0.41;
+      wasserGroup.add(cap);
+      var glass = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.045, 0.13, 10), mat(0xbfdbfe, { transparent: true, opacity: 0.68 }));
+      glass.position.set(0.14, 0.065, 0.02);
+      wasserGroup.add(glass);
+      cafeG.add(wasserGroup);
+      registerTappable("cafe", "wasser", wasserGroup);
+
+      var rechnungGroup = new THREE.Group();
+      rechnungGroup.position.set(0.95, 1.12, -1.44);
+      var tray = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.03, 0.28), mat(0x334155));
+      tray.position.y = 0.015;
+      rechnungGroup.add(tray);
+      var paper = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.012, 0.21), mat(0xffffff));
+      paper.position.set(-0.02, 0.034, 0);
+      paper.rotation.y = 0.15;
+      rechnungGroup.add(paper);
+      var coin = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.012, 8), mat(0xf59e0b));
+      coin.position.set(0.11, 0.035, 0.05);
+      rechnungGroup.add(coin);
+      cafeG.add(rechnungGroup);
+      registerTappable("cafe", "rechnung", rechnungGroup);
+
+      // ================================================================
+      // SCENE 2: IM SUPERMARKT
+      // ================================================================
+      var smG = sceneGroups.supermarket;
+      // Checkout counter
+      var smCounter = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.96, 1.05), mat(0x1e40af));
+      smCounter.position.set(1.5, 0.48, -1.78);
+      smG.add(smCounter);
+      var smCounterTop = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.1, 1.18), mat(0xe2e8f0));
+      smCounterTop.position.set(1.5, 1.01, -1.78);
+      smG.add(smCounterTop);
+
+      // Display shelf on left
+      var shelfFrame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.65, 0.65), mat(0xf8fafc));
+      shelfFrame.position.set(-1.35, 0.82, -1.9);
+      smG.add(shelfFrame);
+      [0.45, 0.98, 1.48].forEach(function (sy) {
+        var plank = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.06, 0.7), mat(0x3b82f6));
+        plank.position.set(-1.35, sy, -1.86);
+        smG.add(plank);
+      });
+
+      // Front small display stand
+      var standTable = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.78, 0.95), mat(0xc29568));
+      standTable.position.set(-1.0, 0.39, 0.35);
+      smG.add(standTable);
+
+      // 1. die Milch
+      var milchG = new THREE.Group();
+      milchG.position.set(-1.95, 1.01, -1.8);
+      var mBox = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.42, 0.2), mat(0xf8fafc));
+      mBox.position.y = 0.21;
+      milchG.add(mBox);
+      var mLabel = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.14, 0.21), mat(0x38bdf8));
+      mLabel.position.y = 0.22;
+      milchG.add(mLabel);
+      var mCap = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.06, 8), mat(0x0284c7));
+      mCap.position.y = 0.45;
+      milchG.add(mCap);
+      smG.add(milchG);
+      registerTappable("supermarket", "milch", milchG);
+
+      // 2. das Brot
+      var brotG = new THREE.Group();
+      brotG.position.set(-1.35, 0.78, 0.28);
+      var loaf = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.42, 10), mat(0xb45309));
+      loaf.rotation.z = Math.PI / 2;
+      loaf.scale.set(0.75, 1, 1);
+      loaf.position.y = 0.12;
+      brotG.add(loaf);
+      var crust = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.06, 0.22), mat(0xd97706));
+      crust.position.y = 0.22;
+      brotG.add(crust);
+      smG.add(brotG);
+      registerTappable("supermarket", "brot", brotG);
+
+      // 3. der Apfel
+      var apfelG = new THREE.Group();
+      apfelG.position.set(-0.75, 0.78, 0.22);
+      [[0, 0], [0.18, 0.04], [-0.14, 0.14]].forEach(function (p, i) {
+        var ap = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), mat(i === 2 ? 0x65a30d : 0xdc2626));
+        ap.position.set(p[0], 0.095, p[1]);
+        apfelG.add(ap);
+      });
+      var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.08, 4), mat(0x78350f));
+      stem.position.set(0, 0.21, 0);
+      apfelG.add(stem);
+      smG.add(apfelG);
+      registerTappable("supermarket", "apfel", apfelG);
+
+      // 4. das Wasser
+      var smWasserG = new THREE.Group();
+      smWasserG.position.set(-1.35, 1.01, -1.8);
+      [0, 0.18].forEach(function (ox) {
+        var wb = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.078, 0.34, 10), mat(0x60a5fa, { transparent: true, opacity: 0.78 }));
+        wb.position.set(ox - 0.09, 0.17, 0);
+        smWasserG.add(wb);
+        var wc = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.04, 8), mat(0x1d4ed8));
+        wc.position.set(ox - 0.09, 0.36, 0);
+        smWasserG.add(wc);
+      });
+      smG.add(smWasserG);
+      registerTappable("supermarket", "wasser", smWasserG);
+
+      // 5. der Korb (shopping basket)
+      var korbG = new THREE.Group();
+      korbG.position.set(-0.25, 0.0, 0.5);
+      var kBase = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.34, 0.44), mat(0xef4444));
+      kBase.position.y = 0.17;
+      korbG.add(kBase);
+      var kInside = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.08, 0.36), mat(0x991b1b));
+      kInside.position.y = 0.33;
+      korbG.add(kInside);
+      var kArc = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.024, 6, 12, Math.PI), mat(0x1e293b));
+      kArc.position.y = 0.35;
+      korbG.add(kArc);
+      smG.add(korbG);
+      registerTappable("supermarket", "korb", korbG);
+
+      // 6. die Kasse (cash register)
+      var kasseG = new THREE.Group();
+      kasseG.position.set(1.5, 1.06, -1.68);
+      var regBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.24, 0.46), mat(0x334155));
+      regBody.position.y = 0.12;
+      kasseG.add(regBody);
+      var regScreen = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.06), mat(0x0f172a));
+      regScreen.position.set(0, 0.4, -0.06);
+      kasseG.add(regScreen);
+      var regGlow = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.02), mat(0x34d399, { emissive: 0x10b981, emissiveIntensity: 0.65 }));
+      regGlow.position.set(0, 0.4, -0.02);
+      kasseG.add(regGlow);
+      smG.add(kasseG);
+      registerTappable("supermarket", "kasse", kasseG);
+
+      // 7. die Tüte (shopping bag)
+      var tueteG = new THREE.Group();
+      tueteG.position.set(0.6, 1.06, -1.52);
+      var bag = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.44, 0.18), mat(0xd6a873));
+      bag.position.y = 0.22;
+      tueteG.add(bag);
+      var bHandle = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.016, 6, 10, Math.PI), mat(0x78350f));
+      bHandle.position.y = 0.44;
+      tueteG.add(bHandle);
+      smG.add(tueteG);
+      registerTappable("supermarket", "tuete", tueteG);
+
+      // 8. der Preis (price tag sign)
+      var preisG = new THREE.Group();
+      preisG.position.set(-0.78, 1.01, -1.68);
+      var pPole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.34, 6), mat(0x475569));
+      pPole.position.y = 0.17;
+      preisG.add(pPole);
+      var pCard = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 0.04), mat(0xfacc15, { emissive: 0xf59e0b, emissiveIntensity: 0.15 }));
+      pCard.position.y = 0.38;
+      preisG.add(pCard);
+      smG.add(preisG);
+      registerTappable("supermarket", "preis", preisG);
+
+      // ================================================================
+      // SCENE 3: BEIM ARZT (CLINIC)
+      // ================================================================
+      var clG = sceneGroups.clinic;
+      // Clean desk + cross badge
+      var clDesk = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.9, 1.0), mat(0xf8fafc));
+      clDesk.position.set(1.4, 0.45, -1.78);
+      clG.add(clDesk);
+      var clDeskTop = new THREE.Mesh(new THREE.BoxGeometry(3.68, 0.09, 1.12), mat(0x0d9488));
+      clDeskTop.position.set(1.4, 0.94, -1.78);
+      clG.add(clDeskTop);
+
+      // Medical cross on back wall
+      var crossV = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.08), mat(0xef4444));
+      crossV.position.set(2.35, 2.75, -3.28);
+      clG.add(crossV);
+      var crossH = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.24, 0.08), mat(0xef4444));
+      crossH.position.set(2.35, 2.75, -3.28);
+      clG.add(crossH);
+
+      // 1. die Liege (exam bed)
+      var liegeG = new THREE.Group();
+      liegeG.position.set(-1.35, 0, 0.25);
+      var bedPad = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.18, 0.85), mat(0x14b8a6));
+      bedPad.position.y = 0.72;
+      liegeG.add(bedPad);
+      var pillow = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.12, 0.68), mat(0xffffff));
+      pillow.position.set(-0.62, 0.85, 0);
+      liegeG.add(pillow);
+      [[-0.78, -0.32], [0.78, -0.32], [-0.78, 0.32], [0.78, 0.32]].forEach(function (p) {
+        var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.66, 6), mat(0x94a3b8));
+        leg.position.set(p[0], 0.33, p[1]);
+        liegeG.add(leg);
+      });
+      clG.add(liegeG);
+      registerTappable("clinic", "liege", liegeG);
+
+      // 2. der Arztkoffer
+      var kofferClG = new THREE.Group();
+      kofferClG.position.set(0.42, 0.99, -1.55);
+      var caseBody = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.34, 0.28), mat(0xf8fafc));
+      caseBody.position.y = 0.17;
+      kofferClG.add(caseBody);
+      var cCrossV = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.02), mat(0xdc2626));
+      cCrossV.position.set(0, 0.18, 0.145);
+      kofferClG.add(cCrossV);
+      var cCrossH = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.02), mat(0xdc2626));
+      cCrossH.position.set(0, 0.18, 0.145);
+      kofferClG.add(cCrossH);
+      clG.add(kofferClG);
+      registerTappable("clinic", "arztkoffer", kofferClG);
+
+      // 3. die Medizin
+      var medG = new THREE.Group();
+      medG.position.set(1.22, 0.99, -1.5);
+      var mBottle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.26, 10), mat(0x0284c7));
+      mBottle.position.y = 0.13;
+      medG.add(mBottle);
+      var mTop = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 8), mat(0xffffff));
+      mTop.position.y = 0.28;
+      medG.add(mTop);
+      var mBox2 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.12), mat(0xfef2f2));
+      mBox2.position.set(0.2, 0.09, 0.04);
+      medG.add(mBox2);
+      clG.add(medG);
+      registerTappable("clinic", "medizin", medG);
+
+      // 4. das Rezept (prescription paper)
+      var rezG = new THREE.Group();
+      rezG.position.set(1.85, 0.99, -1.42);
+      var rxSheet = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 0.24), mat(0xfecdd3));
+      rxSheet.position.y = 0.015;
+      rezG.add(rxSheet);
+      var rxPen = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.012, 0.26, 6), mat(0x1e3a8a));
+      rxPen.rotation.z = Math.PI / 2;
+      rxPen.position.set(0.02, 0.04, 0.05);
+      rezG.add(rxPen);
+      clG.add(rezG);
+      registerTappable("clinic", "rezept", rezG);
+
+      // 5. das Thermometer
+      var thermG = new THREE.Group();
+      thermG.position.set(2.38, 0.99, -1.52);
+      var tRod = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.026, 0.36, 8), mat(0xf1f5f9));
+      tRod.rotation.z = Math.PI / 4;
+      tRod.position.y = 0.16;
+      thermG.add(tRod);
+      var tTip = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), mat(0xef4444));
+      tTip.position.set(0.11, 0.05, 0);
+      thermG.add(tTip);
+      clG.add(thermG);
+      registerTappable("clinic", "thermometer", thermG);
+
+      // 6. das Stethoskop
+      var stethG = new THREE.Group();
+      stethG.position.set(-0.95, 0.82, 0.28);
+      var stRing = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.022, 6, 14), mat(0x1e293b));
+      stRing.rotation.x = Math.PI / 2;
+      stRing.position.y = 0.03;
+      stethG.add(stRing);
+      var stDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.03, 10), mat(0x94a3b8));
+      stDisc.position.set(0.22, 0.025, 0.06);
+      stethG.add(stDisc);
+      clG.add(stethG);
+      registerTappable("clinic", "stethoskop", stethG);
+
+      // 7. der Stuhl
+      var clChair = buildChair(-2.35, 0.55, 1.15, 0x0f766e);
+      clG.add(clChair);
+      registerTappable("clinic", "stuhl", clChair);
+
+      // 8. die Uhr (clinic wall clock)
+      var clClockG = new THREE.Group();
+      clClockG.position.set(1.25, 2.75, -3.26);
+      var clkRim = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.08, 16), mat(0x0f766e));
+      clkRim.rotation.x = Math.PI / 2;
+      clClockG.add(clkRim);
+      var clkFace = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.09, 16), mat(0xffffff));
+      clkFace.rotation.x = Math.PI / 2;
+      clClockG.add(clkFace);
+      var clkHandH = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16, 0.02), mat(0x0f172a));
+      clkHandH.position.set(0, 0.06, 0.06);
+      clClockG.add(clkHandH);
+      var clkHandM = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.22, 0.02), mat(0xdc2626));
+      clkHandM.position.set(0.06, 0.05, 0.065);
+      clkHandM.rotation.z = -1.1;
+      clClockG.add(clkHandM);
+      clG.add(clClockG);
+      registerTappable("clinic", "uhr", clClockG);
+
+      // ================================================================
+      // SCENE 4: AM BAHNHOF (TRAIN STATION)
+      // ================================================================
+      var stG = sceneGroups.station;
+      // Platform yellow safety line
+      var safetyLine = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.03, 0.18), mat(0xfacc15));
+      safetyLine.position.set(0, 0.02, -2.55);
+      stG.add(safetyLine);
+
+      // Stylized train front peeking behind right wall
+      var trainBody = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.0, 0.65), mat(0xf8fafc));
+      trainBody.position.set(2.8, 1.05, -2.95);
+      stG.add(trainBody);
+      var trainStripe = new THREE.Mesh(new THREE.BoxGeometry(3.62, 0.26, 0.67), mat(0xdc2626));
+      trainStripe.position.set(2.8, 0.85, -2.95);
+      stG.add(trainStripe);
+      var trainWin = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.68, 0.08), mat(0x1e293b));
+      trainWin.position.set(2.8, 1.48, -2.61);
+      stG.add(trainWin);
+
+      // 1. der Automat (ticket machine)
+      var autoG = new THREE.Group();
+      autoG.position.set(0.45, 0, -1.9);
+      var aBody = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.9, 0.56), mat(0x1d4ed8));
+      aBody.position.y = 0.95;
+      autoG.add(aBody);
+      var aScreen = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.48, 0.06), mat(0xbae6fd, { emissive: 0x38bdf8, emissiveIntensity: 0.45 }));
+      aScreen.position.set(0, 1.32, 0.29);
+      autoG.add(aScreen);
+      var aSlot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.06), mat(0x0f172a));
+      aSlot.position.set(0, 0.72, 0.29);
+      autoG.add(aSlot);
+      stG.add(autoG);
+      registerTappable("station", "automat", autoG);
+
+      // 2. die Tafel (departure board)
+      var tafelG = new THREE.Group();
+      tafelG.position.set(-0.85, 2.55, -3.1);
+      var tFrame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.95, 0.16), mat(0x0f172a));
+      tafelG.add(tFrame);
+      var stationLedMat = mat(0xfacc15, { emissive: 0xfacc15, emissiveIntensity: 0.75 });
+      [0.24, 0.0, -0.24].forEach(function (ly) {
+        var row = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.09, 0.04), stationLedMat);
+        row.position.set(0, ly, 0.09);
+        tafelG.add(row);
+      });
+      stG.add(tafelG);
+      registerTappable("station", "tafel", tafelG);
+
+      // 3. die Bank (platform bench)
+      var bankG = new THREE.Group();
+      bankG.position.set(-1.3, 0, 0.35);
+      var bSeat = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.1, 0.54), mat(0x9a6b3f));
+      bSeat.position.y = 0.48;
+      bankG.add(bSeat);
+      var bBack = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.46, 0.08), mat(0x7c4f2d));
+      bBack.position.set(0, 0.78, -0.24);
+      bankG.add(bBack);
+      [-0.7, 0.7].forEach(function (bx) {
+        var bLeg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.48, 0.48), mat(0x334155));
+        bLeg.position.set(bx, 0.24, 0);
+        bankG.add(bLeg);
+      });
+      stG.add(bankG);
+      registerTappable("station", "bank", bankG);
+
+      // 4. der Koffer (suitcase)
+      var kofferG = new THREE.Group();
+      kofferG.position.set(-0.32, 0, 0.7);
+      var sBox = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.74, 0.28), mat(0xb91c1c));
+      sBox.position.y = 0.37;
+      kofferG.add(sBox);
+      var sHandle = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.05), mat(0x1f2937));
+      sHandle.position.y = 0.86;
+      kofferG.add(sHandle);
+      stG.add(kofferG);
+      registerTappable("station", "koffer", kofferG);
+
+      // 5. das Gleis (platform sign)
+      var gleisG = new THREE.Group();
+      gleisG.position.set(-3.0, 0, -1.75);
+      var gPole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.2, 8), mat(0x475569));
+      gPole.position.y = 1.1;
+      gleisG.add(gPole);
+      var gPlate = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.48, 0.08), mat(0x1e3a8a));
+      gPlate.position.y = 2.0;
+      gleisG.add(gPlate);
+      var gNum = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.26, 0.1), mat(0xffffff));
+      gNum.position.set(0.22, 2.0, 0);
+      gleisG.add(gNum);
+      stG.add(gleisG);
+      registerTappable("station", "gleis", gleisG);
+
+      // 6. die Uhr (station clock)
+      var stClockG = new THREE.Group();
+      stClockG.position.set(1.85, 2.75, -2.55);
+      var sClkRim = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.12, 16), mat(0x1e293b));
+      sClkRim.rotation.x = Math.PI / 2;
+      stClockG.add(sClkRim);
+      var sClkFace = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.14, 16), mat(0xffffff));
+      sClkFace.rotation.x = Math.PI / 2;
+      stClockG.add(sClkFace);
+      var sClkHand = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.22, 0.02), mat(0xdc2626));
+      sClkHand.position.set(0, 0.06, 0.08);
+      stClockG.add(sClkHand);
+      stG.add(stClockG);
+      registerTappable("station", "uhr", stClockG);
+
+      // 7. die Fahrkarte (ticket sitting on bench)
+      var karteG = new THREE.Group();
+      karteG.position.set(-1.3, 0.54, 0.38);
+      var tkt = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.022, 0.2), mat(0xfef08a));
+      tkt.position.y = 0.012;
+      karteG.add(tkt);
+      var tktStripe = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.024, 0.05), mat(0xdc2626));
+      tktStripe.position.set(0, 0.013, -0.05);
+      karteG.add(tktStripe);
+      stG.add(karteG);
+      registerTappable("station", "fahrkarte", karteG);
+
+      // 8. der Rucksack (backpack)
+      var ruckG = new THREE.Group();
+      ruckG.position.set(-1.85, 0.54, 0.32);
+      var rBody = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.52, 0.26), mat(0x0f766e));
+      rBody.position.y = 0.26;
+      ruckG.add(rBody);
+      var rPocket = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.08), mat(0x115e59));
+      rPocket.position.set(0, 0.16, 0.15);
+      ruckG.add(rPocket);
+      stG.add(ruckG);
+      registerTappable("station", "rucksack", ruckG);
+
+      // ================================================================
+      // SCENE 5: IN DER AUTOWERKSTATT (CAR WORKSHOP)
+      // ================================================================
+      var wsG = sceneGroups.workshop;
+      // Workbench on right
+      var bench = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.92, 0.95), mat(0x334155));
+      bench.position.set(1.9, 0.46, -1.85);
+      wsG.add(bench);
+      var benchTop = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.1, 1.08), mat(0x9a6b3f));
+      benchTop.position.set(1.9, 0.97, -1.85);
+      wsG.add(benchTop);
+
+      // 1. das Auto (low-poly car parked on left)
+      var autoCarG = new THREE.Group();
+      autoCarG.position.set(-1.15, 0, -0.25);
+      autoCarG.rotation.y = 0.32;
+      var carBody = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.62, 1.2), mat(0x0284c7));
+      carBody.position.y = 0.56;
+      autoCarG.add(carBody);
+      var carCabin = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.52, 1.06), mat(0x38bdf8));
+      carCabin.position.set(-0.22, 1.12, 0);
+      autoCarG.add(carCabin);
+      var hoodOpen = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 1.14), mat(0x0369a1));
+      hoodOpen.position.set(0.68, 1.05, 0);
+      hoodOpen.rotation.z = 0.45;
+      autoCarG.add(hoodOpen);
+      [[-0.7, 0.6], [0.7, 0.6], [-0.7, -0.6], [0.7, -0.6]].forEach(function (w) {
+        var wh = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.18, 12), mat(0x1f2937));
+        wh.rotation.x = Math.PI / 2;
+        wh.position.set(w[0], 0.28, w[1]);
+        autoCarG.add(wh);
+      });
+      var headLightL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.22), mat(0xfef08a, { emissive: 0xfacc15, emissiveIntensity: 0.7 }));
+      headLightL.position.set(1.09, 0.58, 0.38);
+      autoCarG.add(headLightL);
+      wsG.add(autoCarG);
+      registerTappable("workshop", "auto", autoCarG);
+
+      // 2. der Reifen (spare tire standing)
+      var reifenG = new THREE.Group();
+      reifenG.position.set(-2.65, 0, 0.72);
+      var tire = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.13, 8, 16), mat(0x1f2937));
+      tire.position.y = 0.45;
+      reifenG.add(tire);
+      var rim = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.14, 12), mat(0xcbd5e1));
+      rim.rotation.x = Math.PI / 2;
+      rim.position.y = 0.45;
+      reifenG.add(rim);
+      wsG.add(reifenG);
+      registerTappable("workshop", "reifen", reifenG);
+
+      // 3. das Werkzeug (red toolbox)
+      var werkG = new THREE.Group();
+      werkG.position.set(0.92, 1.02, -1.72);
+      var tb = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.36, 0.36), mat(0xdc2626));
+      tb.position.y = 0.18;
+      werkG.add(tb);
+      var tbLid = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 0.38), mat(0x991b1b));
+      tbLid.position.y = 0.4;
+      werkG.add(tbLid);
+      var tbBar = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.05, 0.06), mat(0xe2e8f0));
+      tbBar.position.y = 0.47;
+      werkG.add(tbBar);
+      wsG.add(werkG);
+      registerTappable("workshop", "werkzeug", werkG);
+
+      // 4. das Öl (motor oil bottle)
+      var oelG = new THREE.Group();
+      oelG.position.set(1.62, 1.02, -1.62);
+      var oilBody = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.38, 0.16), mat(0xf59e0b));
+      oilBody.position.y = 0.19;
+      oelG.add(oilBody);
+      var oilCap = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.07, 8), mat(0x1e293b));
+      oilCap.position.set(-0.04, 0.41, 0);
+      oelG.add(oilCap);
+      wsG.add(oelG);
+      registerTappable("workshop", "oel", oelG);
+
+      // 5. der Schlüssel (wrench on workbench)
+      var schluesselG = new THREE.Group();
+      schluesselG.position.set(2.15, 1.02, -1.58);
+      var wrBar = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.08), mat(0xcbd5e1));
+      wrBar.position.y = 0.04;
+      wrBar.rotation.y = 0.4;
+      schluesselG.add(wrBar);
+      var wrHead = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 8), mat(0x94a3b8));
+      wrHead.position.set(0.22, 0.04, -0.09);
+      schluesselG.add(wrHead);
+      wsG.add(schluesselG);
+      registerTappable("workshop", "schluessel", schluesselG);
+
+      // 6. die Lampe (work lamp)
+      var lampeG = new THREE.Group();
+      lampeG.position.set(2.75, 1.02, -1.78);
+      var lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.06, 10), mat(0x1e293b));
+      lBase.position.y = 0.03;
+      lampeG.add(lBase);
+      var lArm = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.56, 6), mat(0xfacc15));
+      lArm.position.y = 0.3;
+      lampeG.add(lArm);
+      var workshopLampMat = mat(0xfef08a, { emissive: 0xfacc15, emissiveIntensity: 0.9 });
+      var lHead = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.22, 10), workshopLampMat);
+      lHead.position.set(-0.08, 0.56, 0.06);
+      lHead.rotation.z = 0.7;
+      lampeG.add(lHead);
+      wsG.add(lampeG);
+      registerTappable("workshop", "lampe", lampeG);
+
+      // 7. die Batterie (car battery on floor near car)
+      var batG = new THREE.Group();
+      batG.position.set(0.45, 0, 0.45);
+      var batBox = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.36, 0.34), mat(0x1e293b));
+      batBox.position.y = 0.18;
+      batG.add(batBox);
+      var pRed = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.09, 8), mat(0xdc2626));
+      pRed.position.set(-0.12, 0.4, 0);
+      batG.add(pRed);
+      var pBlu = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.09, 8), mat(0x2563eb));
+      pBlu.position.set(0.12, 0.4, 0);
+      batG.add(pBlu);
+      wsG.add(batG);
+      registerTappable("workshop", "batterie", batG);
+
+      // 8. die Checkliste (clipboard near bench)
+      var chkG = new THREE.Group();
+      chkG.position.set(0.18, 0.92, -1.5);
+      var cbBoard = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.025, 0.42), mat(0x8a5a36));
+      cbBoard.position.y = 0.14;
+      cbBoard.rotation.x = -0.35;
+      chkG.add(cbBoard);
+      var cbSheet = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.015, 0.34), mat(0xffffff));
+      cbSheet.position.set(0, 0.16, 0.01);
+      cbSheet.rotation.x = -0.35;
+      chkG.add(cbSheet);
+      wsG.add(chkG);
+      registerTappable("workshop", "checkliste", chkG);
+
+      // ---- REALISTIC ARTICULATED LOW-POLY CHARACTER RIGS ----
+      function createArticulatedCharacter(opts) {
+        var root = new THREE.Group();
+        root.position.set(opts.x, 0, opts.z);
+        root.rotation.y = opts.rotY || 0;
+        root.visible = opts.visible !== false;
+
+        function makeLeg(xOff) {
+          var pivot = new THREE.Group();
+          pivot.position.set(xOff, 0.72, 0);
+          var thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.08, 0.36, 8), mat(opts.pantsColor));
+          thigh.position.y = -0.18;
+          pivot.add(thigh);
+          var calf = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.068, 0.34, 8), mat(opts.pantsColor));
+          calf.position.y = -0.5;
+          pivot.add(calf);
+          var shoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.26), mat(0x27272a));
+          shoe.position.set(0, -0.68, 0.05);
+          pivot.add(shoe);
+          root.add(pivot);
+          return pivot;
+        }
+        var legL = makeLeg(-0.12);
+        var legR = makeLeg(0.12);
+
+        var spine = new THREE.Group();
+        spine.position.y = 0.72;
+        root.add(spine);
+
+        var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.62, 10), mat(opts.shirtColor));
+        torso.position.y = 0.32;
+        spine.add(torso);
+
+        var shoulders = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.26), mat(opts.shirtColor));
+        shoulders.position.y = 0.56;
+        spine.add(shoulders);
+
+        if (opts.hasApron) {
+          var apron = new THREE.Mesh(new THREE.BoxGeometry(0.41, 0.58, 0.08), mat(opts.accentColor));
+          apron.position.set(0, 0.2, 0.19);
+          spine.add(apron);
+        } else if (opts.hasTie) {
+          var tie = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.34, 0.05), mat(opts.accentColor));
+          tie.position.set(0, 0.36, 0.21);
+          spine.add(tie);
+          var lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.3, 0.05), mat(0xf8fafc));
+          lapelL.position.set(-0.08, 0.44, 0.2);
+          lapelL.rotation.z = -0.25;
+          spine.add(lapelL);
+          var lapelR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.3, 0.05), mat(0xf8fafc));
+          lapelR.position.set(0.08, 0.44, 0.2);
+          lapelR.rotation.z = 0.25;
+          spine.add(lapelR);
+        } else {
+          var collar = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.038, 6, 12), mat(opts.accentColor));
+          collar.rotation.x = Math.PI / 2;
+          collar.position.y = 0.62;
+          spine.add(collar);
+        }
+
+        if (opts.hasBadge) {
+          var badge = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.07, 0.03), mat(opts.accentColor));
+          badge.position.set(-0.1, 0.46, 0.22);
+          spine.add(badge);
+        }
+
+        function makeArm(side) {
+          var shoulder = new THREE.Group();
+          shoulder.position.set(side * 0.31, 0.56, 0);
+          var upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.06, 0.31, 8), mat(opts.shirtColor));
+          upperArm.position.y = -0.15;
+          shoulder.add(upperArm);
+          var elbow = new THREE.Group();
+          elbow.position.y = -0.29;
+          shoulder.add(elbow);
+          var forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.05, 0.28, 8), mat(opts.sleeveSkin ? opts.skinColor : opts.shirtColor));
+          forearm.position.y = -0.14;
+          elbow.add(forearm);
+          var hand = new THREE.Mesh(new THREE.SphereGeometry(0.068, 8, 8), mat(opts.skinColor));
+          hand.scale.set(0.85, 1.05, 0.72);
+          hand.position.y = -0.3;
+          elbow.add(hand);
+          spine.add(shoulder);
+          return { shoulder: shoulder, elbow: elbow, hand: hand };
+        }
+        var armL = makeArm(-1);
+        var armR = makeArm(1);
+
+        var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 0.16, 8), mat(opts.skinColor));
+        neck.position.y = 0.7;
+        spine.add(neck);
+
+        var head = new THREE.Group();
+        head.position.y = 0.94;
+        spine.add(head);
+
+        var skull = new THREE.Mesh(new THREE.SphereGeometry(0.265, 14, 12), mat(opts.skinColor));
+        skull.scale.set(0.96, 1.04, 0.96);
+        head.add(skull);
+
+        if (opts.hasBearEars) {
+          var bearEarL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), mat(opts.skinColor));
+          bearEarL.position.set(-0.19, 0.22, -0.02);
+          head.add(bearEarL);
+          var bearEarR = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), mat(opts.skinColor));
+          bearEarR.position.set(0.19, 0.22, -0.02);
+          head.add(bearEarR);
+          var bearInnerL = new THREE.Mesh(new THREE.SphereGeometry(0.048, 6, 6), mat(0xd2b085));
+          bearInnerL.position.set(-0.19, 0.22, 0.045);
+          head.add(bearInnerL);
+          var bearInnerR = new THREE.Mesh(new THREE.SphereGeometry(0.048, 6, 6), mat(0xd2b085));
+          bearInnerR.position.set(0.19, 0.22, 0.045);
+          head.add(bearInnerR);
+          var muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.115, 10, 8), mat(0xe6ccb2));
+          muzzle.scale.set(1.1, 0.78, 0.85);
+          muzzle.position.set(0, -0.055, 0.205);
+          head.add(muzzle);
+        } else {
+          var earL = new THREE.Mesh(new THREE.SphereGeometry(0.058, 6, 6), mat(opts.skinColor));
+          earL.position.set(-0.25, 0.0, -0.02);
+          earL.scale.set(0.55, 1.0, 0.8);
+          head.add(earL);
+          var earR = new THREE.Mesh(new THREE.SphereGeometry(0.058, 6, 6), mat(opts.skinColor));
+          earR.position.set(0.25, 0.0, -0.02);
+          earR.scale.set(0.55, 1.0, 0.8);
+          head.add(earR);
+        }
+
+        var nose = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.08, 6), mat(opts.skinColor));
+        nose.position.set(0, -0.01, 0.255);
+        nose.rotation.x = Math.PI * 0.44;
+        head.add(nose);
+
+        var hair = new THREE.Mesh(
+          new THREE.SphereGeometry(0.28, 12, 9, 0, Math.PI * 2, 0, Math.PI * 0.56),
+          mat(opts.hairColor)
+        );
+        hair.position.y = 0.03;
+        head.add(hair);
+
+        if (opts.hasBun) {
+          var bun = new THREE.Mesh(new THREE.SphereGeometry(0.115, 8, 8), mat(opts.hairColor));
+          bun.position.set(0, 0.12, -0.26);
+          head.add(bun);
+        }
+        if (opts.hasPonytail) {
+          var tail = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.05, 0.34, 8), mat(opts.hairColor));
+          tail.position.set(0, -0.02, -0.28);
+          tail.rotation.x = 0.28;
+          head.add(tail);
+        }
+        if (opts.hasBeard) {
+          var beard = new THREE.Mesh(
+            new THREE.SphereGeometry(0.22, 10, 8, 0, Math.PI * 2, Math.PI * 0.56, Math.PI * 0.44),
+            mat(opts.hairColor)
+          );
+          beard.position.set(0, -0.05, 0.05);
+          beard.scale.set(0.95, 0.88, 0.96);
+          head.add(beard);
+        }
+
+        function makeEye(xPos) {
+          var socket = new THREE.Group();
+          socket.position.set(xPos, 0.045, 0.228);
+          var white = new THREE.Mesh(new THREE.SphereGeometry(0.046, 8, 6), mat(0xffffff));
+          white.scale.set(1.0, 0.86, 0.55);
+          socket.add(white);
+          var pupil = new THREE.Mesh(new THREE.SphereGeometry(0.026, 6, 6), mat(opts.eyeColor || 0x1e293b));
+          pupil.position.set(0, 0, 0.02);
+          socket.add(pupil);
+          head.add(socket);
+          return { socket: socket, pupil: pupil };
+        }
+        var eyeL = makeEye(-0.088);
+        var eyeR = makeEye(0.088);
+
+        if (opts.hasGlasses) {
+          var rimL = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.01, 6, 12), mat(0x1e293b));
+          rimL.position.set(-0.088, 0.045, 0.258);
+          head.add(rimL);
+          var rimR = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.01, 6, 12), mat(0x1e293b));
+          rimR.position.set(0.088, 0.045, 0.258);
+          head.add(rimR);
+          var bridge = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.014, 0.014), mat(0x1e293b));
+          bridge.position.set(0, 0.048, 0.26);
+          head.add(bridge);
+        }
+
+        var browL = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.022, 0.022), mat(opts.hairColor));
+        browL.position.set(-0.09, 0.115, 0.236);
+        head.add(browL);
+        var browR = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.022, 0.022), mat(opts.hairColor));
+        browR.position.set(0.09, 0.115, 0.236);
+        head.add(browR);
+
+        var cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 5), mat(0xf4a7a7, { transparent: true, opacity: 0.36 }));
+        cheekL.position.set(-0.145, -0.03, 0.215);
+        cheekL.scale.set(1, 0.6, 0.35);
+        head.add(cheekL);
+        var cheekR = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 5), mat(0xf4a7a7, { transparent: true, opacity: 0.36 }));
+        cheekR.position.set(0.145, -0.03, 0.215);
+        cheekR.scale.set(1, 0.6, 0.35);
+        head.add(cheekR);
+
+        var mouthGroup = new THREE.Group();
+        mouthGroup.position.set(0, -0.098, 0.244);
+        var mouthCavity = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.036, 0.028), mat(0x6b1720));
+        mouthGroup.add(mouthCavity);
+        var lowerLip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.018, 0.026), mat(0xd17c7c));
+        lowerLip.position.set(0, -0.018, 0.008);
+        mouthGroup.add(lowerLip);
+        var teeth = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.014, 0.02), mat(0xffffff));
+        teeth.position.set(0, 0.01, 0.008);
+        mouthGroup.add(teeth);
+        head.add(mouthGroup);
+
+        root.traverse(function (c) {
+          if (c.isMesh) {
+            c.userData.charId = opts.id;
+            tappables.push(c);
+          }
+        });
+
+        scene.add(root);
+
+        return {
+          id: opts.id,
+          root: root,
+          spine: spine,
+          torso: torso,
+          head: head,
+          legL: legL,
+          legR: legR,
+          armL: armL,
+          armR: armR,
+          eyeL: eyeL,
+          eyeR: eyeR,
+          browL: browL,
+          browR: browR,
+          mouthGroup: mouthGroup,
+          mouthCavity: mouthCavity,
+          lowerLip: lowerLip,
+          teeth: teeth,
+          baseRotY: opts.rotY || 0,
+          anim: "idle",
+          isTalking: false,
+          phase: Math.random() * Math.PI * 2,
+          blinkNextAt: 1.5 + Math.random() * 2.5,
+          blinkTime: 0,
+          tempTimer: 0
+        };
+      }
+
+      var characters = {
+        sara: createArticulatedCharacter({
+          id: "sara",
+          x: 1.45,
+          z: -2.46,
+          rotY: -0.24,
+          skinColor: 0xf1c7a4,
+          hairColor: 0x4e3222,
+          eyeColor: 0x134e4a,
+          shirtColor: 0xf8fafc,
+          accentColor: 0x0f766e,
+          pantsColor: 0x1e293b,
+          hasApron: true,
+          hasBun: true,
+          sleeveSkin: false,
+          visible: true
+        }),
+        ali: createArticulatedCharacter({
+          id: "ali",
+          x: -2.05,
+          z: -0.78,
+          rotY: 0.72,
+          skinColor: 0xdca57a,
+          hairColor: 0x1f1b18,
+          eyeColor: 0x1e293b,
+          shirtColor: 0x2563eb,
+          accentColor: 0xf59e0b,
+          pantsColor: 0x334155,
+          hasApron: false,
+          hasBun: false,
+          sleeveSkin: false,
+          visible: true
+        }),
+        weber: createArticulatedCharacter({
+          id: "weber",
+          x: 1.2,
+          z: -2.48,
+          rotY: -0.18,
+          skinColor: 0xecc4a8,
+          hairColor: 0x64748b,
+          eyeColor: 0x334155,
+          shirtColor: 0x334155,
+          accentColor: 0x9f1239,
+          pantsColor: 0x1f2937,
+          hasTie: true,
+          hasGlasses: true,
+          sleeveSkin: false,
+          visible: false
+        }),
+        lena: createArticulatedCharacter({
+          id: "lena",
+          x: 1.45,
+          z: -2.46,
+          rotY: -0.22,
+          skinColor: 0xf6cfb2,
+          hairColor: 0x7c3f24,
+          eyeColor: 0x9a3412,
+          shirtColor: 0xfff7ed,
+          accentColor: 0xc2410c,
+          pantsColor: 0x292524,
+          hasApron: true,
+          hasPonytail: true,
+          sleeveSkin: true,
+          visible: false
+        }),
+        omar: createArticulatedCharacter({
+          id: "omar",
+          x: 1.5,
+          z: -2.48,
+          rotY: -0.24,
+          skinColor: 0xd49c73,
+          hairColor: 0x18181b,
+          eyeColor: 0x0c4a6e,
+          shirtColor: 0x0c4a6e,
+          accentColor: 0xf59e0b,
+          pantsColor: 0x1e293b,
+          hasBadge: true,
+          hasBeard: true,
+          sleeveSkin: false,
+          visible: false
+        }),
+        bruno: createArticulatedCharacter({
+          id: "bruno",
+          x: 0.0,
+          z: -2.42,
+          rotY: 0.05,
+          skinColor: 0x7a4e2d,
+          hairColor: 0x4b2e19,
+          eyeColor: 0x1e293b,
+          shirtColor: 0x5d6b38,
+          accentColor: 0xd97706,
+          pantsColor: 0x3b2f2f,
+          hasBearEars: true,
+          hasGlasses: true,
+          sleeveSkin: false,
+          visible: false
+        })
+      };
+
+      var currentSpeakerId = null;
+
+      // ---- THEMES FOR ALL 5 3D SCENES + ALL 19 COURSE CHAPTERS ----
+      var THEMES = {
+        cafe: {
+          sceneKey: "cafe",
+          bg: 0xefe6d8, wall: 0xf6efe3, side: 0xf2e9da, dado: 0x95b2a0, counter: 0x1d5c63,
+          floorA: "#d2b085", floorB: "#e1c49d", sky: 0xb9e2f5,
+          title: "CAFÉ FALCO", l1: "der Kaffee • der Kuchen", l2: "das Wasser • die Rechnung", bBg: "#223331", bAcc: "#f2c14e"
+        },
+        supermarket: {
+          sceneKey: "supermarket",
+          bg: 0xe6f0fa, wall: 0xf8fafc, side: 0xeff6ff, dado: 0x3b82f6, counter: 0x1e40af,
+          floorA: "#e2e8f0", floorB: "#f1f5f9", sky: 0xdbeafe,
+          title: "IM SUPERMARKT", l1: "die Milch • das Brot", l2: "der Apfel • die Kasse", bBg: "#1e3a8a", bAcc: "#facc15"
+        },
+        clinic: {
+          sceneKey: "clinic",
+          bg: 0xe7f4f1, wall: 0xf4fbf9, side: 0xeaf5f2, dado: 0x5caea1, counter: 0x0f766e,
+          floorA: "#d8ebe6", floorB: "#e6f3ef", sky: 0xcceef7,
+          title: "BEIM ARZT", l1: "die Liege • das Rezept", l2: "die Medizin • der Termin", bBg: "#134e4a", bAcc: "#5eead4"
+        },
+        station: {
+          sceneKey: "station",
+          bg: 0xe7eff7, wall: 0xf2f6fa, side: 0xe8f0f8, dado: 0x4b79a1, counter: 0x1e3a5f,
+          floorA: "#cbd5e1", floorB: "#dce3ec", sky: 0xb7e0fb,
+          title: "AM BAHNHOF", l1: "die Fahrkarte • das Gleis", l2: "der Automat • der Koffer", bBg: "#172554", bAcc: "#fde047"
+        },
+        workshop: {
+          sceneKey: "workshop",
+          bg: 0xe5e7eb, wall: 0xedeff2, side: 0xe4e7eb, dado: 0x475569, counter: 0x334155,
+          floorA: "#b8bec6", floorB: "#c8ced6", sky: 0xcfdce8,
+          title: "AUTOWERKSTATT", l1: "das Auto • der Reifen", l2: "das Werkzeug • das Öl", bBg: "#1e293b", bAcc: "#fbbf24"
+        },
+        office: {
+          sceneKey: "cafe",
+          bg: 0xe6ecf2, wall: 0xf1f5f9, side: 0xe8eef5, dado: 0x64748b, counter: 0x334155,
+          floorA: "#cbd5e1", floorB: "#dbe3ed", sky: 0xd0e7fa,
+          title: "BÜRO & BERUF", l1: "die Besprechung • die E-Mail", l2: "pünktlich • der Termin", bBg: "#1e293b", bAcc: "#38bdf8"
+        },
+        home: {
+          sceneKey: "cafe",
+          bg: 0xf3e9dc, wall: 0xfaf3eb, side: 0xf3e7d8, dado: 0xc29b7a, counter: 0x7c5338,
+          floorA: "#cfa882", floorB: "#dfc0a0", sky: 0xc8e7f5,
+          title: "ALLTAG & WOHNEN", l1: "das Zimmer • der Schlüssel", l2: "aufstehen • der Tisch", bBg: "#3d2c24", bAcc: "#fbbf24"
+        },
+        travel: {
+          sceneKey: "station",
+          bg: 0xe7eff7, wall: 0xf2f6fa, side: 0xe8f0f8, dado: 0x4b79a1, counter: 0x1e3a5f,
+          floorA: "#cfd8e3", floorB: "#dde5ef", sky: 0xb7e0fb,
+          title: "REISEN & STADT", l1: "der Bahnhof • das Ticket", l2: "die Karte • der Ausgang", bBg: "#172554", bAcc: "#fde047"
+        }
+      };
+
+      function applyTheme(themeId, customTitle) {
+        var th = THEMES[themeId] || THEMES.cafe;
+        activeSceneKey = th.sceneKey || "cafe";
+        Object.keys(sceneGroups).forEach(function (k) {
+          sceneGroups[k].visible = (k === activeSceneKey);
+        });
+        selRing.visible = false;
+        clearObjectGlow();
+        scene.background.setHex(th.bg);
+        backWallMat.color.setHex(th.wall);
+        sideWallMat.color.setHex(th.side);
+        dadoMat.color.setHex(th.dado);
+        counterMat.color.setHex(th.counter);
+        windowSkyMat.color.setHex(th.sky);
+        floorMat.map = makeFloorTexture(th.floorA, th.floorB);
+        floorMat.needsUpdate = true;
+        drawBoard(customTitle || th.title, th.l1, th.l2, th.bBg, th.bAcc);
+      }
+
+      // ---- CAMERA ORBIT & PINCH ZOOM ----
+      var camState = {
+        theta: 0.14,
+        phi: 1.18,
+        radius: 6.1,
+        target: new THREE.Vector3(-0.05, 1.24, -0.55),
+        desiredTheta: 0.14,
+        desiredPhi: 1.18,
+        desiredRadius: 6.1,
+        desiredTarget: new THREE.Vector3(-0.05, 1.24, -0.55)
+      };
+
+      function applyCamera() {
+        var r = camState.radius;
+        var sinPhi = Math.sin(camState.phi);
+        camera.position.set(
+          camState.target.x + r * sinPhi * Math.sin(camState.theta),
+          camState.target.y + r * Math.cos(camState.phi),
+          camState.target.z + r * sinPhi * Math.cos(camState.theta)
+        );
+        camera.lookAt(camState.target);
+      }
+      applyCamera();
+
+      var hintEl = document.getElementById("hint");
+      var hintHidden = false;
+      function hideHint() {
+        if (!hintHidden && hintEl) {
+          hintHidden = true;
+          hintEl.classList.add("hide");
+        }
+      }
+      setTimeout(hideHint, 4500);
+
+      var raycaster = new THREE.Raycaster();
+      var pointerNDC = new THREE.Vector2();
+
+      function pickAt(clientX, clientY) {
+        var rect = canvas.getBoundingClientRect();
+        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        var visibleTargets = tappables.filter(isChainVisible);
+        var hits = raycaster.intersectObjects(visibleTargets, false);
+        if (hits.length > 0) {
+          var hitObj = hits[0].object;
+          if (hitObj.userData.objectId) {
+            var oid = hitObj.userData.objectId;
+            highlightObjectInternal(oid, false);
+            try {
+              if (window.AndroidBridge && window.AndroidBridge.onObjectTapped) {
+                window.AndroidBridge.onObjectTapped(oid);
+              }
+            } catch (e) {}
+            return;
+          }
+          if (hitObj.userData.charId) {
+            var cid = hitObj.userData.charId;
+            var ch = characters[cid];
+            if (ch && ch.root.visible && !ch.isTalking) {
+              ch.anim = "wave";
+              ch.tempTimer = 2.1;
+            }
+            try {
+              if (window.AndroidBridge && window.AndroidBridge.onCharacterTapped) {
+                window.AndroidBridge.onCharacterTapped(cid);
+              }
+            } catch (e) {}
+          }
+        }
+      }
+
+      var pointers = new Map();
+      var downInfo = null;
+      var lastPinchDist = 0;
+
+      canvas.addEventListener("pointerdown", function (e) {
+        hideHint();
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 1) {
+          downInfo = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };
+        } else if (pointers.size === 2) {
+          downInfo = null;
+          var pts = Array.from(pointers.values());
+          lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        }
+      });
+
+      canvas.addEventListener("pointermove", function (e) {
+        if (!pointers.has(e.pointerId)) return;
+        var prev = pointers.get(e.pointerId);
+        var dx = e.clientX - prev.x;
+        var dy = e.clientY - prev.y;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (pointers.size === 1) {
+          if (downInfo) downInfo.moved += Math.hypot(dx, dy);
+          camState.desiredTheta = Math.max(-1.05, Math.min(1.05, camState.desiredTheta - dx * 0.0075));
+          camState.desiredPhi = Math.max(0.68, Math.min(1.42, camState.desiredPhi - dy * 0.0065));
+        } else if (pointers.size === 2) {
+          var pts = Array.from(pointers.values());
+          var dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          if (lastPinchDist > 0) {
+            var delta = (lastPinchDist - dist) * 0.015;
+            camState.desiredRadius = Math.max(3.2, Math.min(8.8, camState.desiredRadius + delta));
+          }
+          lastPinchDist = dist;
+        }
+      });
+
+      function onPointerEnd(e) {
+        if (pointers.size === 1 && downInfo) {
+          var elapsed = performance.now() - downInfo.t;
+          if (downInfo.moved < 12 && elapsed < 380) pickAt(e.clientX, e.clientY);
+        }
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2) lastPinchDist = 0;
+        if (pointers.size === 0) downInfo = null;
+      }
+      canvas.addEventListener("pointerup", onPointerEnd);
+      canvas.addEventListener("pointercancel", onPointerEnd);
+      canvas.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        camState.desiredRadius = Math.max(3.2, Math.min(8.8, camState.desiredRadius + e.deltaY * 0.004));
+      }, { passive: false });
+
+      function clearObjectGlow() {
+        Object.keys(sceneObjectMaps).forEach(function (sk) {
+          var map = sceneObjectMaps[sk];
+          Object.keys(map).forEach(function (k) {
+            map[k].traverse(function (c) {
+              if (c.isMesh && c.material && c.material.emissive && c.userData.origEmissive !== undefined) {
+                c.material.emissive.setHex(c.userData.origEmissive);
+                c.material.emissiveIntensity = c.userData.origEmissiveInt;
+              }
+            });
+          });
+        });
+      }
+
+      function highlightObjectInternal(objectId, moveCamera) {
+        clearObjectGlow();
+        var map = sceneObjectMaps[activeSceneKey] || {};
+        var grp = objectId ? map[objectId] : null;
+        if (!grp) {
+          selRing.visible = false;
+          activeFocusPos = null;
+          return;
+        }
+        var box = new THREE.Box3().setFromObject(grp);
+        var center = new THREE.Vector3();
+        var size = new THREE.Vector3();
+        box.getCenter(center);
+        box.getSize(size);
+        activeFocusPos = center.clone();
+        activeFocusTimer = 3.2;
+
+        selRing.visible = true;
+        selRing.position.set(center.x, box.min.y + 0.04, center.z);
+        var rad = Math.max(0.28, Math.max(size.x, size.z) * 0.65);
+        selRing.scale.set(rad / 0.32, rad / 0.32, 1);
+
+        grp.traverse(function (c) {
+          if (c.isMesh && c.material && c.material.emissive) {
+            c.material.emissive.setHex(0xf59e0b);
+            c.material.emissiveIntensity = 0.28;
+          }
+        });
+
+        if (moveCamera) {
+          camState.desiredTarget.set(center.x * 0.65, Math.max(0.95, center.y), center.z * 0.75);
+          camState.desiredRadius = 4.8;
+        }
+      }
+
+      // ---- PUBLIC BRIDGE FOR ANDROID KOTLIN ----
+      window.Cafe3D = {
+        setTheme: function (themeId, customTitle) {
+          applyTheme(themeId, customTitle);
+        },
+        setCast: function (castCsv) {
+          var set = String(castCsv || "sara,ali").toLowerCase().split(",");
+          Object.keys(characters).forEach(function (k) {
+            characters[k].root.visible = set.indexOf(k) >= 0;
+          });
+        },
+        setCharacterAnim: function (charId, anim) {
+          var ch = characters[charId];
+          if (!ch) return;
+          ch.anim = anim || "idle";
+          ch.tempTimer = (anim === "happy" || anim === "sad" || anim === "wave" || anim === "think") ? 2.6 : 0;
+        },
+        setTalking: function (charId, isTalking) {
+          currentSpeakerId = (isTalking && charId && charId !== "none") ? charId : null;
+          Object.keys(characters).forEach(function (k) {
+            characters[k].isTalking = Boolean(currentSpeakerId === k);
+          });
+        },
+        highlightObject: function (objId) {
+          highlightObjectInternal(objId, false);
+        },
+        focusObject: function (objId) {
+          highlightObjectInternal(objId, true);
+        },
+        resetCamera: function () {
+          camState.desiredTheta = 0.14;
+          camState.desiredPhi = 1.18;
+          camState.desiredRadius = 6.1;
+          camState.desiredTarget.set(-0.05, 1.24, -0.55);
+        }
+      };
+
+      window.addEventListener("resize", function () {
+        var w = window.innerWidth;
+        var h = window.innerHeight || 1;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+
+      // ---- REALISTIC ANIMATION MATH ----
+      var clock = new THREE.Clock();
+
+      function computeLookYaw(ch) {
+        var lookTarget = null;
+        if (activeFocusPos && activeFocusTimer > 0) {
+          lookTarget = activeFocusPos;
+        } else if (currentSpeakerId && currentSpeakerId !== ch.id && characters[currentSpeakerId] && characters[currentSpeakerId].root.visible) {
+          lookTarget = characters[currentSpeakerId].root.position;
+        }
+        if (!lookTarget) return 0;
+        var dx = lookTarget.x - ch.root.position.x;
+        var dz = lookTarget.z - ch.root.position.z;
+        var worldAngle = Math.atan2(dx, dz);
+        var rel = worldAngle - ch.baseRotY;
+        while (rel > Math.PI) rel -= Math.PI * 2;
+        while (rel < -Math.PI) rel += Math.PI * 2;
+        return Math.max(-0.55, Math.min(0.55, rel));
+      }
+
+      function animateCharacter(ch, t, dt) {
+        if (!ch.root.visible) return;
+
+        if (ch.tempTimer > 0) {
+          ch.tempTimer -= dt;
+          if (ch.tempTimer <= 0 && !ch.isTalking) ch.anim = "idle";
+        }
+
+        var mode = ch.isTalking ? "talk" : ch.anim;
+        var isListening = !ch.isTalking && currentSpeakerId !== null && currentSpeakerId !== ch.id;
+        var p = t + ch.phase;
+
+        var breath = Math.sin(p * 1.9);
+        var weightShift = Math.sin(p * 0.72);
+
+        var targetRootY = 0;
+        var targetSpineX = weightShift * 0.032;
+        var targetSpineY = 0.72 + breath * 0.014;
+        var targetSpineRotZ = -weightShift * 0.025;
+        var targetSpineRotY = computeLookYaw(ch) * 0.25;
+        var targetTorsoScale = 1.0 + breath * 0.018;
+
+        var targetHeadX = Math.sin(p * 1.15) * 0.035;
+        var targetHeadY = computeLookYaw(ch) * 0.75;
+        var targetHeadZ = Math.sin(p * 0.85) * 0.025;
+
+        var tLArmZ = 0.14 + breath * 0.02;
+        var tLArmX = -0.08;
+        var tLElbowX = -0.28 + Math.sin(p * 1.3) * 0.04;
+        var tRArmZ = -0.14 - breath * 0.02;
+        var tRArmX = -0.08;
+        var tRElbowX = -0.28 + Math.cos(p * 1.1) * 0.04;
+
+        var tBrowY = 0.115;
+        var tBrowRot = 0;
+        var tMouthY = 0.28;
+        var tMouthX = 1.0;
+        var showTeeth = 0.2;
+
+        ch.blinkNextAt -= dt;
+        var eyeScaleY = 1.0;
+        if (ch.blinkNextAt <= 0) {
+          ch.blinkTime += dt;
+          if (ch.blinkTime < 0.07) eyeScaleY = 0.12;
+          else if (ch.blinkTime < 0.14) eyeScaleY = 1.0;
+          else {
+            ch.blinkTime = 0;
+            ch.blinkNextAt = 2.4 + Math.random() * 2.8;
+          }
+        }
+        ch.eyeL.socket.scale.y = eyeScaleY;
+        ch.eyeR.socket.scale.y = eyeScaleY;
+
+        var pupilShiftX = Math.max(-0.014, Math.min(0.014, targetHeadY * 0.028));
+        ch.eyeL.pupil.position.x = pupilShiftX;
+        ch.eyeR.pupil.position.x = pupilShiftX;
+
+        if (isListening) {
+          var nodWave = Math.max(0, Math.sin(p * 2.2));
+          targetHeadX = 0.05 + nodWave * 0.085;
+          tBrowY = 0.122;
+        }
+
+        if (mode === "talk") {
+          var syl = Math.abs(Math.sin(t * 11.5) * 0.6 + Math.sin(t * 17.3) * 0.4);
+          var beat = Math.sin(t * 4.2);
+          targetSpineY = 0.72 + Math.abs(Math.sin(t * 5.0)) * 0.018;
+          targetHeadX = Math.sin(t * 5.2) * 0.08 + syl * 0.03;
+          targetHeadZ = Math.sin(t * 3.1) * 0.065;
+          tBrowY = 0.128 + syl * 0.018;
+          tBrowRot = 0.08;
+          tRArmX = -0.35 + beat * 0.25;
+          tRArmZ = -0.38 - Math.cos(t * 3.4) * 0.12;
+          tRElbowX = -0.95 + Math.sin(t * 6.2) * 0.3;
+          tLArmX = -0.22 - beat * 0.18;
+          tLArmZ = 0.26 + Math.sin(t * 2.9) * 0.08;
+          tLElbowX = -0.68 + Math.cos(t * 4.8) * 0.22;
+          tMouthY = 0.48 + syl * 2.35;
+          tMouthX = 0.78 + Math.abs(Math.cos(t * 8.4)) * 0.42;
+          showTeeth = syl > 0.35 ? 1.0 : 0.2;
+        } else if (mode === "happy") {
+          targetRootY = Math.abs(Math.sin(t * 7.8)) * 0.2;
+          targetHeadZ = Math.sin(t * 5.5) * 0.09;
+          tBrowY = 0.138;
+          tBrowRot = 0.12;
+          tLArmZ = 2.05 + Math.sin(t * 10.0) * 0.14;
+          tLElbowX = -0.45;
+          tRArmZ = -2.05 - Math.sin(t * 10.0) * 0.14;
+          tRElbowX = -0.45;
+          tMouthY = 1.25;
+          tMouthX = 1.32;
+          showTeeth = 1.0;
+        } else if (mode === "sad") {
+          targetSpineY = 0.66;
+          targetHeadX = 0.24;
+          targetHeadY += Math.sin(t * 4.5) * 0.16;
+          tBrowY = 0.104;
+          tBrowRot = -0.24;
+          tLArmZ = 0.06;
+          tLElbowX = -0.18;
+          tRArmZ = -0.06;
+          tRElbowX = -0.18;
+          tMouthY = 0.24;
+          tMouthX = 0.7;
+          showTeeth = 0.0;
+        } else if (mode === "wave") {
+          targetHeadZ = -0.08;
+          tBrowY = 0.132;
+          tRArmZ = -2.18;
+          tRArmX = -0.28;
+          tRElbowX = -0.35 + Math.sin(t * 11.5) * 0.42;
+          ch.armR.elbow.rotation.z = Math.sin(t * 11.5) * 0.48;
+          tMouthY = 1.05;
+          tMouthX = 1.2;
+          showTeeth = 0.9;
+        } else if (mode === "think") {
+          targetHeadZ = 0.14;
+          targetHeadX = -0.06;
+          tBrowY = 0.125;
+          tBrowRot = -0.1;
+          tRArmX = -0.78;
+          tRArmZ = -0.22;
+          tRElbowX = -1.65;
+          tMouthY = 0.26;
+          tMouthX = 0.76;
+        }
+
+        if (mode !== "wave") {
+          ch.armR.elbow.rotation.z += (0 - ch.armR.elbow.rotation.z) * Math.min(1, dt * 10);
+        }
+
+        var k = Math.min(1, dt * 10);
+        var mk = Math.min(1, dt * 20);
+        ch.root.position.y += (targetRootY - ch.root.position.y) * k;
+        ch.spine.position.x += (targetSpineX - ch.spine.position.x) * k;
+        ch.spine.position.y += (targetSpineY - ch.spine.position.y) * k;
+        ch.spine.rotation.z += (targetSpineRotZ - ch.spine.rotation.z) * k;
+        ch.spine.rotation.y += (targetSpineRotY - ch.spine.rotation.y) * k;
+        ch.torso.scale.set(targetTorsoScale, 1.0, targetTorsoScale);
+
+        ch.head.rotation.x += (targetHeadX - ch.head.rotation.x) * k;
+        ch.head.rotation.y += (targetHeadY - ch.head.rotation.y) * k;
+        ch.head.rotation.z += (targetHeadZ - ch.head.rotation.z) * k;
+
+        ch.armL.shoulder.rotation.z += (tLArmZ - ch.armL.shoulder.rotation.z) * k;
+        ch.armL.shoulder.rotation.x += (tLArmX - ch.armL.shoulder.rotation.x) * k;
+        ch.armL.elbow.rotation.x += (tLElbowX - ch.armL.elbow.rotation.x) * k;
+
+        ch.armR.shoulder.rotation.z += (tRArmZ - ch.armR.shoulder.rotation.z) * k;
+        ch.armR.shoulder.rotation.x += (tRArmX - ch.armR.shoulder.rotation.x) * k;
+        ch.armR.elbow.rotation.x += (tRElbowX - ch.armR.elbow.rotation.x) * k;
+
+        ch.browL.position.y += (tBrowY - ch.browL.position.y) * k;
+        ch.browR.position.y += (tBrowY - ch.browR.position.y) * k;
+        ch.browL.rotation.z += (tBrowRot - ch.browL.rotation.z) * k;
+        ch.browR.rotation.z += (-tBrowRot - ch.browR.rotation.z) * k;
+
+        ch.mouthCavity.scale.y += (tMouthY - ch.mouthCavity.scale.y) * mk;
+        ch.mouthCavity.scale.x += (tMouthX - ch.mouthCavity.scale.x) * mk;
+        ch.lowerLip.position.y = -0.018 * tMouthY;
+        ch.teeth.scale.y = showTeeth;
+      }
+
+      function animate() {
+        if (isDisposed) return;
+        animFrameId = requestAnimationFrame(animate);
+        var dt = Math.min(clock.getDelta(), 0.05);
+        var t = clock.elapsedTime;
+
+        if (activeFocusTimer > 0) activeFocusTimer -= dt;
+
+        var ck = Math.min(1, dt * 7);
+        camState.theta += (camState.desiredTheta - camState.theta) * ck;
+        camState.phi += (camState.desiredPhi - camState.phi) * ck;
+        camState.radius += (camState.desiredRadius - camState.radius) * ck;
+        camState.target.lerp(camState.desiredTarget, ck);
+        applyCamera();
+
+        plantGroup.rotation.z = Math.sin(t * 1.1) * 0.032;
+        pendants.forEach(function (pv, idx) {
+          pv.rotation.z = Math.sin(t * 0.8 + idx * 1.9) * 0.016;
+        });
+        sunBeamMat.opacity = 0.075 + Math.sin(t * 0.65) * 0.025;
+
+        if (sceneGroups.cafe.visible) {
+          espLedMat.emissiveIntensity = (Math.sin(t * 3.0) > 0) ? 0.95 : 0.25;
+          steamPuffs.forEach(function (puff, idx) {
+            var cycle = (t * 0.55 + idx * 0.25) % 1;
+            puff.position.y = 0.24 + cycle * 0.36;
+            puff.position.x = Math.sin(t * 2.8 + idx * 1.4) * 0.03;
+            puff.material.opacity = (1 - cycle) * 0.42;
+            puff.scale.setScalar(0.7 + cycle * 0.75);
+          });
+        }
+        if (sceneGroups.station.visible) {
+          stationLedMat.emissiveIntensity = 0.55 + Math.sin(t * 2.6) * 0.3;
+        }
+        if (sceneGroups.workshop.visible) {
+          workshopLampMat.emissiveIntensity = 0.75 + Math.sin(t * 1.8) * 0.15;
+        }
+
+        motes.forEach(function (mt) {
+          mt.position.y = mt.userData.baseY + Math.sin(t * 0.7 + mt.userData.phase) * 0.14;
+          mt.position.x += Math.sin(t * 0.4 + mt.userData.phase) * 0.0006;
+        });
+
+        if (selRing.visible) {
+          selRing.rotation.z = t * 1.4;
+          selRing.material.emissiveIntensity = 0.65 + Math.sin(t * 6) * 0.3;
+        }
+
+        animateCharacter(characters.sara, t, dt);
+        animateCharacter(characters.ali, t, dt);
+        animateCharacter(characters.weber, t, dt);
+        animateCharacter(characters.lena, t, dt);
+        animateCharacter(characters.omar, t, dt);
+        animateCharacter(characters.bruno, t, dt);
+
+        try {
+          renderer.render(scene, camera);
+        } catch (err) {
+          disposeScene();
+          notifyError("3D render error");
+        }
+      }
+
+      try {
+        if (window.AndroidBridge && window.AndroidBridge.onSceneReady) {
+          window.AndroidBridge.onSceneReady();
+        }
+      } catch (e) {}
+
+      animate();
+    })();
+  </script>
+</body>
+</html>

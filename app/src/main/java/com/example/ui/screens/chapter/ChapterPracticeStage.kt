@@ -69,7 +69,9 @@ import com.example.data.course.PracticeDrill
 import com.example.data.course.Speaker
 import com.example.data.local.ReviewItemEntity
 import com.example.ui.components.AudioSpeedButtons
+import com.example.ui.components.CharacterMood
 import com.example.ui.components.CharacterTipCard
+import com.example.ui.components.LivingCharacterAvatar
 import com.example.ui.theme.LocalSemanticColors
 
 @Composable
@@ -174,7 +176,7 @@ fun ChapterPracticeStage(
                             feedbackPositive = correct
                             if (correct) onSoundCorrect() else onSoundWrong()
                             feedbackMessage = if (correct) {
-                                "Shabash! ${drill.explanationRomanUrdu}"
+                                "Great job! ${drill.explanationRomanUrdu}"
                             } else {
                                 onWrongDrill(
                                     drill,
@@ -183,7 +185,7 @@ fun ChapterPracticeStage(
                                     drill.options[chosenIdx],
                                     drill.explanationRomanUrdu
                                 )
-                                "Koi baat nahi! ${drill.explanationRomanUrdu}"
+                                "Not quite! ${drill.explanationRomanUrdu}"
                             }
                         }
                     )
@@ -196,11 +198,11 @@ fun ChapterPracticeStage(
                             feedbackPositive = correct
                             if (correct) onSoundCorrect() else onSoundWrong()
                             feedbackMessage = if (correct) {
-                                "Bilkul durust! ${drill.explanationRomanUrdu}"
+                                "Spot on! ${drill.explanationRomanUrdu}"
                             } else {
                                 val target = drill.targetSentenceTokens.joinToString(" ")
                                 onWrongDrill(drill, drill.promptRomanUrdu, target, builtSentence, drill.explanationRomanUrdu)
-                                "Sahih tarteeb: '$target'. ${drill.explanationRomanUrdu}"
+                                "Correct order: '$target'. ${drill.explanationRomanUrdu}"
                             }
                         }
                     )
@@ -212,9 +214,9 @@ fun ChapterPracticeStage(
                             feedbackPositive = mistakes == 0
                             if (mistakes == 0) onSoundCorrect() else onSoundWrong()
                             feedbackMessage = if (mistakes == 0) {
-                                "Kamaal! Ek bhi ghalti nahi! ${drill.explanationRomanUrdu}"
+                                "Awesome! Zero mistakes! ${drill.explanationRomanUrdu}"
                             } else {
-                                "Sab pairs mil gaye! (${mistakes} ghalat koshishein.) ${drill.explanationRomanUrdu}"
+                                "All pairs matched! ($mistakes wrong tries.) ${drill.explanationRomanUrdu}"
                             }
                         }
                     )
@@ -229,9 +231,9 @@ fun ChapterPracticeStage(
                             feedbackReady = true
                             feedbackPositive = passed || skipped
                             feedbackMessage = when {
-                                skipped -> "Speech recognition skip kiya — koi marks cut nahi hue! Aage barhein."
-                                passed -> "Zabardast awaz! Bilkul saaf bola."
-                                else -> "Achi koshish! Dobara mic try karein ya 'Aage' dabayein."
+                                skipped -> "Speaking skipped — no penalty! Let's continue."
+                                passed -> "Great pronunciation! Very clear."
+                                else -> "Nice try! Try the mic again or tap Next Practice."
                             }
                         }
                     )
@@ -241,6 +243,7 @@ fun ChapterPracticeStage(
 
         if (feedbackReady) {
             val semantic = LocalSemanticColors.current
+            val reactionSpeaker = drills.getOrNull(currentIndex)?.speaker ?: Speaker.SARA
             Surface(
                 shape = RoundedCornerShape(18.dp),
                 color = if (feedbackPositive) semantic.successContainer else MaterialTheme.colorScheme.errorContainer,
@@ -252,12 +255,23 @@ fun ChapterPracticeStage(
                     .fillMaxWidth()
                     .padding(top = 8.dp)
             ) {
-                Text(
-                    text = feedbackMessage,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(14.dp)
-                )
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    LivingCharacterAvatar(
+                        speaker = reactionSpeaker,
+                        size = 44.dp,
+                        mood = if (feedbackPositive) CharacterMood.HAPPY else CharacterMood.SAD
+                    )
+                    Text(
+                        text = feedbackMessage,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(10.dp))
             Button(
@@ -277,7 +291,7 @@ fun ChapterPracticeStage(
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
-                    if (currentIndex < drills.lastIndex) "Agli Practice" else "Test Unlocks! Shuru Karein",
+                    if (currentIndex < drills.lastIndex) "Next Practice" else "Start Chapter Test!",
                     style = MaterialTheme.typography.titleMedium
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -303,7 +317,7 @@ private fun OldMistakeRefresherBanner(
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
-                text = "Purani Ghalti Wapas Aayi! (${item.category})",
+                text = "Past Mistake Review (${item.category})",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.tertiary
@@ -316,18 +330,18 @@ private fun OldMistakeRefresherBanner(
             if (!showAnswer) {
                 Spacer(modifier = Modifier.height(6.dp))
                 OutlinedButton(onClick = { showAnswer = true }) {
-                    Text("Jawab Dekhein")
+                    Text("Show Answer")
                 }
             } else {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Sahih: ${item.correctAnswer}",
+                    text = "Correct: ${item.correctAnswer}",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onTertiaryContainer
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-                    OutlinedButton(onClick = onNeedAgain) { Text("Dobara") }
-                    Button(onClick = onRemembered) { Text("Yaad Raha!") }
+                    OutlinedButton(onClick = onNeedAgain) { Text("Review Again") }
+                    Button(onClick = onRemembered) { Text("Got It!") }
                 }
             }
         }
@@ -351,7 +365,7 @@ private fun ListenAndChooseView(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "SUNAIN AUR CHUNEIN",
+            text = "LISTEN & CHOOSE",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold
@@ -362,13 +376,13 @@ private fun ListenAndChooseView(
         )
         CharacterTipCard(
             speaker = drill.speaker,
-            messageRomanUrdu = "Audio sun kar sahih jawab par tap karein.",
-            label = "${drill.speaker.displayName} bol rahe hain"
+            messageRomanUrdu = "Listen to the audio and tap the right answer.",
+            label = "${drill.speaker.displayName} is speaking"
         )
         AudioSpeedButtons(
             isActive = false,
-            normalLabel = "Sunain",
-            slowLabel = "Ahista",
+            normalLabel = "Listen",
+            slowLabel = "Slow",
             onPlayNormal = { ttsManager.speak(drill.audioGerman, drill.speaker, slow = false) },
             onPlaySlow = { ttsManager.speak(drill.audioGerman, drill.speaker, slow = true) },
             onStop = { ttsManager.stop() }
@@ -428,7 +442,7 @@ private fun TapTheWordsView(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "LAFZ JOR KAR JUMLA BANAYEIN",
+            text = "TAP THE WORDS",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold
@@ -450,7 +464,7 @@ private fun TapTheWordsView(
             Box(modifier = Modifier.padding(14.dp)) {
                 if (selectedIndices.isEmpty()) {
                     Text(
-                        text = "Neeche se alfaaz tap karein...",
+                        text = "Tap words below to build the sentence...",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -523,7 +537,7 @@ private fun TapTheWordsView(
                     .testTag("tap_check_btn"),
                 shape = RoundedCornerShape(14.dp)
             ) {
-                Text("Jumla Check Karein")
+                Text("Check Sentence")
             }
         }
     }
@@ -571,7 +585,7 @@ private fun MatchingPairsView(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "JORIYAAN MILAYEIN (MATCHING)",
+            text = "MATCH THE PAIRS",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold
@@ -582,7 +596,7 @@ private fun MatchingPairsView(
         )
         if (wrongFlash) {
             Text(
-                text = "Oops! Yeh jori sahi nahi thi — dobara koshish karein.",
+                text = "Oops! Those don't match — try again.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error
             )
@@ -716,7 +730,7 @@ private fun RepeatAfterCharacterView(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "CHARACTER KE BAAD DOHRAYEIN",
+            text = "REPEAT AFTER THE CHARACTER",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold
@@ -748,8 +762,8 @@ private fun RepeatAfterCharacterView(
                 Spacer(modifier = Modifier.height(14.dp))
                 AudioSpeedButtons(
                     isActive = false,
-                    normalLabel = "Sunain",
-                    slowLabel = "Ahista",
+                    normalLabel = "Listen",
+                    slowLabel = "Slow",
                     onPlayNormal = { ttsManager.speak(drill.targetGerman, drill.speaker, false) },
                     onPlaySlow = { ttsManager.speak(drill.targetGerman, drill.speaker, true) },
                     onStop = { ttsManager.stop() }
@@ -778,7 +792,7 @@ private fun RepeatAfterCharacterView(
                 ) {
                     Icon(if (isListening) Icons.Rounded.Stop else Icons.Rounded.Mic, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(if (isListening) "Sun raha hoon..." else "Mic Daba Kar Bolein")
+                    Text(if (isListening) "Listening..." else "Tap Mic & Speak")
                 }
 
                 if (eval != null) {
@@ -811,7 +825,7 @@ private fun RepeatAfterCharacterView(
                         Button(onClick = { onResolved(eval.scorePercent >= 70, false) }) {
                             Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Aage Barhein")
+                            Text("Continue")
                         }
                     }
                 }
@@ -826,7 +840,7 @@ private fun RepeatAfterCharacterView(
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(
                                 text = (speechState as? SpeechUiState.Error)?.messageRomanUrdu
-                                    ?: "Microphone ki ijazat nahi mili. Aap retry ya bina marks khoey skip kar sakte hain.",
+                                    ?: "Microphone permission was denied. Retry or skip with no penalty.",
                                 style = MaterialTheme.typography.bodySmall
                             )
                             Spacer(modifier = Modifier.height(8.dp))
@@ -854,7 +868,7 @@ private fun RepeatAfterCharacterView(
                         onClick = { onResolved(false, true) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Abhi nahi bol sakta — Skip (Bina Marks Katay)")
+                        Text("Can't speak right now? Skip (No Penalty)")
                     }
                 }
             }

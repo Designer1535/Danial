@@ -71,13 +71,13 @@ fun ReviewScreen(
         ) {
             item {
                 Text(
-                    text = "Spaced Repetition Revision",
+                    text = "Spaced Repetition Review",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Jo sawal ghalat hote hain woh yahan khud aa jate hain. Box 1 → 2 → 3 → Yaad!",
+                    text = "Mistakes from lessons and tests appear here automatically. Box 1 → 2 → 3 → Mastered!",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -89,7 +89,7 @@ fun ReviewScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     SummaryMiniCard(
-                        label = "Abhi Dohrayein",
+                        label = "Due Now",
                         value = "${dueItems.size}",
                         highlight = dueItems.isNotEmpty(),
                         modifier = Modifier.weight(1f)
@@ -108,9 +108,9 @@ fun ReviewScreen(
                     CharacterTipCard(
                         speaker = Speaker.SARA,
                         messageRomanUrdu = if (totalQueued == 0) {
-                            "Shabash! Abhi koi ghalat sawal queue mein nahi hai. A2-1 ka Hören, Lesen ya Unit Test karein — ghalat jawabaat yahan khud review ke liye aa jayenge."
+                            "Great job! You have no mistakes waiting for review. Try the 3D Café Lesson or any unit test — missed answers will show up here automatically."
                         } else {
-                            "Bohat khoob! Aaj ke sab due cards mukammal ho chuke hain. Baqi sawal agle interval par wapas aayenge."
+                            "All caught up for today! Your remaining cards will come back when it is time to review them."
                         }
                     )
                     Spacer(modifier = Modifier.height(14.dp))
@@ -121,7 +121,7 @@ fun ReviewScreen(
                             .height(48.dp)
                             .testTag("review_open_unit_btn")
                     ) {
-                        Text("A2-1 Practice Kholen")
+                        Text("Open A2-1 Practice")
                     }
                 }
             } else {
@@ -218,7 +218,7 @@ private fun ReviewFlashcard(
                     )
                 }
                 Text(
-                    text = "Box ${item.box}/3 • ${item.wrongCount}x ghalat",
+                    text = "Box ${item.box}/3 • ${item.wrongCount}x missed",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -250,7 +250,7 @@ private fun ReviewFlashcard(
                 ) {
                     Icon(Icons.Rounded.Visibility, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Jawab Dekhein")
+                    Text("Show Answer")
                 }
             } else {
                 Surface(
@@ -260,7 +260,7 @@ private fun ReviewFlashcard(
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            text = "Sahih Jawab:",
+                            text = "Correct Answer:",
                             style = MaterialTheme.typography.labelSmall,
                             color = semantic.success
                         )
@@ -292,7 +292,7 @@ private fun ReviewFlashcard(
                     ) {
                         Icon(Icons.Rounded.Refresh, contentDescription = null)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Dobara")
+                        Text("Again")
                     }
                     Button(
                         onClick = onRemembered,
@@ -304,7 +304,7 @@ private fun ReviewFlashcard(
                     ) {
                         Icon(Icons.Rounded.Check, contentDescription = null)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Yaad Raha")
+                        Text("Got It")
                     }
                 }
             }

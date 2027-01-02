@@ -48,6 +48,9 @@ import com.example.R
 import com.example.data.course.CefrLevel
 import com.example.data.course.Speaker
 import com.example.ui.theme.AliTint
+import com.example.ui.theme.BrunoTint
+import com.example.ui.theme.LenaTint
+import com.example.ui.theme.OmarTint
 import com.example.ui.theme.SaraTint
 import com.example.ui.theme.WeberTint
 
@@ -55,12 +58,18 @@ fun speakerDrawable(speaker: Speaker): Int = when (speaker) {
     Speaker.SARA -> R.drawable.img_char_sara
     Speaker.ALI -> R.drawable.img_char_ali
     Speaker.HERR_WEBER -> R.drawable.img_char_weber
+    Speaker.LENA -> R.drawable.img_char_lena
+    Speaker.OMAR -> R.drawable.img_char_omar
+    Speaker.BRUNO -> R.drawable.img_char_bruno
 }
 
 fun speakerAccentColor(speaker: Speaker): Color = when (speaker) {
     Speaker.SARA -> SaraTint
     Speaker.ALI -> AliTint
     Speaker.HERR_WEBER -> WeberTint
+    Speaker.LENA -> LenaTint
+    Speaker.OMAR -> OmarTint
+    Speaker.BRUNO -> BrunoTint
 }
 
 @Composable
@@ -181,7 +190,7 @@ fun StatsChipRow(
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "$streak din",
+                    text = "${streak}d streak",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
@@ -215,7 +224,7 @@ fun StatsChipRow(
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
             Text(
-                text = "Aaj: $todayXp/$dailyGoalXp",
+                text = "Today: $todayXp/$dailyGoalXp",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -228,7 +237,7 @@ fun StatsChipRow(
 fun AudioSpeedButtons(
     isActive: Boolean,
     normalLabel: String = "Normal",
-    slowLabel: String = "Ahista",
+    slowLabel: String = "Slow",
     onPlayNormal: () -> Unit,
     onPlaySlow: () -> Unit,
     onStop: () -> Unit,
@@ -253,7 +262,7 @@ fun AudioSpeedButtons(
             ) {
                 Icon(Icons.Rounded.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Rokein", style = MaterialTheme.typography.labelLarge)
+                Text("Stop", style = MaterialTheme.typography.labelLarge)
             }
         } else {
             Button(
@@ -320,7 +329,7 @@ fun SectionStatusHeaderCard(
                     color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Text(
-                        text = "Mukammal ✓",
+                        text = "Done ✓",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,

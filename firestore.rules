@@ -1,0 +1,118 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 120)) &&
+        (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+        data.startingLevel in ['A1', 'A2', 'B1'] &&
+        data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000 &&
+        data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 100000 &&
+        data.dailyGoalXp is int && data.dailyGoalXp >= 10 && data.dailyGoalXp <= 1000 &&
+        data.passedUnitsCount is int && data.passedUnitsCount >= 0 && data.passedUnitsCount <= 500 &&
+        data.passedA2Mocks is int && data.passedA2Mocks >= 0 && data.passedA2Mocks <= 100 &&
+        data.passedB1Mocks is int && data.passedB1Mocks >= 0 && data.passedB1Mocks <= 100;
+    }
+
+    function isValidUnitProgress(data, userId, unitId) {
+      return data.userId is string && data.userId == userId &&
+        data.unitId is string && data.unitId == unitId && data.unitId.size() <= 40 &&
+        data.bestTestScore is int && data.bestTestScore >= 0 && data.bestTestScore <= 100 &&
+        data.completedStages is int && data.completedStages >= 0 && data.completedStages <= 10 &&
+        data.passed is bool;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'startingLevel', 'totalXp',
+          'currentStreak', 'dailyGoalXp', 'passedUnitsCount',
+          'passedA2Mocks', 'passedB1Mocks', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'email', 'photoUrl', 'startingLevel',
+          'totalXp', 'currentStreak', 'dailyGoalXp', 'passedUnitsCount',
+          'passedA2Mocks', 'passedB1Mocks', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'photoUrl', 'startingLevel',
+          'totalXp', 'currentStreak', 'dailyGoalXp', 'passedUnitsCount',
+          'passedA2Mocks', 'passedB1Mocks', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /unitProgress/{unitId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(unitId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) && isValidId(unitId) &&
+          incoming().keys().hasAll([
+            'userId', 'unitId', 'bestTestScore', 'completedStages',
+            'passed', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'unitId', 'bestTestScore', 'completedStages',
+            'passed', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+          incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+          isValidUnitProgress(incoming(), userId, unitId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(userId) && isValidId(unitId) &&
+          isValidUnitProgress(incoming(), userId, unitId) &&
+          incoming().userId == existing().userId &&
+          incoming().unitId == existing().unitId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'bestTestScore', 'completedStages', 'passed', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(unitId);
+      }
+    }
+  }
+}

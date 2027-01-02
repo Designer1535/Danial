@@ -110,9 +110,18 @@ class MainViewModel(
         viewModelScope.launch {
             val unlocked = repository.recordChapterTestOutcome(unitId, scorePercent, weakTags)
             if (unlocked) {
-                _lastBannerMessage.value = "Mubarak! 70%+ score par agla chapter unlock ho gaya!"
+                _lastBannerMessage.value = "Nice work! You scored 70%+ and unlocked the next chapter!"
             }
             onResult(unlocked)
+        }
+    }
+
+    fun awardBonusXp(amount: Int, message: String? = null) {
+        viewModelScope.launch {
+            repository.awardBonusXp(amount)
+            if (message != null) {
+                _lastBannerMessage.value = message
+            }
         }
     }
 
@@ -140,6 +149,17 @@ class MainViewModel(
         viewModelScope.launch {
             repository.setDailyGoalXp(goal)
         }
+    }
+
+    fun protectStreakWithFreeze(message: String) {
+        viewModelScope.launch {
+            repository.protectStreakWithFreeze()
+            _lastBannerMessage.value = message
+        }
+    }
+
+    fun showBannerMessage(message: String) {
+        _lastBannerMessage.value = message
     }
 
     fun clearBannerMessage() {

@@ -4,17 +4,22 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,6 +37,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -61,14 +67,17 @@ fun SplashScreen(
             )
         }
         launch {
-            alpha.animateTo(1f, animationSpec = tween(420))
+            alpha.animateTo(1f, animationSpec = tween(450))
         }
-        delay(1700L)
+        delay(2400L)
         onFinished()
     }
 
-    val previewPainter = if (LocalInspectionMode.current) {
+    val falconPainter = if (LocalInspectionMode.current) {
         painterResource(R.drawable.ic_falcon_mascot)
+    } else null
+    val developerPainter = if (LocalInspectionMode.current) {
+        painterResource(R.drawable.img_developer_danial)
     } else null
 
     Box(
@@ -87,25 +96,26 @@ fun SplashScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = Modifier
-                .padding(24.dp)
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 96.dp)
                 .alpha(alpha.value)
         ) {
             AsyncImage(
                 model = R.drawable.ic_falcon_mascot,
-                contentDescription = "DeutschDanial falcon mascot",
-                placeholder = previewPainter,
-                error = previewPainter,
-                contentScale = ContentScale.Fit,
+                contentDescription = "Falcon Deutsch mascot",
+                placeholder = falconPainter,
+                error = falconPainter,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(186.dp)
+                    .size(192.dp)
                     .scale(scale.value)
-                    .clip(RoundedCornerShape(42.dp))
+                    .clip(RoundedCornerShape(44.dp))
             )
 
             Spacer(modifier = Modifier.height(18.dp))
 
             Text(
-                text = "DeutschDanial",
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.displaySmall,
                 color = Color.White,
                 fontWeight = FontWeight.Bold
@@ -118,7 +128,7 @@ fun SplashScreen(
                 color = FalconWarmYellow
             ) {
                 Text(
-                    text = "A1 → Goethe B2",
+                    text = "A1 from zero → B2",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = FalconDeepBlue,
@@ -126,18 +136,61 @@ fun SplashScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Surface(
                 shape = RoundedCornerShape(999.dp),
-                color = FalconAccentRed.copy(alpha = 0.22f)
+                color = FalconAccentRed.copy(alpha = 0.24f)
             ) {
                 Text(
-                    text = "Aasan Roman Urdu mein German seekhein",
+                    text = "Learn German step by step in simple English",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.92f),
+                    color = Color.White.copy(alpha = 0.94f),
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
                 )
+            }
+        }
+
+        // Developer Credit Badge with Danial Ahmad's portrait
+        Surface(
+            shape = RoundedCornerShape(999.dp),
+            color = Color.White.copy(alpha = 0.12f),
+            border = BorderStroke(1.dp, FalconWarmYellow.copy(alpha = 0.55f)),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 34.dp, start = 20.dp, end = 20.dp)
+                .alpha(alpha.value)
+                .testTag("splash_developer_credit")
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 8.dp, end = 18.dp, top = 8.dp, bottom = 8.dp)
+            ) {
+                AsyncImage(
+                    model = R.drawable.img_developer_danial,
+                    contentDescription = "Danial Ahmad, developer of Falcon Deutsch",
+                    placeholder = developerPainter,
+                    error = developerPainter,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(54.dp)
+                        .clip(CircleShape)
+                        .border(2.dp, FalconWarmYellow, CircleShape)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Text(
+                        text = stringResource(R.string.developer_credit),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Creator & Lead Developer",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = FalconWarmYellow
+                    )
+                }
             }
         }
     }

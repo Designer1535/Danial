@@ -18,7 +18,7 @@ object UnitA2_1ChapterFlowData {
         unitId = "A2_1",
         code = "A2-1",
         titleGerman = "Alltag & Tagesablauf",
-        subtitleRomanUrdu = "Subah uthne se office aur shaam ke aaram tak",
+        subtitleRomanUrdu = "From waking up to office life and evening rest",
         nextUnitTitle = "A2-2: Wohnen & Stadt",
 
         // 1. LEARN — 7 words & phrases (one idea per screen, no score)
@@ -27,10 +27,10 @@ object UnitA2_1ChapterFlowData {
                 id = "w_aufstehen",
                 speaker = Speaker.ALI,
                 german = "aufstehen",
-                romanUrduMeaning = "utthna / neend se jaagna",
+                romanUrduMeaning = "to get up / wake up",
                 exampleGerman = "Ich stehe um halb sieben auf.",
-                exampleRomanUrdu = "Main saarhay chhe baje uthta hoon.",
-                characterReactionRomanUrdu = "Sara: Yaad rakhein — 'auf' alag ho kar jumle ke aakhir mein jata hai!",
+                exampleRomanUrdu = "I get up at half past six (6:30).",
+                characterReactionRomanUrdu = "Sara: Remember — 'auf' splits off and moves to the very end of the sentence!",
                 visualKey = WordVisualKey.ALARM_CLOCK
             ),
             LearnWordSlide(
@@ -41,38 +41,38 @@ object UnitA2_1ChapterFlowData {
                 plural = "die Wecker",
                 romanUrduMeaning = "alarm clock",
                 exampleGerman = "Mein Wecker klingelt um sechs Uhr.",
-                exampleRomanUrdu = "Mera alarm chhe baje bajta hai.",
-                characterReactionRomanUrdu = "Ali: Subah ka sab se mushkil dushman — mera Wecker!",
+                exampleRomanUrdu = "My alarm clock rings at six o'clock.",
+                characterReactionRomanUrdu = "Ali: My toughest enemy every morning — my Wecker!",
                 visualKey = WordVisualKey.ALARM_CLOCK
             ),
             LearnWordSlide(
                 id = "w_fruehstuecken",
                 speaker = Speaker.SARA,
                 german = "frühstücken",
-                romanUrduMeaning = "nashta karna",
+                romanUrduMeaning = "to eat breakfast",
                 exampleGerman = "Ich frühstücke Kaffee und ein Brötchen.",
-                exampleRomanUrdu = "Main nashte mein coffee aur bread roll leta hoon.",
-                characterReactionRomanUrdu = "Sara: 'ü' ke liye hont gol karke 'i' ki awaz nikalein.",
+                exampleRomanUrdu = "I have coffee and a bread roll for breakfast.",
+                characterReactionRomanUrdu = "Sara: For 'ü', round your lips like 'oo' and say 'ee'.",
                 visualKey = WordVisualKey.COFFEE_BREAKFAST
             ),
             LearnWordSlide(
                 id = "w_duschen",
                 speaker = Speaker.ALI,
                 german = "sich duschen",
-                romanUrduMeaning = "naha lena / shower lena",
+                romanUrduMeaning = "to take a shower",
                 exampleGerman = "Nach dem Aufstehen dusche ich mich.",
-                exampleRomanUrdu = "Uthne ke baad main shower leta hoon.",
-                characterReactionRomanUrdu = "Sara: 'ich' ke saath 'mich' bolna bohat natural lagta hai.",
+                exampleRomanUrdu = "After getting up, I take a shower.",
+                characterReactionRomanUrdu = "Sara: Pairing 'ich' with 'mich' sounds natural and fluent.",
                 visualKey = WordVisualKey.SHOWER
             ),
             LearnWordSlide(
                 id = "w_puenktlich",
                 speaker = Speaker.HERR_WEBER,
                 german = "pünktlich",
-                romanUrduMeaning = "waqt ka paband / exact time par",
+                romanUrduMeaning = "on time / punctual",
                 exampleGerman = "Seien Sie bitte pünktlich um neun Uhr da.",
-                exampleRomanUrdu = "Meharbani karke exact nau baje maujood rahein.",
-                characterReactionRomanUrdu = "Herr Weber: Germany ke office mein pünktlich hona sab se zaroori hai!",
+                exampleRomanUrdu = "Please be here on time at nine o'clock.",
+                characterReactionRomanUrdu = "Herr Weber: Being on time is very important in a German office!",
                 visualKey = WordVisualKey.PUNCTUAL_WATCH
             ),
             LearnWordSlide(
@@ -81,10 +81,10 @@ object UnitA2_1ChapterFlowData {
                 german = "Besprechung",
                 gender = WordGender.DIE,
                 plural = "die Besprechungen",
-                romanUrduMeaning = "office meeting / guftagu",
+                romanUrduMeaning = "office meeting / discussion",
                 exampleGerman = "Die Besprechung beginnt um neun Uhr.",
-                exampleRomanUrdu = "Meeting nau baje shuru hoti hai.",
-                characterReactionRomanUrdu = "Ali: Jab Boss 'Besprechung' kahein, to notebook tayar rakhein!",
+                exampleRomanUrdu = "The meeting starts at nine o'clock.",
+                characterReactionRomanUrdu = "Ali: When the boss says 'Besprechung', grab your notebook!",
                 visualKey = WordVisualKey.OFFICE_MEETING
             ),
             LearnWordSlide(
@@ -92,10 +92,10 @@ object UnitA2_1ChapterFlowData {
                 speaker = Speaker.ALI,
                 german = "Feierabend",
                 gender = WordGender.DER,
-                romanUrduMeaning = "duty / kaam khatam hone ka waqt",
+                romanUrduMeaning = "end of the workday / quitting time",
                 exampleGerman = "Nach dem Feierabend ruhe ich mich aus.",
-                exampleRomanUrdu = "Duty ke baad main aaram karta hoon.",
-                characterReactionRomanUrdu = "Ali: Mera pasandeeda German lafz — Feierabend!",
+                exampleRomanUrdu = "After work, I relax.",
+                characterReactionRomanUrdu = "Ali: My favorite German word — Feierabend!",
                 visualKey = WordVisualKey.SOFA_EVENING
             )
         ),
@@ -104,61 +104,61 @@ object UnitA2_1ChapterFlowData {
         grammarTip = ShortGrammarTip(
             id = "tip_trennbare",
             speaker = Speaker.SARA,
-            title = "Tootnay wale Verbs (Trennbare Verben)",
-            oneLineIdeaRomanUrdu = "Chhota prefix (auf-, an-, ein-, aus-) alag ho kar jumle ke BILKUL AAKHIR mein chala jata hai!",
+            title = "Separable Verbs (Trennbare Verben)",
+            oneLineIdeaRomanUrdu = "The small prefix (auf-, an-, ein-, aus-) splits off and jumps to the VERY END of the sentence!",
             formula = "Ich  +  stehe  +  um 7 Uhr  +  auf.",
             examples = listOf(
                 GrammarExample(
                     german = "Ich stehe jeden Tag früh auf.",
                     highlightPart = "stehe ... auf",
-                    romanUrdu = "Main har roz jaldi uthta hoon."
+                    romanUrdu = "I get up early every day."
                 ),
                 GrammarExample(
                     german = "Die Arbeit fängt um acht Uhr an.",
                     highlightPart = "fängt ... an",
-                    romanUrdu = "Kaam aath baje shuru hota hai."
+                    romanUrdu = "Work starts at eight o'clock."
                 ),
                 GrammarExample(
                     german = "Am Abend kaufe ich im Supermarkt ein.",
                     highlightPart = "kaufe ... ein",
-                    romanUrdu = "Shaam ko main supermarket se samaan leta hoon."
+                    romanUrdu = "In the evening I shop at the supermarket."
                 )
             ),
-            commonMistakeRomanUrdu = "Ghalat: 'Ich aufstehe um 7 Uhr.'  •  Sahih: 'Ich stehe um 7 Uhr auf.'  (Ghari ka waqt = um, Din = am)"
+            commonMistakeRomanUrdu = "Wrong: 'Ich aufstehe um 7 Uhr.'  •  Right: 'Ich stehe um 7 Uhr auf.'  (Clock time = um, Days/parts of day = am)"
         ),
 
         // Real-life Dialogue
-        dialogueTitle = "Ali ka Pehla Office Din",
+        dialogueTitle = "Ali's First Day at the Office",
         dialogueLines = listOf(
             DialogueLine(
                 speaker = Speaker.ALI,
                 german = "Guten Morgen, Sara! Ich bin heute echt müde.",
-                romanUrdu = "Good morning Sara! Main aaj waqai thaka hua hoon."
+                romanUrdu = "Good morning, Sara! I am really tired today."
             ),
             DialogueLine(
                 speaker = Speaker.SARA,
                 german = "Warum? Wann stehst du denn auf?",
-                romanUrdu = "Kyun? Tum phir kab uthte ho?"
+                romanUrdu = "Why? What time do you get up?"
             ),
             DialogueLine(
                 speaker = Speaker.ALI,
                 german = "Mein Wecker klingelt um halb sieben. Dann dusche ich mich und frühstücke kurz.",
-                romanUrdu = "Mera alarm saarhay chhe baje bajta hai. Phir main nahata hoon aur jaldi nashta karta hoon."
+                romanUrdu = "My alarm rings at 6:30. Then I take a shower and eat a quick breakfast."
             ),
             DialogueLine(
                 speaker = Speaker.HERR_WEBER,
                 german = "Guten Morgen, Herr Ali! Schön, Sie sind pünktlich.",
-                romanUrdu = "Good morning Ali sahab! Bohat acha, aap waqt par hain."
+                romanUrdu = "Good morning, Mr. Ali! Great, you are right on time."
             ),
             DialogueLine(
                 speaker = Speaker.ALI,
                 german = "Guten Morgen, Herr Weber! Wann beginnt unsere Besprechung?",
-                romanUrdu = "Good morning Herr Weber! Hamari meeting kab shuru hoti hai?"
+                romanUrdu = "Good morning, Herr Weber! When does our meeting start?"
             ),
             DialogueLine(
                 speaker = Speaker.HERR_WEBER,
                 german = "Um neun Uhr. Und um siebzehn Uhr ist Feierabend!",
-                romanUrdu = "Nau baje. Aur paanch baje chhutti!"
+                romanUrdu = "At nine o'clock. And at 5 PM the workday ends!"
             )
         ),
 
@@ -169,132 +169,132 @@ object UnitA2_1ChapterFlowData {
                 tag = WeakSkillTag.HOEREN,
                 speaker = Speaker.ALI,
                 audioGerman = "Mein Wecker klingelt um halb sieben.",
-                promptRomanUrdu = "Sun kar sahih matlab chunein:",
+                promptRomanUrdu = "Listen and choose the correct meaning:",
                 options = listOf(
-                    "Mera alarm 6:30 baje bajta hai.",
-                    "Main 7:30 baje nashta karta hoon.",
-                    "Meri meeting 6:00 baje hai."
+                    "My alarm rings at 6:30.",
+                    "I eat breakfast at 7:30.",
+                    "My meeting is at 6:00."
                 ),
                 correctIndex = 0,
-                explanationRomanUrdu = "'Wecker klingelt' = alarm bajta hai, aur 'halb sieben' ka matlab 6:30 hota hai (7:30 nahi!)."
+                explanationRomanUrdu = "'Wecker klingelt' means alarm rings, and 'halb sieben' means 6:30 (halfway to seven, NOT 7:30!)."
             ),
             PracticeDrill.TapTheWords(
                 id = "p_tap_1",
                 tag = WeakSkillTag.GRAMMAR,
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Lafz dabaa kar jumla banayein: 'Main saat baje uthta hoon.'",
+                promptRomanUrdu = "Tap the words to say: 'I get up at seven o'clock.'",
                 targetSentenceTokens = listOf("Ich", "stehe", "um", "sieben", "Uhr", "auf"),
                 wordBank = listOf("auf", "Uhr", "Ich", "sieben", "um", "stehe", "am"),
-                explanationRomanUrdu = "Trennbare verb rule: 'stehe' doosri jagah aur 'auf' aakhir mein! Waqt ke saath 'um' aata hai."
+                explanationRomanUrdu = "Separable verb rule: 'stehe' stays in position 2 and 'auf' moves to the end! Use 'um' with clock times."
             ),
             PracticeDrill.MatchingPairs(
                 id = "p_match_1",
                 tag = WeakSkillTag.VOCAB,
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Har German lafz ko uske Roman Urdu matlab se milayein:",
+                promptRomanUrdu = "Match each German word with its English meaning:",
                 pairs = listOf(
                     "der Wecker" to "alarm clock",
-                    "pünktlich" to "waqt ka paband",
+                    "pünktlich" to "on time",
                     "die Besprechung" to "office meeting",
-                    "der Feierabend" to "duty off waqt"
+                    "der Feierabend" to "end of workday"
                 ),
-                explanationRomanUrdu = "Bohat acha! Yeh chaar alfaaz Germany ke office aur daily routine mein har roz kaam aate hain."
+                explanationRomanUrdu = "Well done! You will hear these four words every day in German workplaces and routines."
             ),
             PracticeDrill.RepeatAfterCharacter(
                 id = "p_speak_1",
                 tag = WeakSkillTag.SPRECHEN,
                 speaker = Speaker.ALI,
                 targetGerman = "Ich stehe um halb sieben auf.",
-                romanUrduMeaning = "Main saarhay chhe baje uthta hoon.",
-                tipRomanUrdu = "'st' ko 'sht' aur 'auf' ko saaf aur thora zor de kar bolein."
+                romanUrduMeaning = "I get up at 6:30.",
+                tipRomanUrdu = "Say 'st' like 'sht' and pronounce 'auf' clearly at the end."
             ),
             PracticeDrill.ListenAndChoose(
                 id = "p_listen_2",
                 tag = WeakSkillTag.HOEREN,
                 speaker = Speaker.HERR_WEBER,
                 audioGerman = "Die Besprechung beginnt um neun Uhr.",
-                promptRomanUrdu = "Herr Weber ne kya kaha?",
+                promptRomanUrdu = "What did Herr Weber say?",
                 options = listOf(
-                    "Aaj chhutti hai.",
-                    "Meeting nau baje shuru hoti hai.",
-                    "Nashta nau baje milega."
+                    "Today is a holiday.",
+                    "The meeting starts at nine o'clock.",
+                    "Breakfast is served at nine."
                 ),
                 correctIndex = 1,
-                explanationRomanUrdu = "'Die Besprechung beginnt' = meeting shuru hoti hai. 'um neun Uhr' = nau baje."
+                explanationRomanUrdu = "'Die Besprechung beginnt' = the meeting starts. 'um neun Uhr' = at nine o'clock."
             ),
             PracticeDrill.TapTheWords(
                 id = "p_tap_2",
                 tag = WeakSkillTag.GRAMMAR,
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Jumla banayein: 'Shaam ko main samaan kharidta hoon.'",
+                promptRomanUrdu = "Build the sentence: 'In the evening I go shopping.'",
                 targetSentenceTokens = listOf("Am", "Abend", "kaufe", "ich", "ein"),
                 wordBank = listOf("ein", "ich", "Abend", "Am", "kaufe", "um"),
-                explanationRomanUrdu = "'Am Abend' (shaam ko) shuru mein hai, is liye verb 'kaufe' doosri jagah, aur prefix 'ein' aakhir mein!"
+                explanationRomanUrdu = "'Am Abend' (in the evening) is first, so the verb 'kaufe' stays in position 2 and 'ein' goes to the end!"
             ),
             PracticeDrill.RepeatAfterCharacter(
                 id = "p_speak_2",
                 tag = WeakSkillTag.SPRECHEN,
                 speaker = Speaker.HERR_WEBER,
                 targetGerman = "Schön, Sie sind pünktlich.",
-                romanUrduMeaning = "Bohat acha, aap waqt par hain.",
-                tipRomanUrdu = "'pünktlich' mein 'ü' ke liye hont gol rakhein."
+                romanUrduMeaning = "Great, you are on time.",
+                tipRomanUrdu = "Round your lips gently for the 'ü' sound in 'pünktlich'."
             )
         ),
 
-        // 3. TEST SET A (First attempt — Hören, Sprechen, Lesen, Schreiben)
+        // 3. TEST SET A (First attempt — Listening, Speaking, Reading, Writing)
         testSetA = listOf(
             ChapterTestItem.ListeningMcq(
                 id = "ta_h1",
                 speaker = Speaker.ALI,
                 audioGerman = "Nach dem Aufstehen dusche ich mich und frühstücke kurz.",
-                promptRomanUrdu = "Hören: Ali uthne ke baad kya karta hai?",
+                promptRomanUrdu = "Listening: What does Ali do after waking up?",
                 options = listOf(
-                    "Sota hai aur TV dekhta hai",
-                    "Shower leta hai aur jaldi nashta karta hai",
-                    "Office se chhutti leta hai"
+                    "Sleeps more and watches TV",
+                    "Takes a shower and eats a quick breakfast",
+                    "Takes the day off work"
                 ),
                 correctIndex = 1,
-                explanationRomanUrdu = "'dusche ich mich' = shower leta hoon, 'frühstücke kurz' = jaldi nashta karta hoon."
+                explanationRomanUrdu = "'dusche ich mich' = I take a shower, 'frühstücke kurz' = I eat a quick breakfast."
             ),
             ChapterTestItem.ListeningMcq(
                 id = "ta_h2",
                 speaker = Speaker.HERR_WEBER,
                 audioGerman = "Um siebzehn Uhr ist Feierabend.",
-                promptRomanUrdu = "Hören: Chhutti (Feierabend) kitne baje hoti hai?",
-                options = listOf("15:00 Uhr", "17:00 Uhr (5 PM)", "19:00 Uhr"),
+                promptRomanUrdu = "Listening: What time does the workday end (Feierabend)?",
+                options = listOf("15:00 (3 PM)", "17:00 (5 PM)", "19:00 (7 PM)"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'siebzehn Uhr' ka matlab 17:00 yaani shaam 5 baje!"
+                explanationRomanUrdu = "'siebzehn Uhr' means 17:00, which is 5 PM!"
             ),
             ChapterTestItem.SpeakingPromptItem(
                 id = "ta_s1",
                 speaker = Speaker.ALI,
                 targetGerman = "Die Besprechung beginnt um neun Uhr.",
-                romanUrduMeaning = "Meeting nau baje shuru hoti hai.",
-                pronunciationTip = "Agar mic ya speech recognition fail ho to aap Retry ya bina marks khoey Skip kar sakte hain."
+                romanUrduMeaning = "The meeting starts at nine o'clock.",
+                pronunciationTip = "If your mic or speech recognition fails, you can retry or skip with no penalty."
             ),
             ChapterTestItem.ReadingMcq(
                 id = "ta_l1",
                 speaker = Speaker.SARA,
                 passageGerman = "Hallo Hamza! Von Montag bis Freitag stehe ich um halb sieben auf. Ich fahre mit der U-Bahn ins Büro. Am Abend kaufe ich im Supermarkt ein und ruhe mich aus.",
-                promptRomanUrdu = "Lesen: Ali office kaise jata hai?",
-                options = listOf("Mit dem Auto", "Mit der U-Bahn", "Zu Fuß"),
+                promptRomanUrdu = "Reading: How does Ali travel to the office?",
+                options = listOf("By car (Auto)", "By subway (U-Bahn)", "On foot (zu Fuß)"),
                 correctIndex = 1,
-                explanationRomanUrdu = "Text mein likha hai: 'Ich fahre mit der U-Bahn ins Büro.'"
+                explanationRomanUrdu = "The text says: 'Ich fahre mit der U-Bahn ins Büro.'"
             ),
             ChapterTestItem.ReadingMcq(
                 id = "ta_l2",
                 speaker = Speaker.SARA,
                 passageGerman = "Unsere Mittagspause ist von zwölf bis halb eins. Danach arbeiten wir bis siebzehn Uhr.",
-                promptRomanUrdu = "Lesen: Lunch break kitne minute ka hai?",
-                options = listOf("30 Minuten", "60 Minuten", "15 Minuten"),
+                promptRomanUrdu = "Reading: How long is the lunch break?",
+                options = listOf("30 minutes", "60 minutes", "15 minutes"),
                 correctIndex = 0,
-                explanationRomanUrdu = "12:00 se 12:30 ('halb eins') tak = 30 minute."
+                explanationRomanUrdu = "From 12:00 to 12:30 ('halb eins') is 30 minutes."
             ),
             ChapterTestItem.WritingPromptItem(
                 id = "ta_w1",
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Schreiben: Apne dost ko 1–2 jumlon mein batayein ke aap kab uthte hain.",
-                hintRomanUrdu = "Shamil karein: 'stehe ... auf' aur 'um' (kam az kam 6 alfaaz).",
+                promptRomanUrdu = "Writing: Tell a friend in 1–2 sentences what time you wake up.",
+                hintRomanUrdu = "Include 'stehe ... auf' and 'um' (at least 6 words).",
                 requiredKeywordsAnyGroup = listOf(
                     listOf("stehe"),
                     listOf("auf"),
@@ -302,7 +302,7 @@ object UnitA2_1ChapterFlowData {
                 ),
                 minWords = 6,
                 sampleAnswerGerman = "Ich stehe jeden Tag um sieben Uhr auf.",
-                explanationRomanUrdu = "Trennbare verb 'stehe ... auf' aur ghari ke waqt ke saath 'um' zaroor istemal karein."
+                explanationRomanUrdu = "Remember to split 'stehe ... auf' and use 'um' before a clock time."
             )
         ),
 
@@ -312,36 +312,36 @@ object UnitA2_1ChapterFlowData {
                 id = "tb_h1",
                 speaker = Speaker.SARA,
                 audioGerman = "Am Montag fängt der Deutschkurs um halb neun an.",
-                promptRomanUrdu = "Hören: German class kab shuru hoti hai?",
-                options = listOf("8:00 Uhr", "8:30 Uhr", "9:30 Uhr"),
+                promptRomanUrdu = "Listening: When does the German class start?",
+                options = listOf("8:00", "8:30", "9:30"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'halb neun' ka matlab 8:30 (nau bajne mein aadha ghanta baqi) hota hai."
+                explanationRomanUrdu = "'halb neun' means 8:30 (halfway to nine)."
             ),
             ChapterTestItem.ListeningMcq(
                 id = "tb_h2",
                 speaker = Speaker.HERR_WEBER,
                 audioGerman = "Am Dienstag kaufe ich nach der Arbeit Brot und Milch ein.",
-                promptRomanUrdu = "Hören: Herr Weber kaam ke baad kya kharidte hain?",
-                options = listOf("Coffee aur chai", "Bread aur doodh", "Phal aur sabzi"),
+                promptRomanUrdu = "Listening: What does Herr Weber buy after work?",
+                options = listOf("Coffee and tea", "Bread and milk", "Fruit and vegetables"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'Brot und Milch' = bread aur doodh!"
+                explanationRomanUrdu = "'Brot und Milch' means bread and milk!"
             ),
             ChapterTestItem.SpeakingPromptItem(
                 id = "tb_s1",
                 speaker = Speaker.SARA,
                 targetGerman = "Am Abend ruhe ich mich aus.",
-                romanUrduMeaning = "Shaam ko main aaram karta hoon.",
-                pronunciationTip = "'aus' ko aakhir mein saaf bolein."
+                romanUrduMeaning = "In the evening I relax.",
+                pronunciationTip = "Pronounce 'aus' clearly at the end of the sentence."
             ),
             ChapterTestItem.ReadingMcq(
                 id = "tb_l1",
                 speaker = Speaker.ALI,
                 passageGerman = "Mein Wecker klingelt am Wochenende nicht. Ich schlafe bis neun Uhr und frühstücke dann zusammen mit meinen Freunden.",
-                promptRomanUrdu = "Lesen: Weekend par kya hota hai?",
+                promptRomanUrdu = "Reading: What happens on the weekend?",
                 options = listOf(
-                    "Alarm nahi bajta aur wo 9 baje tak sota hai.",
-                    "Wo 6 baje office jata hai.",
-                    "Wo akela nashta karta hai."
+                    "The alarm does not ring and he sleeps until 9.",
+                    "He goes to the office at 6.",
+                    "He eats breakfast alone."
                 ),
                 correctIndex = 0,
                 explanationRomanUrdu = "'Mein Wecker klingelt am Wochenende nicht. Ich schlafe bis neun Uhr.'"
@@ -350,16 +350,16 @@ object UnitA2_1ChapterFlowData {
                 id = "tb_l2",
                 speaker = Speaker.HERR_WEBER,
                 passageGerman = "Wichtige Nachricht: Die Besprechung beginnt heute nicht um neun, sondern erst um zehn Uhr im Raum vier.",
-                promptRomanUrdu = "Lesen: Aaj meeting kis waqt shuru hogi?",
-                options = listOf("9:00 Uhr", "10:00 Uhr", "4:00 Uhr"),
+                promptRomanUrdu = "Reading: What time does today's meeting start?",
+                options = listOf("9:00", "10:00", "4:00"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'nicht um neun, sondern erst um zehn Uhr' = 9 nahi balki 10 baje!"
+                explanationRomanUrdu = "'nicht um neun, sondern erst um zehn Uhr' = not at 9, but at 10!"
             ),
             ChapterTestItem.WritingPromptItem(
                 id = "tb_w1",
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Schreiben: Likhein ke aap shaam ko ya weekend par kya kharidte hain.",
-                hintRomanUrdu = "Shamil karein: 'am', 'kaufe' aur 'ein' (kam az kam 6 alfaaz).",
+                promptRomanUrdu = "Writing: Write one sentence about what you buy in the evening or on the weekend.",
+                hintRomanUrdu = "Include 'am', 'kaufe', and 'ein' (at least 6 words).",
                 requiredKeywordsAnyGroup = listOf(
                     listOf("am"),
                     listOf("kaufe"),
@@ -367,7 +367,7 @@ object UnitA2_1ChapterFlowData {
                 ),
                 minWords = 6,
                 sampleAnswerGerman = "Am Abend kaufe ich im Supermarkt ein.",
-                explanationRomanUrdu = "'einkaufen' ka prefix 'ein' aakhir mein jata hai aur 'Abend' ke saath 'am' aata hai."
+                explanationRomanUrdu = "The prefix 'ein' from 'einkaufen' moves to the end, and 'Abend' takes 'am'."
             )
         ),
 
@@ -376,68 +376,68 @@ object UnitA2_1ChapterFlowData {
             WeakSkillTag.HOEREN to ReLessonCard(
                 tag = WeakSkillTag.HOEREN,
                 speaker = Speaker.ALI,
-                title = "Hören Quick Fix: Waqt aur Numbers",
-                explanationRomanUrdu = "German mein ghari ka waqt sunte waqt 'halb' par dhyaan dein: 'halb acht' = 7:30, 'halb neun' = 8:30. Aur 'siebzehn' = 17 (5 PM).",
+                title = "Listening Quick Fix: Time & Numbers",
+                explanationRomanUrdu = "Watch out for 'halb' in German times: 'halb acht' = 7:30, 'halb neun' = 8:30. And 'siebzehn' = 17 (5 PM).",
                 newExamples = listOf(
-                    GrammarExample("Der Bus fährt um halb zehn ab.", "halb zehn = 9:30", "Bus saarhay nau baje chalti hai."),
-                    GrammarExample("Mein Termin ist um sechzehn Uhr.", "sechzehn = 4 PM", "Meri appointment chaar baje hai.")
+                    GrammarExample("Der Bus fährt um halb zehn ab.", "halb zehn = 9:30", "The bus leaves at 9:30."),
+                    GrammarExample("Mein Termin ist um sechzehn Uhr.", "sechzehn = 4 PM", "My appointment is at 4 PM.")
                 ),
-                quickTipRomanUrdu = "Audio ko pehle 'Ahista' button se sunain, phir keywords pakrein."
+                quickTipRomanUrdu = "Play the audio with the Slow button first, then listen for numbers and verbs."
             ),
             WeakSkillTag.LESEN to ReLessonCard(
                 tag = WeakSkillTag.LESEN,
                 speaker = Speaker.SARA,
-                title = "Lesen Quick Fix: Key Signals Dhoondhna",
-                explanationRomanUrdu = "Poora text ratna zaroori nahi! Sirf 'nicht...sondern' (yeh nahi balki yeh), 'von...bis' aur traffic words (U-Bahn, Bus) dhoondhein.",
+                title = "Reading Quick Fix: Find Signal Words",
+                explanationRomanUrdu = "You don't need to translate every word! Look for 'nicht...sondern' (not X, but Y), 'von...bis' (from...to), and transport words.",
                 newExamples = listOf(
-                    GrammarExample("Ich komme nicht heute, sondern morgen.", "sondern = balki", "Main aaj nahi balki kal aaunga."),
-                    GrammarExample("Das Geschäft öffnet erst um zehn.", "erst um = sirf tab", "Dukan das baje hi khulti hai.")
+                    GrammarExample("Ich komme nicht heute, sondern morgen.", "sondern = instead/but", "I'm not coming today, I'm coming tomorrow."),
+                    GrammarExample("Das Geschäft öffnet erst um zehn.", "erst um = not until", "The shop doesn't open until ten.")
                 ),
-                quickTipRomanUrdu = "Sawal pehle parhein, phir text mein us number ya lafz ko scan karein."
+                quickTipRomanUrdu = "Read the question first, then scan the text for that exact time or keyword."
             ),
             WeakSkillTag.SCHREIBEN to ReLessonCard(
                 tag = WeakSkillTag.SCHREIBEN,
                 speaker = Speaker.SARA,
-                title = "Schreiben Quick Fix: Chhota Sahih Jumla",
-                explanationRomanUrdu = "Lamba mushkil jumla likhne ki zaroorat nahi! Bas yeh formula yaad rakhein: Time (Am/Um) + Verb (Pos 2) + Subject + Prefix (Ende).",
+                title = "Writing Quick Fix: Short & Clear Sentences",
+                explanationRomanUrdu = "Keep it simple! Follow this reliable pattern: Time (Am/Um) + Verb (pos 2) + Subject + Prefix (end).",
                 newExamples = listOf(
-                    GrammarExample("Ich rufe dich um acht Uhr an.", "rufe ... an", "Main tumhein aath baje call karta hoon."),
-                    GrammarExample("Am Samstag kaufe ich Obst ein.", "Am Samstag ... ein", "Haftay ko main phal kharidta hoon.")
+                    GrammarExample("Ich rufe dich um acht Uhr an.", "rufe ... an", "I will call you at eight o'clock."),
+                    GrammarExample("Am Samstag kaufe ich Obst ein.", "Am Samstag ... ein", "On Saturday I buy fruit.")
                 ),
-                quickTipRomanUrdu = "Hamesha check karein: kya 'auf / ein / an' aakhir mein hai?"
+                quickTipRomanUrdu = "Always check the end of your sentence: did you put 'auf / ein / an' there?"
             ),
             WeakSkillTag.GRAMMAR to ReLessonCard(
                 tag = WeakSkillTag.GRAMMAR,
                 speaker = Speaker.SARA,
-                title = "Grammar Quick Fix: Trennbare Verben + um/am",
-                explanationRomanUrdu = "Prefix hamesha aakhir mein! Aur ghari ka waqt = 'um', din / din ka hissa = 'am'.",
+                title = "Grammar Quick Fix: Separable Verbs + um/am",
+                explanationRomanUrdu = "The prefix always moves to the end! Use 'um' for clock times and 'am' for days or parts of the day.",
                 newExamples = listOf(
-                    GrammarExample("Der Film fängt um zwanzig Uhr an.", "fängt ... an", "Film raat 8 baje shuru hoti hai."),
-                    GrammarExample("Am Freitag mache ich früher Feierabend.", "Am Freitag", "Jumme ko main jaldi duty off karta hoon.")
+                    GrammarExample("Der Film fängt um zwanzig Uhr an.", "fängt ... an", "The movie starts at 8 PM."),
+                    GrammarExample("Am Freitag mache ich früher Feierabend.", "Am Freitag", "On Friday I finish work early.")
                 ),
-                quickTipRomanUrdu = "Ek shortcut: Ghari = UM, Calendar = AM."
+                quickTipRomanUrdu = "Easy shortcut: Clock = UM, Calendar = AM."
             ),
             WeakSkillTag.VOCAB to ReLessonCard(
                 tag = WeakSkillTag.VOCAB,
                 speaker = Speaker.ALI,
-                title = "Vocabulary Quick Fix: Naye Alfaaz",
-                explanationRomanUrdu = "Rozana routine ke lafz ek kahani ki tarah yaad rakhein — subah se shaam!",
+                title = "Vocabulary Quick Fix: Daily Routine Words",
+                explanationRomanUrdu = "Picture your whole day as a story from morning alarm to evening rest to lock in the words.",
                 newExamples = listOf(
-                    GrammarExample("Der Termin beginnt pünktlich.", "pünktlich", "Appointment exact time par shuru hoti hai."),
-                    GrammarExample("Nach dem Feierabend bin ich frei.", "Feierabend", "Duty khatam hone ke baad main free hoon.")
+                    GrammarExample("Der Termin beginnt pünktlich.", "pünktlich", "The appointment starts on time."),
+                    GrammarExample("Nach dem Feierabend bin ich frei.", "Feierabend", "After work I am free.")
                 ),
-                quickTipRomanUrdu = "Har noun uske article (der/die/das) ke saath yaad karein."
+                quickTipRomanUrdu = "Always learn nouns together with their article (der / die / das)."
             ),
             WeakSkillTag.SPRECHEN to ReLessonCard(
                 tag = WeakSkillTag.SPRECHEN,
                 speaker = Speaker.HERR_WEBER,
-                title = "Sprechen Quick Fix: Saaf Awaz & Rhythm",
-                explanationRomanUrdu = "Jaldi bolne ki zaroorat nahi! Har lafz ko aahista aur saaf bolein, khaas kar umlauts (ü, ö, ä) aur aakhri prefix.",
+                title = "Speaking Quick Fix: Clear Rhythm",
+                explanationRomanUrdu = "Don't rush! Speak each word steadily, focusing on umlauts (ü, ö, ä) and the final prefix.",
                 newExamples = listOf(
-                    GrammarExample("Ich mache um acht Uhr Frühstück.", "Frühstück (ü)", "Main aath baje nashta karta hoon."),
-                    GrammarExample("Wir sehen uns pünktlich im Büro.", "pünktlich (ü)", "Hum exact time par office mein milte hain.")
+                    GrammarExample("Ich mache um acht Uhr Frühstück.", "Frühstück (ü)", "I make breakfast at eight o'clock."),
+                    GrammarExample("Wir sehen uns pünktlich im Büro.", "pünktlich (ü)", "See you on time at the office.")
                 ),
-                quickTipRomanUrdu = "Pehle 'Ahista Sunain' dabayein aur phir usi rhythm mein dohrayein."
+                quickTipRomanUrdu = "Tap Slow Listen first, then repeat using the same calm rhythm."
             )
         )
     )

@@ -2,20 +2,25 @@ package com.example.data.course
 
 enum class CefrLevel(val code: String, val labelRomanUrdu: String) {
     A1("A1", "A1 Quick Revision"),
-    A2("A2", "A2 Bunyadi German"),
-    B1("B1", "Goethe B1 Manzil"),
-    B2("B2", "Goethe B2 Maharat")
+    A2("A2", "A2 Everyday German"),
+    B1("B1", "Goethe B1 Goal"),
+    B2("B2", "Goethe B2 Mastery")
 }
 
 enum class Speaker(
     val displayName: String,
     val roleRomanUrdu: String,
     val pitch: Float,
-    val rateFactor: Float
+    val rateFactor: Float,
+    val geminiVoiceName: String,
+    val voiceProfile: String
 ) {
-    SARA("Sara", "Teacher", 1.14f, 0.96f),
-    ALI("Ali", "Student in Berlin", 0.96f, 1.02f),
-    HERR_WEBER("Herr Weber", "Boss / Manager", 0.80f, 0.92f)
+    SARA("Sara", "Teacher", 1.14f, 0.96f, "Kore", "Female • Warm & clear"),
+    ALI("Ali", "Student in Berlin", 0.96f, 1.02f, "Puck", "Male • Friendly & lively"),
+    HERR_WEBER("Herr Weber", "Boss / Manager", 0.80f, 0.92f, "Charon", "Male • Deep & formal"),
+    LENA("Lena", "Café Barista", 1.24f, 1.00f, "Aoede", "Female • Bright & welcoming"),
+    OMAR("Omar", "Car Mechanic", 0.88f, 0.98f, "Fenrir", "Male • Confident & calm"),
+    BRUNO("Bruno", "Grumpy Bear (Grammar Coach)", 0.72f, 0.90f, "Orus", "Male • Deep, grumpy & warm")
 }
 
 enum class WordGender(val article: String) {

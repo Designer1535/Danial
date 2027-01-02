@@ -18,28 +18,28 @@ object UnitA1_1ChapterFlowData {
         unitId = "A1_1",
         code = "A1-1",
         titleGerman = "Grundlagen & Alltag",
-        subtitleRomanUrdu = "A1 quick revision: der/die/das, sein/haben, Akkusativ aur sawal",
-        nextUnitTitle = "A2-1: Alltag & Tagesablauf",
+        subtitleRomanUrdu = "A1 quick revision: der/die/das, sein/haben, Akkusativ and questions",
+        nextUnitTitle = "A1-2: Ankunft in Berlin",
 
         learnWords = listOf(
             LearnWordSlide(
                 id = "a1_vorstellen",
                 speaker = Speaker.ALI,
                 german = "sich vorstellen",
-                romanUrduMeaning = "apna taaruf karwana",
+                romanUrduMeaning = "to introduce yourself",
                 exampleGerman = "Darf ich mich vorstellen? Ich heiße Ali.",
-                exampleRomanUrdu = "Kya main apna taaruf karwa sakta hoon? Mera naam Ali hai.",
-                characterReactionRomanUrdu = "Sara: Har interview aur class mein pehla jumla — bohat zaroori!",
+                exampleRomanUrdu = "May I introduce myself? My name is Ali.",
+                characterReactionRomanUrdu = "Sara: Your first sentence in every interview and class — super important!",
                 visualKey = WordVisualKey.BOOK_QUESTION
             ),
             LearnWordSlide(
                 id = "a1_moechte",
                 speaker = Speaker.SARA,
                 german = "möchten",
-                romanUrduMeaning = "chahna (izzat se / polite)",
+                romanUrduMeaning = "would like (polite)",
                 exampleGerman = "Ich möchte bitte einen Tee trinken.",
-                exampleRomanUrdu = "Main meharbani karke ek chai peena chahta hoon.",
-                characterReactionRomanUrdu = "Sara: 'Ich will' se zyada polite hamesha 'Ich möchte' hai!",
+                exampleRomanUrdu = "I would like to drink a tea, please.",
+                characterReactionRomanUrdu = "Sara: 'Ich möchte' is always much more polite than 'Ich will'!",
                 visualKey = WordVisualKey.COFFEE_BREAKFAST
             ),
             LearnWordSlide(
@@ -48,10 +48,10 @@ object UnitA1_1ChapterFlowData {
                 german = "Tisch",
                 gender = WordGender.DER,
                 plural = "die Tische",
-                romanUrduMeaning = "mez / table",
+                romanUrduMeaning = "table",
                 exampleGerman = "Ich suche einen Tisch für zwei Personen.",
-                exampleRomanUrdu = "Main do logon ke liye ek table dhoondh raha hoon.",
-                characterReactionRomanUrdu = "Sara: Dekha? 'der Tisch' Akkusativ mein 'einen Tisch' ban gaya!",
+                exampleRomanUrdu = "I am looking for a table for two people.",
+                characterReactionRomanUrdu = "Sara: See that? 'der Tisch' changes to 'einen Tisch' in Akkusativ!",
                 visualKey = WordVisualKey.OFFICE_MEETING
             ),
             LearnWordSlide(
@@ -60,10 +60,10 @@ object UnitA1_1ChapterFlowData {
                 german = "Frage",
                 gender = WordGender.DIE,
                 plural = "die Fragen",
-                romanUrduMeaning = "sawal",
+                romanUrduMeaning = "question",
                 exampleGerman = "Ich habe eine Frage zur Grammatik.",
-                exampleRomanUrdu = "Mera grammar ke mutalliq ek sawal hai.",
-                characterReactionRomanUrdu = "Ali: Sharmayein mat — class mein sawal poochna bohat acha hai!",
+                exampleRomanUrdu = "I have a question about the grammar.",
+                characterReactionRomanUrdu = "Ali: Do not be shy — asking questions in class is great!",
                 visualKey = WordVisualKey.BOOK_QUESTION
             ),
             LearnWordSlide(
@@ -72,20 +72,20 @@ object UnitA1_1ChapterFlowData {
                 german = "Buch",
                 gender = WordGender.DAS,
                 plural = "die Bücher",
-                romanUrduMeaning = "kitab",
+                romanUrduMeaning = "book",
                 exampleGerman = "Ich lese ein Buch auf Deutsch.",
-                exampleRomanUrdu = "Main German mein ek kitab parh raha hoon.",
-                characterReactionRomanUrdu = "Sara: 'das Buch' Akkusativ mein bhi 'ein Buch' hi rehta hai.",
+                exampleRomanUrdu = "I am reading a book in German.",
+                characterReactionRomanUrdu = "Sara: 'das Buch' stays 'ein Buch' in Akkusativ too.",
                 visualKey = WordVisualKey.BOOK_QUESTION
             ),
             LearnWordSlide(
                 id = "a1_verstehen",
                 speaker = Speaker.ALI,
                 german = "verstehen",
-                romanUrduMeaning = "samajhna",
+                romanUrduMeaning = "to understand",
                 exampleGerman = "Entschuldigung, ich verstehe das nicht.",
-                exampleRomanUrdu = "Maaf kijiye, mujhe yeh samajh nahi aaya.",
-                characterReactionRomanUrdu = "Herr Weber: Germany mein yeh kehna bilkul normal hai — log madad karte hain!",
+                exampleRomanUrdu = "Excuse me, I do not understand that.",
+                characterReactionRomanUrdu = "Herr Weber: Saying this in Germany is completely normal — people will help you!",
                 visualKey = WordVisualKey.BOOK_QUESTION
             )
         ),
@@ -93,43 +93,43 @@ object UnitA1_1ChapterFlowData {
         grammarTip = ShortGrammarTip(
             id = "a1_tip_akkusativ",
             speaker = Speaker.SARA,
-            title = "Akkusativ Shortcut (Sirf DER badalta hai!)",
-            oneLineIdeaRomanUrdu = "Jab koi cheez kaam ka object ho (ich habe / ich suche / ich kaufe), to sirf MASCULINE 'der / ein' badal kar 'den / einen' ban jata hai!",
+            title = "Akkusativ Shortcut (Only DER changes!)",
+            oneLineIdeaRomanUrdu = "When something is the direct object of a verb (ich habe / ich suche / ich kaufe), only masculine 'der / ein' changes to 'den / einen'!",
             formula = "der → den / einen   •   die → die / eine   •   das → das / ein",
             examples = listOf(
-                GrammarExample("Ich kaufe einen Apfel.", "der → einen", "Main ek seb kharid raha hoon."),
-                GrammarExample("Ich habe eine Frage.", "die → eine (same)", "Mera ek sawal hai."),
-                GrammarExample("Wir lesen das Buch.", "das → das (same)", "Hum kitab parh rahe hain.")
+                GrammarExample("Ich kaufe einen Apfel.", "der → einen", "I am buying an apple."),
+                GrammarExample("Ich habe eine Frage.", "die → eine (same)", "I have a question."),
+                GrammarExample("Wir lesen das Buch.", "das → das (same)", "We are reading the book.")
             ),
-            commonMistakeRomanUrdu = "Ghalat: 'Ich habe ein Kaffee.'  •  Sahih: 'Ich habe einen Kaffee.' (kyunke Kaffee = der Kaffee)"
+            commonMistakeRomanUrdu = "Wrong: 'Ich habe ein Kaffee.'  •  Right: 'Ich habe einen Kaffee.' (because Kaffee = der Kaffee)"
         ),
 
-        dialogueTitle = "Ali aur Sara — Pehla Din Class Mein",
+        dialogueTitle = "Ali and Sara — First Day in Class",
         dialogueLines = listOf(
             DialogueLine(
                 speaker = Speaker.SARA,
                 german = "Hallo! Willkommen im Kurs. Wie heißt du?",
-                romanUrdu = "Hello! Course mein khush-aamdeed. Tumhara naam kya hai?"
+                romanUrdu = "Hello! Welcome to the course. What is your name?"
             ),
             DialogueLine(
                 speaker = Speaker.ALI,
                 german = "Hallo! Ich heiße Ali und komme aus Pakistan.",
-                romanUrdu = "Hello! Mera naam Ali hai aur main Pakistan se hoon."
+                romanUrdu = "Hello! My name is Ali and I come from Pakistan."
             ),
             DialogueLine(
                 speaker = Speaker.SARA,
                 german = "Schön, Ali! Hast du schon ein Buch?",
-                romanUrdu = "Bohat acha Ali! Kya tumhare paas pehle se kitab hai?"
+                romanUrdu = "Nice, Ali! Do you already have a book?"
             ),
             DialogueLine(
                 speaker = Speaker.ALI,
                 german = "Ja, aber ich habe eine Frage. Können Sie langsamer sprechen?",
-                romanUrdu = "Jee, lekin mera ek sawal hai. Kya aap thora ahista bol sakti hain?"
+                romanUrdu = "Yes, but I have a question. Could you speak more slowly?"
             ),
             DialogueLine(
                 speaker = Speaker.SARA,
                 german = "Natürlich! Wir lernen Schritt für Schritt.",
-                romanUrdu = "Bilkul! Hum qadam ba qadam seekhenge."
+                romanUrdu = "Of course! We learn step by step."
             )
         ),
 
@@ -139,46 +139,46 @@ object UnitA1_1ChapterFlowData {
                 tag = WeakSkillTag.HOEREN,
                 speaker = Speaker.SARA,
                 audioGerman = "Ich möchte bitte einen Kaffee trinken.",
-                promptRomanUrdu = "Sara ne kya order kiya?",
-                options = listOf("Ek coffee peena chahti hain", "Ek chai kharidna chahti hain", "Ek kitab parhna chahti hain"),
+                promptRomanUrdu = "What did Sara order?",
+                options = listOf("She would like to drink a coffee", "She wants to buy a tea", "She wants to read a book"),
                 correctIndex = 0,
-                explanationRomanUrdu = "'einen Kaffee trinken' = coffee peena, 'möchte' = polite 'chahna'."
+                explanationRomanUrdu = "'einen Kaffee trinken' = drink a coffee, 'möchte' = polite 'would like'."
             ),
             PracticeDrill.TapTheWords(
                 id = "a1_p_t1",
                 tag = WeakSkillTag.GRAMMAR,
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Jumla banayein: 'Mera ek sawal hai.'",
+                promptRomanUrdu = "Build the sentence: 'I have a question.'",
                 targetSentenceTokens = listOf("Ich", "habe", "eine", "Frage"),
                 wordBank = listOf("Frage", "einen", "Ich", "eine", "habe"),
-                explanationRomanUrdu = "'die Frage' feminine hai, is liye 'eine Frage' aayega ('einen' sirf der ke liye hai)."
+                explanationRomanUrdu = "'die Frage' is feminine, so use 'eine Frage' ('einen' is only for der)."
             ),
             PracticeDrill.MatchingPairs(
                 id = "a1_p_m1",
                 tag = WeakSkillTag.VOCAB,
                 speaker = Speaker.ALI,
-                promptRomanUrdu = "Sahi joriyan milayein:",
+                promptRomanUrdu = "Match the right pairs:",
                 pairs = listOf(
-                    "der Tisch" to "mez / table",
-                    "die Frage" to "sawal",
-                    "das Buch" to "kitab",
-                    "verstehen" to "samajhna"
+                    "der Tisch" to "table",
+                    "die Frage" to "question",
+                    "das Buch" to "book",
+                    "verstehen" to "to understand"
                 ),
-                explanationRomanUrdu = "Der (blue), die (red), das (green) — article ke saath yaad rakhna bohat aasan hota hai!"
+                explanationRomanUrdu = "Der (blue), die (red), das (green) — learning with the article makes memory much easier!"
             ),
             PracticeDrill.RepeatAfterCharacter(
                 id = "a1_p_s1",
                 tag = WeakSkillTag.SPRECHEN,
                 speaker = Speaker.ALI,
                 targetGerman = "Entschuldigung, ich verstehe das nicht.",
-                romanUrduMeaning = "Maaf kijiye, mujhe yeh samajh nahi aaya.",
-                tipRomanUrdu = "'Entschuldigung' ko tukron mein bolein: Ent-schul-di-gung."
+                romanUrduMeaning = "Excuse me, I do not understand that.",
+                tipRomanUrdu = "Break 'Entschuldigung' into parts: Ent-schul-di-gung."
             ),
             PracticeDrill.TapTheWords(
                 id = "a1_p_t2",
                 tag = WeakSkillTag.GRAMMAR,
                 speaker = Speaker.HERR_WEBER,
-                promptRomanUrdu = "Jumla banayein: 'Main ek table dhoondh raha hoon.'",
+                promptRomanUrdu = "Build the sentence: 'I am looking for a table.'",
                 targetSentenceTokens = listOf("Ich", "suche", "einen", "Tisch"),
                 wordBank = listOf("Tisch", "ein", "suche", "einen", "Ich"),
                 explanationRomanUrdu = "'der Tisch' + Akkusativ ('suche') = 'einen Tisch'!"
@@ -190,41 +190,41 @@ object UnitA1_1ChapterFlowData {
                 id = "a1_ta_h1",
                 speaker = Speaker.ALI,
                 audioGerman = "Ich heiße Ali und komme aus Pakistan.",
-                promptRomanUrdu = "Hören: Ali kahan se hai?",
-                options = listOf("Deutschland", "Pakistan", "Türkei"),
+                promptRomanUrdu = "Listening: Where is Ali from?",
+                options = listOf("Germany", "Pakistan", "Turkey"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'komme aus Pakistan' = main Pakistan se hoon."
+                explanationRomanUrdu = "'komme aus Pakistan' = I come from Pakistan."
             ),
             ChapterTestItem.ListeningMcq(
                 id = "a1_ta_h2",
                 speaker = Speaker.SARA,
                 audioGerman = "Ich habe eine Frage zum Kurs.",
-                promptRomanUrdu = "Hören: Sara ko kya hai?",
-                options = listOf("Ek sawal", "Ek gaari", "Ek meeting"),
+                promptRomanUrdu = "Listening: What does Sara have?",
+                options = listOf("A question", "A car", "A meeting"),
                 correctIndex = 0,
-                explanationRomanUrdu = "'eine Frage' = ek sawal."
+                explanationRomanUrdu = "'eine Frage' = a question."
             ),
             ChapterTestItem.SpeakingPromptItem(
                 id = "a1_ta_s1",
                 speaker = Speaker.SARA,
                 targetGerman = "Ich möchte bitte einen Tee.",
-                romanUrduMeaning = "Main meharbani karke ek chai chahta hoon.",
-                pronunciationTip = "'möchte' mein 'ö' gol hont bana kar bolein."
+                romanUrduMeaning = "I would like a tea, please.",
+                pronunciationTip = "Round your lips for the 'ö' in 'möchte'."
             ),
             ChapterTestItem.ReadingMcq(
                 id = "a1_ta_l1",
                 speaker = Speaker.ALI,
                 passageGerman = "Hallo! Ich bin Hamza. Ich wohne in München und lerne jeden Tag Deutsch. Ich habe ein Buch und einen Laptop.",
-                promptRomanUrdu = "Lesen: Hamza kahan rehta hai?",
-                options = listOf("Berlin", "München", "Hamburg"),
+                promptRomanUrdu = "Reading: Where does Hamza live?",
+                options = listOf("Berlin", "Munich", "Hamburg"),
                 correctIndex = 1,
                 explanationRomanUrdu = "'Ich wohne in München.'"
             ),
             ChapterTestItem.WritingPromptItem(
                 id = "a1_ta_w1",
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Schreiben: Apna mukhtasar taaruf likhein (naam + kahan se hain).",
-                hintRomanUrdu = "Shamil karein: 'ich', 'heiße' (ya 'bin') aur 'aus' (min 5 alfaaz).",
+                promptRomanUrdu = "Writing: Write a short self-introduction (name + where you are from).",
+                hintRomanUrdu = "Include: 'ich', 'heiße' (or 'bin'), and 'aus' (min 5 words).",
                 requiredKeywordsAnyGroup = listOf(
                     listOf("ich"),
                     listOf("heiße", "heisse", "bin"),
@@ -232,7 +232,7 @@ object UnitA1_1ChapterFlowData {
                 ),
                 minWords = 5,
                 sampleAnswerGerman = "Hallo, ich heiße Danial und komme aus Pakistan.",
-                explanationRomanUrdu = "'Ich heiße ... und komme aus ...' sab se basic aur sahi German taaruf hai."
+                explanationRomanUrdu = "'Ich heiße ... und komme aus ...' is the clearest basic German introduction."
             )
         ),
 
@@ -241,41 +241,41 @@ object UnitA1_1ChapterFlowData {
                 id = "a1_tb_h1",
                 speaker = Speaker.HERR_WEBER,
                 audioGerman = "Können Sie bitte langsamer sprechen?",
-                promptRomanUrdu = "Hören: Speaker kya guzarish kar rahe hain?",
-                options = listOf("Zor se bolein", "Ahista bolein", "Chup rahein"),
+                promptRomanUrdu = "Listening: What is the speaker asking for?",
+                options = listOf("Speak louder", "Speak slower", "Stay quiet"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'langsamer sprechen' = thora ahista bolna."
+                explanationRomanUrdu = "'langsamer sprechen' = speak more slowly."
             ),
             ChapterTestItem.ListeningMcq(
                 id = "a1_tb_h2",
                 speaker = Speaker.ALI,
                 audioGerman = "Ich suche einen Tisch für zwei Personen.",
-                promptRomanUrdu = "Hören: Kitne logon ke liye table chahiye?",
+                promptRomanUrdu = "Listening: How many people is the table for?",
                 options = listOf("1", "2", "4"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'für zwei Personen' = do logon ke liye."
+                explanationRomanUrdu = "'für zwei Personen' = for two people."
             ),
             ChapterTestItem.SpeakingPromptItem(
                 id = "a1_tb_s1",
                 speaker = Speaker.ALI,
                 targetGerman = "Ich lerne jeden Tag Deutsch.",
-                romanUrduMeaning = "Main rozana German seekhta hoon.",
-                pronunciationTip = "'Deutsch' mein 'eu' ko 'oi' ki tarah bolein."
+                romanUrduMeaning = "I learn German every day.",
+                pronunciationTip = "Pronounce 'eu' in 'Deutsch' like 'oi'."
             ),
             ChapterTestItem.ReadingMcq(
                 id = "a1_tb_l1",
                 speaker = Speaker.SARA,
                 passageGerman = "Der Kurs beginnt um zehn Uhr. Bitte bringen Sie ein Buch und einen Stift mit.",
-                promptRomanUrdu = "Lesen: Class mein kya lana hai?",
-                options = listOf("Sirf coffee", "Ek kitab aur ek pen", "Laptop"),
+                promptRomanUrdu = "Reading: What should you bring to class?",
+                options = listOf("Only coffee", "A book and a pen", "A laptop"),
                 correctIndex = 1,
-                explanationRomanUrdu = "'ein Buch und einen Stift' = ek kitab aur ek pen."
+                explanationRomanUrdu = "'ein Buch und einen Stift' = a book and a pen."
             ),
             ChapterTestItem.WritingPromptItem(
                 id = "a1_tb_w1",
                 speaker = Speaker.SARA,
-                promptRomanUrdu = "Schreiben: Polite tariqay se ek coffee ya chai order karein.",
-                hintRomanUrdu = "Shamil karein: 'ich', 'möchte' aur 'bitte' (min 4 alfaaz).",
+                promptRomanUrdu = "Writing: Order a coffee or tea politely.",
+                hintRomanUrdu = "Include: 'ich', 'möchte', and 'bitte' (min 4 words).",
                 requiredKeywordsAnyGroup = listOf(
                     listOf("ich"),
                     listOf("möchte", "moechte"),
@@ -283,7 +283,7 @@ object UnitA1_1ChapterFlowData {
                 ),
                 minWords = 4,
                 sampleAnswerGerman = "Ich möchte bitte einen Kaffee.",
-                explanationRomanUrdu = "'Ich möchte bitte einen Kaffee / Tee.' — polite aur bilkul durust!"
+                explanationRomanUrdu = "'Ich möchte bitte einen Kaffee / Tee.' — polite and completely right!"
             )
         ),
 
@@ -292,63 +292,63 @@ object UnitA1_1ChapterFlowData {
                 tag = WeakSkillTag.GRAMMAR,
                 speaker = Speaker.SARA,
                 title = "Akkusativ Quick Fix",
-                explanationRomanUrdu = "Yaad rakhein: 'haben / suchen / kaufen / brauchen' ke saath sirf DER badal kar DEN/EINEN banta hai.",
+                explanationRomanUrdu = "Remember: with 'haben / suchen / kaufen / brauchen', only DER changes to DEN/EINEN.",
                 newExamples = listOf(
-                    GrammarExample("Ich brauche einen Stift.", "der → einen", "Mujhe ek pen chahiye."),
-                    GrammarExample("Ich nehme eine Suppe.", "die → eine", "Main ek soup leta hoon.")
+                    GrammarExample("Ich brauche einen Stift.", "der → einen", "I need a pen."),
+                    GrammarExample("Ich nehme eine Suppe.", "die → eine", "I will take a soup.")
                 ),
-                quickTipRomanUrdu = "die aur das kabhi nahi badalte Akkusativ mein!"
+                quickTipRomanUrdu = "die and das never change in Akkusativ!"
             ),
             WeakSkillTag.HOEREN to ReLessonCard(
                 tag = WeakSkillTag.HOEREN,
                 speaker = Speaker.ALI,
-                title = "Hören Quick Fix: Polite Phrases",
-                explanationRomanUrdu = "A1 listening mein key words pakrein: 'aus' (country), 'möchte' (want), 'langsamer' (slower).",
+                title = "Listening Quick Fix: Polite Phrases",
+                explanationRomanUrdu = "In A1 listening, catch the key words: 'aus' (country), 'möchte' (would like), 'langsamer' (slower).",
                 newExamples = listOf(
-                    GrammarExample("Ich wohne in Köln.", "in + shehar", "Main Cologne mein rehta hoon."),
-                    GrammarExample("Wiederholen Sie das bitte.", "wiederholen", "Meharbani karke dobara bolein.")
+                    GrammarExample("Ich wohne in Köln.", "in + city", "I live in Cologne."),
+                    GrammarExample("Wiederholen Sie das bitte.", "wiederholen", "Please repeat that.")
                 ),
-                quickTipRomanUrdu = "Pehle Ahista button se sunain."
+                quickTipRomanUrdu = "Try listening with the Slow button first."
             ),
             WeakSkillTag.LESEN to ReLessonCard(
                 tag = WeakSkillTag.LESEN,
                 speaker = Speaker.SARA,
-                title = "Lesen Quick Fix: Objects & Places",
-                explanationRomanUrdu = "Text mein sheharon ke naam (capital letters) aur numbers foran highlight karein.",
+                title = "Reading Quick Fix: Objects & Places",
+                explanationRomanUrdu = "Spot city names (capital letters) and numbers right away in the text.",
                 newExamples = listOf(
-                    GrammarExample("Sie wohnt in Frankfurt.", "Frankfurt", "Woh Frankfurt mein rehti hai.")
+                    GrammarExample("Sie wohnt in Frankfurt.", "Frankfurt", "She lives in Frankfurt.")
                 ),
-                quickTipRomanUrdu = "Har German noun capital letter se shuru hota hai!"
+                quickTipRomanUrdu = "Every German noun starts with a capital letter!"
             ),
             WeakSkillTag.SCHREIBEN to ReLessonCard(
                 tag = WeakSkillTag.SCHREIBEN,
                 speaker = Speaker.SARA,
-                title = "Schreiben Quick Fix: Apna Taaruf",
-                explanationRomanUrdu = "Verb hamesha DOOSRI position par rakhein: 'Ich heiße...' ya 'Ich komme aus...'.",
+                title = "Writing Quick Fix: Introduce Yourself",
+                explanationRomanUrdu = "Always put the verb in POSITION 2: 'Ich heiße...' or 'Ich komme aus...'.",
                 newExamples = listOf(
-                    GrammarExample("Ich wohne in Lahore.", "wohne (Pos 2)", "Main Lahore mein rehta hoon.")
+                    GrammarExample("Ich wohne in Lahore.", "wohne (Pos 2)", "I live in Lahore.")
                 ),
-                quickTipRomanUrdu = "Noun aur 'Ich' sentence start mein capital rakhein."
+                quickTipRomanUrdu = "Keep nouns and the first word capitalized."
             ),
             WeakSkillTag.SPRECHEN to ReLessonCard(
                 tag = WeakSkillTag.SPRECHEN,
                 speaker = Speaker.ALI,
-                title = "Sprechen Quick Fix: Umlauts & 'ch'",
-                explanationRomanUrdu = "'eu' = 'oi' (Deutsch), aur 'ö' = gol hont ke saath 'e'.",
+                title = "Speaking Quick Fix: Umlauts & 'ch'",
+                explanationRomanUrdu = "'eu' = 'oi' (Deutsch), and 'ö' = say 'e' with rounded lips.",
                 newExamples = listOf(
-                    GrammarExample("Guten Tag, ich heiße Ali.", "heiße", "Salam, mera naam Ali hai.")
+                    GrammarExample("Guten Tag, ich heiße Ali.", "heiße", "Hello, my name is Ali.")
                 ),
-                quickTipRomanUrdu = "Speech fail ho to skip bina marks kate ho sakta hai!"
+                quickTipRomanUrdu = "If the mic fails, you can skip without losing points!"
             ),
             WeakSkillTag.VOCAB to ReLessonCard(
                 tag = WeakSkillTag.VOCAB,
                 speaker = Speaker.SARA,
                 title = "Vocabulary Quick Fix: Articles",
-                explanationRomanUrdu = "Blue = der, Red = die, Green = das — rang ke saath articles dimagh mein jaldi baithte hain.",
+                explanationRomanUrdu = "Blue = der, Red = die, Green = das — pairing colors with articles makes them stick faster.",
                 newExamples = listOf(
-                    GrammarExample("Das Handy liegt hier.", "das Handy", "Mobile phone yahan rakha hai.")
+                    GrammarExample("Das Handy liegt hier.", "das Handy", "The mobile phone is here.")
                 ),
-                quickTipRomanUrdu = "Revision tab mein words repeat karte rahein."
+                quickTipRomanUrdu = "Keep repeating words in the Review tab."
             )
         )
     )

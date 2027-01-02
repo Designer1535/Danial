@@ -54,7 +54,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audio.GermanTtsManager
+import com.example.audio.VoiceSource
 import com.example.data.course.ChapterFlowContent
 import com.example.data.course.DialogueLine
 import com.example.data.course.LearnWordSlide
@@ -156,6 +158,7 @@ fun ChapterLearnStage(
                         }
                     )
                     else -> LearnDialogueScreen(
+                        unitId = chapter.unitId,
                         title = chapter.dialogueTitle,
                         lines = chapter.dialogueLines,
                         ttsManager = ttsManager,
@@ -188,7 +191,7 @@ fun ChapterLearnStage(
                         .testTag("learn_prev_btn"),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Peeche")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
                 }
             }
             Button(
@@ -208,10 +211,10 @@ fun ChapterLearnStage(
             ) {
                 Text(
                     text = when (step) {
-                        wordCount - 1 -> "Grammar Tip Dekhein"
-                        grammarIndex -> "Real-Life Dialogue Sunain"
-                        dialogueIndex -> "Practice Shuru Karein!"
-                        else -> "Agla Lafz"
+                        wordCount - 1 -> "See Grammar Tip"
+                        grammarIndex -> "Play Dialogue"
+                        dialogueIndex -> "Start Practice"
+                        else -> "Next Word"
                     },
                     style = MaterialTheme.typography.titleMedium
                 )
@@ -244,7 +247,7 @@ private fun LearnWordCardScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "NAYA LAFZ",
+            text = "NEW WORD",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold
@@ -313,7 +316,7 @@ private fun LearnWordCardScreen(
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Sunain")
+                Text("Listen")
             }
             OutlinedButton(
                 onClick = { onSpeak(word.displayWithArticle, word.speaker, true) },
@@ -323,7 +326,7 @@ private fun LearnWordCardScreen(
             ) {
                 Icon(Icons.Rounded.SlowMotionVideo, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Ahista")
+                Text("Slow")
             }
         }
 
@@ -359,7 +362,7 @@ private fun LearnWordCardScreen(
                 IconButton(onClick = { onSpeak(word.exampleGerman, word.speaker, false) }) {
                     Icon(
                         Icons.Rounded.VolumeUp,
-                        contentDescription = "Jumla sunain",
+                        contentDescription = "Listen to sentence",
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -370,7 +373,7 @@ private fun LearnWordCardScreen(
         CharacterTipCard(
             speaker = word.speaker,
             messageRomanUrdu = word.characterReactionRomanUrdu,
-            label = "${word.speaker.displayName} ka Reaction",
+            label = "${word.speaker.displayName}'s Tip",
             isSpeaking = isCharacterSpeaking,
             onSpeak = { onSpeak(word.displayWithArticle, word.speaker, false) }
         )
@@ -402,7 +405,7 @@ private fun LearnGrammarTipScreen(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "1 CHHOTA GRAMMAR TIP",
+                    text = "1 SHORT GRAMMAR TIP",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.secondary,
                     fontWeight = FontWeight.Bold
@@ -463,7 +466,7 @@ private fun LearnGrammarTipScreen(
                     IconButton(onClick = { onSpeak(ex.german, true) }) {
                         Icon(
                             Icons.Rounded.SlowMotionVideo,
-                            contentDescription = "Ahista sunain",
+                            contentDescription = "Listen slowly",
                             tint = MaterialTheme.colorScheme.secondary
                         )
                     }
@@ -496,6 +499,7 @@ private fun LearnGrammarTipScreen(
 
 @Composable
 private fun LearnDialogueScreen(
+    unitId: String,
     title: String,
     lines: List<DialogueLine>,
     ttsManager: GermanTtsManager,
@@ -505,6 +509,13 @@ private fun LearnDialogueScreen(
 ) {
     var showUrdu by rememberSaveable { mutableStateOf(true) }
     var manualActiveIndex by rememberSaveable(title) { mutableIntStateOf(-1) }
+    val voiceSource by ttsManager.voiceSource.collectAsStateWithLifecycle()
+
+    val activeLineGerman = when {
+        activeDialogueIndex != null -> lines.getOrNull(activeDialogueIndex)?.german
+        manualActiveIndex >= 0 -> lines.getOrNull(manualActiveIndex)?.german
+        else -> null
+    }
 
     Column(
         modifier = Modifier
@@ -512,16 +523,60 @@ private fun LearnDialogueScreen(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            text = "INTERACTIVE STORY • DUOLINGO STYLE",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "LIVE ANIMATED DIALOGUE • 3D + 2D",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold
+            )
+            if (voiceSource != VoiceSource.IDLE) {
+                val badgeText = when (voiceSource) {
+                    VoiceSource.LOADING_CLOUD -> "Loading HD…"
+                    VoiceSource.GEMINI_LIVE -> "Gemini HD"
+                    VoiceSource.GEMINI_CACHED -> "Cached HD"
+                    VoiceSource.DEVICE_FALLBACK -> "Phone TTS"
+                    VoiceSource.IDLE -> ""
+                }
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Text(
+                        text = badgeText,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                }
+            }
+        }
         Text(
             text = title,
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground
+        )
+
+        // Realistic articulated 3D stage (auto-themed for each chapter, auto-falls back to 2D)
+        CourseAnimatedStage(
+            unitId = unitId,
+            chapterTitle = title,
+            dialogueLines = lines,
+            isSpeaking = isSpeaking,
+            activeSpeaker = activeSpeaker,
+            activeSubtitleGerman = if (showUrdu) activeLineGerman else null,
+            onCharacterTapped = { sp ->
+                val line = lines.firstOrNull { it.speaker == sp }
+                if (line != null) {
+                    manualActiveIndex = lines.indexOf(line)
+                    ttsManager.speak(line.german, speaker = sp, slow = false)
+                }
+            }
         )
 
         Row(
@@ -530,9 +585,9 @@ private fun LearnDialogueScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             AudioSpeedButtons(
-                isActive = isSpeaking && activeDialogueIndex != null,
-                normalLabel = "Story Sunain",
-                slowLabel = "Ahista",
+                isActive = (isSpeaking || voiceSource == VoiceSource.LOADING_CLOUD) && activeDialogueIndex != null,
+                normalLabel = "Play Story",
+                slowLabel = "Slow",
                 onPlayNormal = {
                     manualActiveIndex = -1
                     ttsManager.playDialogue(lines, slow = false)
@@ -547,25 +602,32 @@ private fun LearnDialogueScreen(
                 onClick = { showUrdu = !showUrdu },
                 modifier = Modifier.testTag("learn_dialogue_urdu_toggle")
             ) {
-                Text(if (showUrdu) "Urdu Hide" else "Urdu Show")
+                Text(if (showUrdu) "Hide Notes" else "Show Notes")
             }
         }
 
-        val anyDialoguePlaying = isSpeaking && (activeDialogueIndex != null || manualActiveIndex >= 0)
+        val anyDialoguePlaying = (isSpeaking || voiceSource == VoiceSource.LOADING_CLOUD) &&
+            (activeDialogueIndex != null || manualActiveIndex >= 0)
 
         lines.forEachIndexed { idx, line ->
-            val isLineSpeaking = when {
-                activeDialogueIndex != null -> isSpeaking && activeDialogueIndex == idx
-                manualActiveIndex == idx && isSpeaking && activeSpeaker == line.speaker -> true
+            val isLineSelected = when {
+                activeDialogueIndex != null -> activeDialogueIndex == idx
+                manualActiveIndex == idx && activeSpeaker == line.speaker -> true
                 else -> false
             }
+            val isLineLoading = isLineSelected && voiceSource == VoiceSource.LOADING_CLOUD
+            val isLineSpeaking = isLineSelected && isSpeaking
             CharacterDialogueBubbleRow(
                 speaker = line.speaker,
                 primaryText = line.german,
                 secondaryText = if (showUrdu) line.romanUrdu else null,
                 isSpeaking = isLineSpeaking,
-                mood = if (isLineSpeaking) CharacterMood.SPEAKING else CharacterMood.IDLE,
-                dimWhenInactive = anyDialoguePlaying,
+                mood = when {
+                    isLineLoading -> CharacterMood.THINKING
+                    isLineSpeaking -> CharacterMood.SPEAKING
+                    else -> CharacterMood.IDLE
+                },
+                dimWhenInactive = anyDialoguePlaying && !isLineSelected,
                 onSpeakNormal = {
                     manualActiveIndex = idx
                     ttsManager.speak(line.german, speaker = line.speaker, slow = false)

@@ -58,8 +58,8 @@ fun VocabSectionContent(
     ) {
         item {
             SectionStatusHeaderCard(
-                title = "Neue Wörter (Alfaaz)",
-                subtitleRomanUrdu = "${lesson.vocab.size} zaroori alfaaz • Sunne ke liye speaker icon dabayein",
+                title = "Neue Wörter (Vocabulary)",
+                subtitleRomanUrdu = "${lesson.vocab.size} key words • Tap the speaker icon to listen",
                 isCompleted = isCompleted
             )
         }
@@ -84,7 +84,7 @@ fun VocabSectionContent(
             ) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(if (isCompleted) "Vocab Dobara Mukammal (+5 XP)" else "Words Mukammal — Grammar Par Jayein (+20 XP)")
+                Text(if (isCompleted) "Vocab Completed Again (+5 XP)" else "Words Done — Go to Grammar (+20 XP)")
             }
             Spacer(modifier = Modifier.height(20.dp))
         }
@@ -164,7 +164,7 @@ private fun VocabWordCard(
                 ) {
                     Icon(
                         Icons.Rounded.VolumeUp,
-                        contentDescription = "${word.german} sunain",
+                        contentDescription = "Listen to ${word.german}",
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -174,7 +174,7 @@ private fun VocabWordCard(
                 ) {
                     Icon(
                         Icons.Rounded.SlowMotionVideo,
-                        contentDescription = "${word.german} ahista sunain",
+                        contentDescription = "Listen slowly to ${word.german}",
                         tint = MaterialTheme.colorScheme.secondary
                     )
                 }
@@ -206,7 +206,7 @@ private fun VocabWordCard(
                     IconButton(onClick = { onSpeak(word.exampleGerman, false) }) {
                         Icon(
                             Icons.Rounded.VolumeUp,
-                            contentDescription = "Jumla sunain",
+                            contentDescription = "Listen to example sentence",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -240,7 +240,7 @@ fun GrammarSectionContent(
     ) {
         item {
             SectionStatusHeaderCard(
-                title = "Kurzgrammatik (Asaan Grammar)",
+                title = "Kurzgrammatik (Simple Grammar)",
                 subtitleRomanUrdu = lesson.summary.grammarFocus,
                 isCompleted = isCompleted
             )
@@ -260,7 +260,7 @@ fun GrammarSectionContent(
             ) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(if (isCompleted) "Grammar Dobara Mukammal (+5 XP)" else "Grammar Samajh Aa Gayi — Hören Par Jayein (+20 XP)")
+                Text(if (isCompleted) "Grammar Completed Again (+5 XP)" else "Grammar Done — Go to Listening (+20 XP)")
             }
             Spacer(modifier = Modifier.height(20.dp))
         }
@@ -340,7 +340,7 @@ private fun GrammarDetailCard(
 
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "Misaalein (Sunain):",
+                text = "Examples (Listen):",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -373,7 +373,7 @@ private fun GrammarDetailCard(
                         IconButton(onClick = { onSpeak(ex.german, false) }) {
                             Icon(
                                 Icons.Rounded.VolumeUp,
-                                contentDescription = "Misaal sunain",
+                                contentDescription = "Listen to example",
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -408,7 +408,7 @@ private fun GrammarDetailCard(
             CharacterTipCard(
                 speaker = Speaker.SARA,
                 messageRomanUrdu = card.teacherNoteRomanUrdu,
-                label = "Sara ki Grammar Tip"
+                label = "Sara's Grammar Tip"
             )
         }
     }

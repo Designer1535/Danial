@@ -89,7 +89,7 @@ fun HoerenSectionContent(
     ) {
         item {
             SectionStatusHeaderCard(
-                title = "Hören (Sunna & Samajhna)",
+                title = "Hören (Listen & Understand)",
                 subtitleRomanUrdu = lesson.dialogueTitle,
                 isCompleted = isCompleted
             )
@@ -103,7 +103,7 @@ fun HoerenSectionContent(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Is device par German TTS voice data install nahi hai. Android Settings > Accessibility > Text-to-speech mein 'German (Deutsch)' voice download karein.",
+                        text = "German TTS voice data is not installed on this device. Open Android Settings > Accessibility > Text-to-speech and download a 'German (Deutsch)' voice.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.padding(12.dp)
@@ -120,12 +120,12 @@ fun HoerenSectionContent(
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        text = "Poora Dialogue Sunain (Alag Voices)",
+                        text = "Play Full Dialogue (Separate Voices)",
                         style = MaterialTheme.typography.titleMedium
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Sara, Ali aur Herr Weber ki alag pitch/voice profiles ke saath.",
+                        text = "With distinct voice profiles for Sara, Ali, and Herr Weber.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -138,7 +138,7 @@ fun HoerenSectionContent(
                         AudioSpeedButtons(
                             isActive = isSpeaking && activeDialogueIndex != null,
                             normalLabel = "Normal",
-                            slowLabel = "Ahista (0.6x)",
+                            slowLabel = "Slow (0.6x)",
                             onPlayNormal = { ttsManager.playDialogue(lesson.dialogueLines, slow = false) },
                             onPlaySlow = { ttsManager.playDialogue(lesson.dialogueLines, slow = true) },
                             onStop = { ttsManager.stop() }
@@ -149,7 +149,7 @@ fun HoerenSectionContent(
                         onClick = { showRomanUrdu = !showRomanUrdu },
                         modifier = Modifier.testTag("toggle_dialogue_translation_btn")
                     ) {
-                        Text(if (showRomanUrdu) "Urdu Tarjuma Chhupayein" else "Urdu Tarjuma Dikhayein")
+                        Text(if (showRomanUrdu) "Hide English Translation" else "Show English Translation")
                     }
                 }
             }
@@ -169,7 +169,7 @@ fun HoerenSectionContent(
         item {
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Sawal Jawab (Hören Questions)",
+                text = "Comprehension (Hören Questions)",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -206,7 +206,7 @@ fun HoerenSectionContent(
             ) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(if (isCompleted) "Hören Dobara Mukammal (+5 XP)" else "Hören Mukammal — Sprechen Par Jayein (+25 XP)")
+                Text(if (isCompleted) "Listening Completed Again (+5 XP)" else "Listening Done — Go to Speaking (+25 XP)")
             }
             Spacer(modifier = Modifier.height(20.dp))
         }
@@ -267,7 +267,7 @@ private fun DialogueBubbleCard(
             IconButton(onClick = { onTapSpeak(true) }) {
                 Icon(
                     Icons.Rounded.VolumeUp,
-                    contentDescription = "Ahista sunain",
+                    contentDescription = "Listen slowly",
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
@@ -300,7 +300,7 @@ fun InlineQuizQuestionCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Sawal $index • ${question.sectionLabel}",
+                    text = "Question $index • ${question.sectionLabel}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
@@ -310,7 +310,7 @@ fun InlineQuizQuestionCard(
                         IconButton(onClick = { onPlayAudio(false) }) {
                             Icon(
                                 Icons.Rounded.VolumeUp,
-                                contentDescription = "Audio normal sunain",
+                                contentDescription = "Play normal audio",
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -376,9 +376,9 @@ fun InlineQuizQuestionCard(
                 ) {
                     Text(
                         text = if (isCorrect) {
-                            "Shabash! ${question.explanationRomanUrdu}"
+                            "Great job! ${question.explanationRomanUrdu}"
                         } else {
-                            "Ghalat (Revision queue mein save ho gaya). ${question.explanationRomanUrdu}"
+                            "Not quite (saved to Review queue). ${question.explanationRomanUrdu}"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -437,8 +437,8 @@ fun SprechenSectionContent(
     ) {
         item {
             SectionStatusHeaderCard(
-                title = "Sprechen (Bolen & Pronounce)",
-                subtitleRomanUrdu = "Jumla sunain, phir mic daba kar bolein — ghalat lafz highlight honge",
+                title = "Sprechen (Speak & Pronounce)",
+                subtitleRomanUrdu = "Listen to the sentence, then tap the mic to speak — missed words will be highlighted",
                 isCompleted = isCompleted
             )
         }
@@ -490,7 +490,7 @@ fun SprechenSectionContent(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Jumla ${currentIdx + 1} / ${prompts.size}",
+                                text = "Sentence ${currentIdx + 1} / ${prompts.size}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -522,8 +522,8 @@ fun SprechenSectionContent(
                     Spacer(modifier = Modifier.height(12.dp))
                     AudioSpeedButtons(
                         isActive = false,
-                        normalLabel = "Sunain",
-                        slowLabel = "Ahista Sunain",
+                        normalLabel = "Listen",
+                        slowLabel = "Slow Audio",
                         onPlayNormal = {
                             ttsManager.speak(currentPrompt.targetGerman, currentPrompt.speaker, slow = false)
                         },
@@ -565,13 +565,13 @@ fun SprechenSectionContent(
                             contentDescription = null
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(if (isListening) "Sun raha hoon... (Rokne ke liye dabayein)" else "Mic Daba Kar Bolein")
+                        Text(if (isListening) "Listening... (Tap to stop)" else "Tap Mic & Speak")
                     }
 
                     if (permissionDeniedNote) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Microphone ki ijazat zaroori hai. Aap neeche type karke bhi practice kar sakte hain.",
+                            text = "Microphone permission is required. You can also type below to practice.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -582,7 +582,7 @@ fun SprechenSectionContent(
                             if (speechState.partialText.isNotBlank()) {
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Text(
-                                    text = "Suna: \"${speechState.partialText}\"",
+                                    text = "Heard: \"${speechState.partialText}\"",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -609,7 +609,7 @@ fun SprechenSectionContent(
                         Spacer(modifier = Modifier.height(14.dp))
                         val semantic = LocalSemanticColors.current
                         Text(
-                            text = "Match Score: ${activeEvaluation.scorePercent}% (${activeEvaluation.matchedCount}/${activeEvaluation.totalCount} alfaaz)",
+                            text = "Match Score: ${activeEvaluation.scorePercent}% (${activeEvaluation.matchedCount}/${activeEvaluation.totalCount} words)",
                             style = MaterialTheme.typography.titleSmall,
                             color = if (activeEvaluation.scorePercent >= 70) semantic.success else MaterialTheme.colorScheme.error
                         )
@@ -635,7 +635,7 @@ fun SprechenSectionContent(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Sabz = saaf pehchana gaya • Surkh = dobara bolein",
+                            text = "Green = recognized clearly • Red = try again",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -650,7 +650,7 @@ fun SprechenSectionContent(
                         ) {
                             Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Dobara Koshish Karein")
+                            Text("Try Again")
                         }
                     }
 
@@ -658,7 +658,7 @@ fun SprechenSectionContent(
                     OutlinedTextField(
                         value = manualTranscript,
                         onValueChange = { manualTranscript = it },
-                        label = { Text("Ya type karke check karein (offline fallback)") },
+                        label = { Text("Or type it here to check (offline fallback)") },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
@@ -671,7 +671,7 @@ fun SprechenSectionContent(
                         },
                         modifier = Modifier.testTag("sprechen_manual_check_btn")
                     ) {
-                        Text("Typed Sentence Check Karein")
+                        Text("Check Typed Sentence")
                     }
                 }
             }
@@ -689,7 +689,7 @@ fun SprechenSectionContent(
             ) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(if (isCompleted) "Sprechen Dobara Mukammal (+5 XP)" else "Sprechen Mukammal — Lesen Par Jayein (+25 XP)")
+                Text(if (isCompleted) "Speaking Completed Again (+5 XP)" else "Speaking Done — Go to Reading (+25 XP)")
             }
             Spacer(modifier = Modifier.height(20.dp))
         }

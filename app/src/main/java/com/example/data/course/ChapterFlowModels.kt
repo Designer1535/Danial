@@ -1,12 +1,12 @@
 package com.example.data.course
 
 enum class WeakSkillTag(val labelRomanUrdu: String, val badgeGerman: String) {
-    VOCAB("Alfaaz (Vocabulary)", "Wortschatz"),
+    VOCAB("Vocabulary", "Wortschatz"),
     GRAMMAR("Grammar Rules", "Grammatik"),
-    HOEREN("Sunna (Listening)", "Hören"),
-    SPRECHEN("Bolna (Speaking)", "Sprechen"),
-    LESEN("Parhna (Reading)", "Lesen"),
-    SCHREIBEN("Likhna (Writing)", "Schreiben")
+    HOEREN("Listening", "Hören"),
+    SPRECHEN("Speaking", "Sprechen"),
+    LESEN("Reading", "Lesen"),
+    SCHREIBEN("Writing", "Schreiben")
 }
 
 enum class WordVisualKey {
