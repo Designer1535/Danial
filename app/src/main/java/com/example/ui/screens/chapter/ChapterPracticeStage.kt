@@ -708,6 +708,10 @@ private fun RepeatAfterCharacterView(
     val semantic = LocalSemanticColors.current
     var micFailedOrDenied by remember(drill.id) { mutableStateOf(false) }
 
+    androidx.compose.runtime.LaunchedEffect(drill.id) {
+        onResetSpeech()
+    }
+
     val micLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -719,6 +723,7 @@ private fun RepeatAfterCharacterView(
         }
     }
 
+    val listeningState = speechState as? SpeechUiState.Listening
     val transcript = (speechState as? SpeechUiState.Result)?.transcript
     val eval = if (!transcript.isNullOrBlank()) evaluateSpokenMatch(drill.targetGerman, transcript) else null
     val hasSpeechError = speechState is SpeechUiState.Error || micFailedOrDenied
@@ -792,7 +797,20 @@ private fun RepeatAfterCharacterView(
                 ) {
                     Icon(if (isListening) Icons.Rounded.Stop else Icons.Rounded.Mic, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(if (isListening) "Listening..." else "Tap Mic & Speak")
+                    Text(if (isListening) "Listening... (tap to stop)" else "Tap Mic & Speak")
+                }
+
+                if (listeningState != null) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = if (listeningState.partialText.isNotBlank()) {
+                            "Hearing: \"${listeningState.partialText}\""
+                        } else {
+                            "Listening in German (de-DE)… speak clearly"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
 
                 if (eval != null) {

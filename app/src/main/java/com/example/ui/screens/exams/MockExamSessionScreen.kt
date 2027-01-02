@@ -261,6 +261,7 @@ fun MockExamSessionScreen(
     ) { granted ->
         if (granted) {
             micNotice = null
+            ttsManager.stop()
             speechRecognizer.startListening()
         } else {
             micNotice = "Microphone permission denied. You can skip the mic item (0 pts)."
@@ -274,6 +275,7 @@ fun MockExamSessionScreen(
             PackageManager.PERMISSION_GRANTED
         if (ok) {
             micNotice = null
+            ttsManager.stop()
             speechRecognizer.startListening()
         } else {
             micLauncher.launch(Manifest.permission.RECORD_AUDIO)

@@ -224,7 +224,10 @@ fun ChapterFlowScreen(
                         dueOldMistakes = dueOldMistakes,
                         ttsManager = ttsManager,
                         speechState = speechState,
-                        onStartListening = { speechRecognizer.startListening() },
+                        onStartListening = {
+                            ttsManager.stop()
+                            speechRecognizer.startListening()
+                        },
                         onStopListening = { speechRecognizer.stopListening() },
                         onResetSpeech = { speechRecognizer.reset() },
                         onWrongDrill = { drill, prompt, correct, userWrong, explanation ->
@@ -255,7 +258,10 @@ fun ChapterFlowScreen(
                             testLabel = label,
                             ttsManager = ttsManager,
                             speechState = speechState,
-                            onStartListening = { speechRecognizer.startListening() },
+                            onStartListening = {
+                                ttsManager.stop()
+                                speechRecognizer.startListening()
+                            },
                             onStopListening = { speechRecognizer.stopListening() },
                             onResetSpeech = { speechRecognizer.reset() },
                             onWrongTestItem = { item, prompt, correct, userWrong, explanation ->

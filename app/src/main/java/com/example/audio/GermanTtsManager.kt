@@ -87,6 +87,7 @@ class GermanTtsManager(context: Context) {
     private val generation = AtomicInteger(0)
 
     private var speakerVoices: Map<Speaker, Voice> = emptyMap()
+    private var speakerGenderMatched: Map<Speaker, Boolean> = emptyMap()
     private var currentDialogueQueue: List<DialogueLine> = emptyList()
     private var currentDialogueSlow: Boolean = false
     private var currentDialoguePointer: Int = -1
@@ -135,6 +136,44 @@ class GermanTtsManager(context: Context) {
         }
     }
 
+    private enum class VoiceGender { FEMALE, MALE, UNKNOWN }
+
+    private fun classifyGermanVoiceGender(voice: Voice): VoiceGender {
+        val name = voice.name.lowercase(Locale.ROOT)
+        // Check verified female tokens FIRST so "female" never matches "male".
+        val femaleTokens = listOf(
+            "female", "woman", "frau", "girl",
+            "nfh", "gfg", "sfg", "dfd", "def",
+            "anna", "petra", "katja", "vicki", "marlene", "hedda",
+            "karen", "elena", "laura", "julia", "amala", "gisela",
+            "klarissa", "louisa", "maja", "seraphina", "tanja", "fiona"
+        )
+        if (femaleTokens.any { token ->
+                Regex("(^|[^a-z])${Regex.escape(token)}([^a-z]|$)").containsMatchIn(name) ||
+                    (token.length >= 4 && name.contains(token))
+            }
+        ) {
+            return VoiceGender.FEMALE
+        }
+
+        // Verified Google Android TTS German male codes: dea, deb, deg, dee, ded
+        val maleTokens = listOf(
+            "male", "man", "mann", "boy",
+            "dea", "deb", "deg", "dee", "ded",
+            "hans", "markus", "stefan", "conrad", "florian", "bernd",
+            "christoph", "kasper", "killian", "klaus", "daniel",
+            "lukas", "jonas", "max", "felix", "martin", "thomas"
+        )
+        if (maleTokens.any { token ->
+                Regex("(^|[^a-z])${Regex.escape(token)}([^a-z]|$)").containsMatchIn(name) ||
+                    (token.length >= 4 && name.contains(token))
+            }
+        ) {
+            return VoiceGender.MALE
+        }
+        return VoiceGender.UNKNOWN
+    }
+
     private fun assignCharacterVoices(engine: TextToSpeech) {
         val germanVoices = runCatching {
             engine.voices?.filter { it.locale.language.equals("de", ignoreCase = true) }
@@ -142,46 +181,45 @@ class GermanTtsManager(context: Context) {
 
         if (germanVoices.isEmpty()) return
 
-        val femaleHints = listOf("female", "anna", "petra", "katja", "vicki", "sfg", "deg", "dea", "dfd")
-        val maleHints = listOf("male", "hans", "markus", "stefan", "conrad", "dee", "deb", "ded")
-
-        val saraVoice = germanVoices.firstOrNull { v ->
-            femaleHints.any { v.name.lowercase(Locale.ROOT).contains(it) }
-        } ?: germanVoices.first()
-
-        val lenaVoice = germanVoices.firstOrNull { v ->
-            v.name != saraVoice.name && femaleHints.any { v.name.lowercase(Locale.ROOT).contains(it) }
-        } ?: germanVoices.firstOrNull { it.name != saraVoice.name } ?: saraVoice
-
-        val remaining = germanVoices.filter { it.name != saraVoice.name && it.name != lenaVoice.name }
-        val aliVoice = remaining.firstOrNull { v ->
-            maleHints.any { v.name.lowercase(Locale.ROOT).contains(it) }
-        } ?: remaining.firstOrNull() ?: germanVoices.firstOrNull { v ->
-            maleHints.any { v.name.lowercase(Locale.ROOT).contains(it) }
-        } ?: saraVoice
-
-        val weberVoice = remaining.firstOrNull { v ->
-            v.name != aliVoice.name && maleHints.any { v.name.lowercase(Locale.ROOT).contains(it) }
-        } ?: remaining.firstOrNull { it.name != aliVoice.name } ?: aliVoice
-
-        val omarVoice = remaining.firstOrNull { v ->
-            v.name != aliVoice.name && v.name != weberVoice.name &&
-                maleHints.any { v.name.lowercase(Locale.ROOT).contains(it) }
-        } ?: remaining.firstOrNull { it.name != aliVoice.name && it.name != weberVoice.name } ?: aliVoice
-
-        val brunoVoice = remaining.firstOrNull { v ->
-            v.name != aliVoice.name && v.name != weberVoice.name && v.name != omarVoice.name &&
-                maleHints.any { v.name.lowercase(Locale.ROOT).contains(it) }
-        } ?: weberVoice
-
-        speakerVoices = mapOf(
-            Speaker.SARA to saraVoice,
-            Speaker.ALI to aliVoice,
-            Speaker.HERR_WEBER to weberVoice,
-            Speaker.LENA to lenaVoice,
-            Speaker.OMAR to omarVoice,
-            Speaker.BRUNO to brunoVoice
+        // Prefer offline local voices first, then highest quality, so playback is instant and natural.
+        val sortedVoices = germanVoices.sortedWith(
+            compareBy<Voice> { it.isNetworkConnectionRequired }
+                .thenByDescending { it.quality }
         )
+
+        val femaleVoices = sortedVoices.filter { classifyGermanVoiceGender(it) == VoiceGender.FEMALE }
+        val maleVoices = sortedVoices.filter { classifyGermanVoiceGender(it) == VoiceGender.MALE }
+        val unknownVoices = sortedVoices.filter { classifyGermanVoiceGender(it) == VoiceGender.UNKNOWN }
+
+        fun pickDistinct(pool: List<Voice>, index: Int): Voice? =
+            if (pool.isNotEmpty()) pool[index % pool.size] else null
+
+        val saraVoice = pickDistinct(femaleVoices, 0) ?: unknownVoices.firstOrNull()
+        val lenaVoice = pickDistinct(femaleVoices, 1) ?: pickDistinct(femaleVoices, 0) ?: unknownVoices.getOrNull(1) ?: saraVoice
+
+        val aliVoice = pickDistinct(maleVoices, 0) ?: unknownVoices.firstOrNull()
+        val weberVoice = pickDistinct(maleVoices, 1) ?: pickDistinct(maleVoices, 0) ?: aliVoice
+        val omarVoice = pickDistinct(maleVoices, 2) ?: pickDistinct(maleVoices, 0) ?: aliVoice
+        val brunoVoice = pickDistinct(maleVoices, 3) ?: pickDistinct(maleVoices, 1) ?: pickDistinct(maleVoices, 0) ?: aliVoice
+
+        val resolved = mutableMapOf<Speaker, Voice>()
+        val matched = mutableMapOf<Speaker, Boolean>()
+
+        fun register(speaker: Speaker, chosen: Voice?, hasMatchingGender: Boolean) {
+            val finalVoice = chosen ?: sortedVoices.first()
+            resolved[speaker] = finalVoice
+            matched[speaker] = hasMatchingGender && chosen != null
+        }
+
+        register(Speaker.SARA, saraVoice, femaleVoices.isNotEmpty())
+        register(Speaker.LENA, lenaVoice, femaleVoices.isNotEmpty())
+        register(Speaker.ALI, aliVoice, maleVoices.isNotEmpty())
+        register(Speaker.HERR_WEBER, weberVoice, maleVoices.isNotEmpty())
+        register(Speaker.OMAR, omarVoice, maleVoices.isNotEmpty())
+        register(Speaker.BRUNO, brunoVoice, maleVoices.isNotEmpty())
+
+        speakerVoices = resolved
+        speakerGenderMatched = matched
     }
 
     fun setCloudVoicesEnabled(enabled: Boolean) {
@@ -424,8 +462,14 @@ class GermanTtsManager(context: Context) {
             return
         }
 
-        val baseRate = if (slow) 0.62f else 0.96f
-        engine.setPitch(speaker.pitch)
+        val baseRate = if (slow) 0.64f else 0.96f
+        val genderMatched = speakerGenderMatched[speaker] == true
+        val effectivePitch = when {
+            genderMatched -> speaker.pitch
+            speaker.isFemale -> (speaker.pitch * 1.12f).coerceIn(1.05f, 1.22f)
+            else -> (speaker.pitch * 0.86f).coerceIn(0.75f, 0.92f)
+        }
+        engine.setPitch(effectivePitch)
         engine.setSpeechRate((baseRate * speaker.rateFactor).coerceIn(0.45f, 1.35f))
         speakerVoices[speaker]?.let { runCatching { engine.voice = it } }
 

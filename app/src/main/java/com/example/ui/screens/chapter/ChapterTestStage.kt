@@ -37,6 +37,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -428,6 +429,12 @@ private fun TestSpeakingView(
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     var micDenied by remember(item.id) { mutableStateOf(false) }
+    var typedFallback by remember(item.id) { mutableStateOf("") }
+    var showTypedFallback by remember(item.id) { mutableStateOf(false) }
+
+    androidx.compose.runtime.LaunchedEffect(item.id) {
+        onResetSpeech()
+    }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
@@ -438,7 +445,9 @@ private fun TestSpeakingView(
         }
     }
 
+    val listeningState = speechState as? SpeechUiState.Listening
     val transcript = (speechState as? SpeechUiState.Result)?.transcript
+        ?: typedFallback.takeIf { showTypedFallback && it.isNotBlank() }
     val eval = if (!transcript.isNullOrBlank()) evaluateSpokenMatch(item.targetGerman, transcript) else null
     val speechError = speechState is SpeechUiState.Error || micDenied
 
@@ -483,7 +492,20 @@ private fun TestSpeakingView(
                 ) {
                     Icon(if (isListening) Icons.Rounded.Stop else Icons.Rounded.Mic, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(if (isListening) "Listening..." else "Tap Mic & Speak")
+                    Text(if (isListening) "Listening... (tap to stop)" else "Tap Mic & Speak")
+                }
+
+                if (listeningState != null) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = if (listeningState.partialText.isNotBlank()) {
+                            "Hearing: \"${listeningState.partialText}\""
+                        } else {
+                            "Listening in German (de-DE)… speak clearly"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
 
                 if (eval != null) {
@@ -516,7 +538,7 @@ private fun TestSpeakingView(
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = (speechState as? SpeechUiState.Error)?.messageRomanUrdu
-                            ?: "Microphone unavailable — you can retry or skip with no penalty.",
+                            ?: "Microphone unavailable — you can retry, type it, or skip with no penalty.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -545,6 +567,21 @@ private fun TestSpeakingView(
                     ) {
                         Text("Can't speak now? Skip (No Penalty)")
                     }
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+                TextButton(onClick = { showTypedFallback = !showTypedFallback }) {
+                    Text(if (showTypedFallback) "Hide typing fallback" else "Mic issue? Type sentence instead")
+                }
+                if (showTypedFallback) {
+                    OutlinedTextField(
+                        value = typedFallback,
+                        onValueChange = { typedFallback = it },
+                        label = { Text("Type the German sentence") },
+                        singleLine = false,
+                        maxLines = 2,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         }

@@ -90,94 +90,152 @@ private fun foldGermanUmlauts(input: String): String {
 
 class GermanSpeechRecognizer(context: Context) {
     private val appContext = context.applicationContext
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private var recognizer: SpeechRecognizer? = null
+    private var pendingStartRunnable: Runnable? = null
+    private var lastPartialText: String = ""
 
     private val _state = MutableStateFlow<SpeechUiState>(SpeechUiState.Idle)
     val state: StateFlow<SpeechUiState> = _state.asStateFlow()
 
     val isAvailable: Boolean
-        get() = SpeechRecognizer.isRecognitionAvailable(appContext)
+        get() = runCatching { SpeechRecognizer.isRecognitionAvailable(appContext) }.getOrDefault(false)
 
     fun startListening() {
         if (!isAvailable) {
             _state.value = SpeechUiState.Error(
-                "Speech-to-text is not available on this device. You can choose an option below instead."
+                "Speech-to-text is not available on this device. You can type or choose an option instead."
             )
             return
         }
 
-        destroy()
-        val sr = SpeechRecognizer.createSpeechRecognizer(appContext)
-        recognizer = sr
-        sr.setRecognitionListener(object : RecognitionListener {
-            override fun onReadyForSpeech(params: Bundle?) {
-                _state.value = SpeechUiState.Listening("")
-            }
-
-            override fun onBeginningOfSpeech() {}
-            override fun onRmsChanged(rmsdB: Float) {}
-            override fun onBufferReceived(buffer: ByteArray?) {}
-            override fun onEndOfSpeech() {}
-
-            override fun onError(error: Int) {
-                val msg = when (error) {
-                    SpeechRecognizer.ERROR_AUDIO -> "Could not record audio. Please try again."
-                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Microphone permission was denied."
-                    SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
-                        "Slow connection — you can choose an answer instead."
-                    SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
-                        "Did not hear clearly — speak closer and try again."
-                    else -> "Speech recognizer is not ready — please try again."
-                }
-                _state.value = SpeechUiState.Error(msg)
-            }
-
-            override fun onResults(results: Bundle?) {
-                val text = results
-                    ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                    ?.firstOrNull()
-                    .orEmpty()
-                if (text.isBlank()) {
-                    _state.value = SpeechUiState.Error("No speech heard — please try speaking again.")
-                } else {
-                    _state.value = SpeechUiState.Result(text)
-                }
-            }
-
-            override fun onPartialResults(partialResults: Bundle?) {
-                val partial = partialResults
-                    ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                    ?.firstOrNull()
-                    .orEmpty()
-                if (partial.isNotBlank()) {
-                    _state.value = SpeechUiState.Listening(partial)
-                }
-            }
-
-            override fun onEvent(eventType: Int, params: Bundle?) {}
-        })
-
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "de-DE")
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "de-DE")
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-        }
-        sr.startListening(intent)
+        // Cancel any previous pending start and give the audio HAL a short moment to release the mic.
+        pendingStartRunnable?.let { mainHandler.removeCallbacks(it) }
+        val hadActiveRecognizer = recognizer != null
+        destroyInternal()
+        lastPartialText = ""
         _state.value = SpeechUiState.Listening("")
+
+        val startAction = Runnable {
+            pendingStartRunnable = null
+            runCatching {
+                val sr = SpeechRecognizer.createSpeechRecognizer(appContext)
+                recognizer = sr
+                sr.setRecognitionListener(object : RecognitionListener {
+                    override fun onReadyForSpeech(params: Bundle?) {
+                        _state.value = SpeechUiState.Listening(lastPartialText)
+                    }
+
+                    override fun onBeginningOfSpeech() {}
+                    override fun onRmsChanged(rmsdB: Float) {}
+                    override fun onBufferReceived(buffer: ByteArray?) {}
+                    override fun onEndOfSpeech() {}
+
+                    override fun onError(error: Int) {
+                        val fallback = lastPartialText.trim()
+                        if (fallback.isNotBlank() &&
+                            (error == SpeechRecognizer.ERROR_NO_MATCH ||
+                                error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
+                        ) {
+                            _state.value = SpeechUiState.Result(fallback)
+                            lastPartialText = ""
+                            return
+                        }
+                        val msg = when (error) {
+                            SpeechRecognizer.ERROR_AUDIO ->
+                                "Could not capture audio. Close other mic apps and try again."
+                            SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ->
+                                "Microphone permission was denied."
+                            SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
+                                "Slow connection — you can retry or type your answer instead."
+                            SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
+                                "Did not hear clearly — speak closer to the mic and try again."
+                            SpeechRecognizer.ERROR_RECOGNIZER_BUSY ->
+                                "Microphone was busy — tap the mic once more in a second."
+                            else ->
+                                "Speech recognizer is not ready — please try again."
+                        }
+                        _state.value = SpeechUiState.Error(msg)
+                    }
+
+                    override fun onResults(results: Bundle?) {
+                        val candidates = results
+                            ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                            .orEmpty()
+                        val best = candidates.firstOrNull { it.isNotBlank() }?.trim()
+                            ?: lastPartialText.trim()
+                        lastPartialText = ""
+                        if (best.isBlank()) {
+                            _state.value = SpeechUiState.Error("No speech heard — please try speaking again.")
+                        } else {
+                            _state.value = SpeechUiState.Result(best)
+                        }
+                    }
+
+                    override fun onPartialResults(partialResults: Bundle?) {
+                        val partial = partialResults
+                            ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                            ?.firstOrNull { it.isNotBlank() }
+                            ?.trim()
+                            .orEmpty()
+                        if (partial.isNotBlank()) {
+                            lastPartialText = partial
+                            _state.value = SpeechUiState.Listening(partial)
+                        }
+                    }
+
+                    override fun onEvent(eventType: Int, params: Bundle?) {}
+                })
+
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, "de-DE")
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "de-DE")
+                    putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false)
+                    putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                    // Give learners generous pause time so sentences aren't cut off mid-thought.
+                    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2800L)
+                    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2200L)
+                    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 6000L)
+                }
+                sr.startListening(intent)
+            }.onFailure {
+                _state.value = SpeechUiState.Error(
+                    "Could not start microphone — please retry or type your answer."
+                )
+            }
+        }
+
+        if (hadActiveRecognizer) {
+            pendingStartRunnable = startAction
+            mainHandler.postDelayed(startAction, 140L)
+        } else {
+            startAction.run()
+        }
     }
 
     fun stopListening() {
-        recognizer?.stopListening()
+        runCatching { recognizer?.stopListening() }
     }
 
     fun reset() {
+        pendingStartRunnable?.let { mainHandler.removeCallbacks(it) }
+        pendingStartRunnable = null
+        lastPartialText = ""
         _state.value = SpeechUiState.Idle
     }
 
-    fun destroy() {
-        recognizer?.destroy()
+    private fun destroyInternal() {
+        runCatching { recognizer?.cancel() }
+        runCatching { recognizer?.destroy() }
         recognizer = null
+    }
+
+    fun destroy() {
+        pendingStartRunnable?.let { mainHandler.removeCallbacks(it) }
+        pendingStartRunnable = null
+        lastPartialText = ""
+        destroyInternal()
     }
 }

@@ -13,14 +13,15 @@ enum class Speaker(
     val pitch: Float,
     val rateFactor: Float,
     val geminiVoiceName: String,
-    val voiceProfile: String
+    val voiceProfile: String,
+    val isFemale: Boolean
 ) {
-    SARA("Sara", "Teacher", 1.14f, 0.96f, "Kore", "Female • Warm & clear"),
-    ALI("Ali", "Student in Berlin", 0.96f, 1.02f, "Puck", "Male • Friendly & lively"),
-    HERR_WEBER("Herr Weber", "Boss / Manager", 0.80f, 0.92f, "Charon", "Male • Deep & formal"),
-    LENA("Lena", "Café Barista", 1.24f, 1.00f, "Aoede", "Female • Bright & welcoming"),
-    OMAR("Omar", "Car Mechanic", 0.88f, 0.98f, "Fenrir", "Male • Confident & calm"),
-    BRUNO("Bruno", "Grumpy Bear (Grammar Coach)", 0.72f, 0.90f, "Orus", "Male • Deep, grumpy & warm")
+    SARA("Sara", "Teacher", 1.00f, 0.96f, "Kore", "Female • Warm & clear", true),
+    ALI("Ali", "Student in Berlin", 1.00f, 1.00f, "Puck", "Male • Friendly & lively", false),
+    HERR_WEBER("Herr Weber", "Boss / Manager", 0.92f, 0.93f, "Charon", "Male • Deep & formal", false),
+    LENA("Lena", "Café Barista", 1.05f, 1.00f, "Aoede", "Female • Bright & welcoming", true),
+    OMAR("Omar", "Car Mechanic", 0.96f, 0.98f, "Fenrir", "Male • Confident & calm", false),
+    BRUNO("Bruno", "Grumpy Bear (Grammar Coach)", 0.84f, 0.91f, "Orus", "Male • Deep, grumpy & warm", false)
 }
 
 enum class WordGender(val article: String) {

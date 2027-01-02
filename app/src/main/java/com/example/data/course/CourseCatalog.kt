@@ -1,5 +1,6 @@
 package com.example.data.course
 
+import com.example.data.course.ankommo.AnkommoCurriculumCatalog
 import com.example.data.course.units.UnitA1_0ChapterFlowData
 import com.example.data.course.units.UnitA1_1ChapterFlowData
 import com.example.data.course.units.UnitA1_2ChapterFlowData
@@ -91,6 +92,7 @@ object CourseCatalog {
             estimatedMinutes = 25,
             isBuiltInCurrentPhase = true
         ),
+        *AnkommoCurriculumCatalog.a1Units.toTypedArray(),
         // A2 Units
         UnitSummary(
             id = "A2_1",
@@ -162,6 +164,7 @@ object CourseCatalog {
             estimatedMinutes = 35,
             isBuiltInCurrentPhase = true
         ),
+        *AnkommoCurriculumCatalog.a2Units.toTypedArray(),
         // B1 Units
         UnitSummary(
             id = "B1_1",
@@ -223,6 +226,7 @@ object CourseCatalog {
             estimatedMinutes = 50,
             isBuiltInCurrentPhase = true
         ),
+        *AnkommoCurriculumCatalog.b1Units.toTypedArray(),
         // B2 Units
         UnitSummary(
             id = "B2_1",
@@ -273,7 +277,8 @@ object CourseCatalog {
             grammarFocus = "Alle 4 Module • B2 Prüfungs-Strategien",
             estimatedMinutes = 60,
             isBuiltInCurrentPhase = true
-        )
+        ),
+        *AnkommoCurriculumCatalog.b2Units.toTypedArray()
     )
 
     private val builtLessons: Map<String, UnitLessonContent> = mapOf(
@@ -309,7 +314,12 @@ object CourseCatalog {
 
     fun lessonFor(unitId: String): UnitLessonContent? = builtLessons[unitId]
 
-    fun chapterFlowFor(unitId: String): ChapterFlowContent? = builtChapterFlows[unitId]
+    fun chapterFlowFor(unitId: String): ChapterFlowContent? {
+        builtChapterFlows[unitId]?.let { return it }
+        val nextSummary = nextUnitIdAfter(unitId)?.let { summaryFor(it) }
+        val nextTitle = nextSummary?.let { "${it.code}: ${it.titleGerman}" } ?: "Course Complete!"
+        return AnkommoCurriculumCatalog.buildFlowFor(unitId, nextTitle)
+    }
 
     fun summaryFor(unitId: String): UnitSummary? = allUnits.firstOrNull { it.id == unitId }
 

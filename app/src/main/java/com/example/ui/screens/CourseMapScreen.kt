@@ -274,7 +274,7 @@ fun CourseMapScreen(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = "Daily goal: $today / $goal XP • $passedCount/${units.size} units done",
+                                        text = "Daily goal: $today / $goal XP • $passedCount/${units.size} chapters done",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -497,7 +497,12 @@ fun CourseMapScreen(
                                 unit.level == CefrLevel.B2 && !b2ExamGateOpen -> "Pass 3 B1 mocks ($passedB1MocksCount/3)"
                                 else -> null
                             }
-                            DuoUnitSectionBanner(level = unit.level, gateNote = levelGateNote)
+                            val levelCount = units.count { it.level == unit.level }
+                            DuoUnitSectionBanner(
+                                level = unit.level,
+                                chapterCount = levelCount,
+                                gateNote = levelGateNote
+                            )
                             Spacer(modifier = Modifier.height(14.dp))
                         }
 
@@ -588,12 +593,12 @@ fun CourseMapScreen(
 }
 
 @Composable
-private fun DuoUnitSectionBanner(level: CefrLevel, gateNote: String? = null) {
+private fun DuoUnitSectionBanner(level: CefrLevel, chapterCount: Int, gateNote: String? = null) {
     val (bg, lip, sectionLabel) = when (level) {
-        CefrLevel.A1 -> Triple(TealPrimaryLight, TealPrimaryLipLight, "SECTION 1 • A1 BEGINNER")
-        CefrLevel.A2 -> Triple(AmberSecondaryLight, AmberSecondaryLipLight, "SECTION 2 • A2 DAILY LIFE")
-        CefrLevel.B1 -> Triple(DuoPurple, DuoPurpleLip, "SECTION 3 • B1 AUSBILDUNG & EXAMS")
-        CefrLevel.B2 -> Triple(DuoGold, DuoGoldLip, "SECTION 4 • B2 FLUENCY")
+        CefrLevel.A1 -> Triple(TealPrimaryLight, TealPrimaryLipLight, "SECTION 1 • A1 BEGINNER • $chapterCount CHAPTERS")
+        CefrLevel.A2 -> Triple(AmberSecondaryLight, AmberSecondaryLipLight, "SECTION 2 • A2 DAILY LIFE • $chapterCount CHAPTERS")
+        CefrLevel.B1 -> Triple(DuoPurple, DuoPurpleLip, "SECTION 3 • B1 AUSBILDUNG & EXAMS • $chapterCount CHAPTERS")
+        CefrLevel.B2 -> Triple(DuoGold, DuoGoldLip, "SECTION 4 • B2 FLUENCY • $chapterCount CHAPTERS")
     }
     val fg = if (level == CefrLevel.B2) Color(0xFF4A3100) else Color.White
 
