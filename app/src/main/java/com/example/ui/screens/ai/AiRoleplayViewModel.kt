@@ -210,7 +210,7 @@ class AiRoleplayViewModel : ViewModel() {
             Rules for every reply:
             1. Reply naturally in short, friendly German (1–3 sentences) staying in character.
             2. On a new line, add "English: " with a simple English translation of your German reply.
-            3. If the learner made a grammar or article mistake, add one short line "Tip: " in simple English with the corrected German phrase.
+            3. If the learner made a grammar/article mistake, said broken/wrong words, or mixed English/Urdu, add one short line "Tip: " in the style: Don't say "<wrong phrase>"! Say "<full simple correct German sentence>" — <short plain-English reason>.
             4. Never break character and never use markdown headings or code blocks.
             """.trimIndent()
         )

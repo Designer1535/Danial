@@ -159,6 +159,7 @@ fun Cafe3dLessonScreen(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
+            ttsManager.stop()
             micPermissionNotice = null
             speechRecognizer.startListening()
         } else {
@@ -172,6 +173,7 @@ fun Cafe3dLessonScreen(
             Manifest.permission.RECORD_AUDIO
         ) == PackageManager.PERMISSION_GRANTED
         if (granted) {
+            ttsManager.stop()
             micPermissionNotice = null
             speechRecognizer.startListening()
         } else {

@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CallEnd
 import androidx.compose.material.icons.rounded.ClosedCaption
@@ -108,8 +109,8 @@ import kotlinx.coroutines.withTimeout
 import java.util.Locale
 
 private const val CALL_TAG = "VideoCallScreen"
-private const val CALL_PRIMARY_TIMEOUT_MS = 25_000L
-private const val CALL_FALLBACK_TIMEOUT_MS = 35_000L
+private const val CALL_PRIMARY_TIMEOUT_MS = 12_000L
+private const val CALL_FALLBACK_TIMEOUT_MS = 20_000L
 private val CALL_TRANSIENT_HTTP_REGEX = Regex("\\b(?:429|503|504)\\b")
 private val CALL_NON_TRANSIENT_HTTP_REGEX = Regex("\\b(?:400|401|403)\\b")
 private val CALL_TRANSIENT_PHRASES = listOf(
@@ -117,10 +118,118 @@ private val CALL_TRANSIENT_PHRASES = listOf(
     "resource_exhausted", "quota", "rate limit", "too many requests", "deadline exceeded"
 )
 
+internal data class ParsedCallReply(
+    val german: String,
+    val english: String,
+    val correction: String,
+    val betterGerman: String = ""
+)
+
+private val SAY_QUOTED_REGEX = Regex(
+    "(?<!don't\\s)(?<!don\u2019t\\s)(?<!do not\\s)(?<!nicht\\s)\\b(?:say|sag(?:\\s+lieber)?|better|besser)\\s*[:\\-]?\\s*[\"\u201C\u201E]([^\"\u201D]{2,140})[\"\u201D]",
+    RegexOption.IGNORE_CASE
+)
+
+internal fun parseCallReply(raw: String): ParsedCallReply {
+    val lines = raw.lines()
+        .map { line -> line.trim().removePrefix("- ").removePrefix("* ").trim() }
+        .filter { it.isNotBlank() }
+
+    val labelRegex = Regex(
+        "^\\*{0,2}(german|deutsch|english|englisch|correction|korrektur|tip|better|besser|say)\\*{0,2}\\s*:\\s*(.*)$",
+        RegexOption.IGNORE_CASE
+    )
+
+    var german = ""
+    var english = ""
+    var correction = ""
+    var betterGerman = ""
+    var currentSection = ""
+
+    fun cleanVal(s: String): String = s.trim().removePrefix("**").removeSuffix("**").trim().trim('*').trim()
+
+    for (line in lines) {
+        val m = labelRegex.matchEntire(line)
+        if (m != null) {
+            val label = m.groupValues[1].lowercase(Locale.ROOT)
+            val rest = cleanVal(m.groupValues[2])
+            currentSection = when (label) {
+                "german", "deutsch" -> {
+                    if (rest.isNotBlank()) german = listOf(german, rest).filter { it.isNotBlank() }.joinToString(" ")
+                    "german"
+                }
+                "english", "englisch" -> {
+                    if (rest.isNotBlank()) english = listOf(english, rest).filter { it.isNotBlank() }.joinToString(" ")
+                    "english"
+                }
+                "better", "besser", "say" -> {
+                    if (rest.isNotBlank()) betterGerman = listOf(betterGerman, rest).filter { it.isNotBlank() }.joinToString(" ")
+                    "better"
+                }
+                else -> {
+                    if (rest.isNotBlank()) correction = listOf(correction, rest).filter { it.isNotBlank() }.joinToString(" ")
+                    "correction"
+                }
+            }
+        } else {
+            val cleaned = cleanVal(line)
+            if (cleaned.isNotBlank()) {
+                when (currentSection) {
+                    "german" -> german = listOf(german, cleaned).filter { it.isNotBlank() }.joinToString(" ")
+                    "english" -> english = listOf(english, cleaned).filter { it.isNotBlank() }.joinToString(" ")
+                    "better" -> betterGerman = listOf(betterGerman, cleaned).filter { it.isNotBlank() }.joinToString(" ")
+                    "correction" -> correction = listOf(correction, cleaned).filter { it.isNotBlank() }.joinToString(" ")
+                    else -> if (german.isBlank()) german = cleaned
+                }
+            }
+        }
+    }
+
+    if (german.isBlank()) {
+        german = cleanVal(lines.firstOrNull().orEmpty())
+    }
+    if (betterGerman.equals("none", ignoreCase = true) ||
+        betterGerman.equals("n/a", ignoreCase = true) ||
+        betterGerman == "-"
+    ) {
+        betterGerman = ""
+    }
+    betterGerman = betterGerman.trim('"', '\u201C', '\u201D', '\u201E', '\'').trim()
+    val isPerfectCorrection = correction.contains("Perfekt", ignoreCase = true) ||
+        correction.contains("Keine Korrektur", ignoreCase = true) ||
+        correction.contains("Great sentence", ignoreCase = true)
+    if (betterGerman.isBlank() && correction.isNotBlank() && !isPerfectCorrection) {
+        betterGerman = SAY_QUOTED_REGEX.find(correction)?.groupValues?.get(1)?.trim().orEmpty()
+    }
+    return ParsedCallReply(
+        german = german,
+        english = english,
+        correction = correction,
+        betterGerman = betterGerman
+    )
+}
+
+private fun describeCallAiError(e: Exception): String {
+    val msg = e.message.orEmpty().lowercase(Locale.ROOT)
+    return when {
+        "app check" in msg || "appcheck" in msg || Regex("\\b403\\b").containsMatchIn(msg) ->
+            "AI blocked by Firebase App Check (403). Use the AI Studio preview or register this phone's debug token in Firebase App Check."
+        e is QuotaExceededException || Regex("\\b429\\b").containsMatchIn(msg) || "quota" in msg ->
+            "AI quota temporarily full — wait a few seconds and tap Retry Send."
+        "unknownhost" in msg || "unable to resolve host" in msg || "failed to connect" in msg || "network" in msg ->
+            "No internet connection — check Wi-Fi/mobile data and tap Retry Send."
+        e is RequestTimeoutException || e is TimeoutCancellationException ->
+            "AI reply timed out — tap Retry Send."
+        else ->
+            e.localizedMessage?.take(150)?.takeIf { it.isNotBlank() }
+                ?: "Could not get AI reply — check internet and tap Retry Send."
+    }
+}
+
 private fun isTransientCallAiFailure(e: Exception): Boolean {
     if (e is RequestTimeoutException || e is QuotaExceededException) return true
     if (e is ServerException) {
-        val msg = e.message.orEmpty().lowercase()
+        val msg = e.message.orEmpty().lowercase(Locale.ROOT)
         if ("app check" in msg || CALL_NON_TRANSIENT_HTTP_REGEX.containsMatchIn(msg)) return false
         return CALL_TRANSIENT_HTTP_REGEX.containsMatchIn(msg) ||
             CALL_TRANSIENT_PHRASES.any { it in msg }
@@ -206,6 +315,7 @@ fun VideoCallScreen(
     var currentGerman by remember { mutableStateOf("") }
     var currentEnglish by remember { mutableStateOf("") }
     var latestTip by remember { mutableStateOf<String?>(null) }
+    var latestBetterGerman by remember { mutableStateOf("") }
     var userTurns by remember { mutableIntStateOf(0) }
     var isThinking by remember { mutableStateOf(false) }
     var showSubtitles by remember { mutableStateOf(true) }
@@ -214,6 +324,7 @@ fun VideoCallScreen(
     var callStatusNote by remember { mutableStateOf<String?>(null) }
     var lastUserMessage by remember { mutableStateOf<String?>(null) }
     var failedUserMessage by remember { mutableStateOf<String?>(null) }
+    var streamingGermanDraft by remember { mutableStateOf("") }
     var activeAiJob by remember { mutableStateOf<Job?>(null) }
     val tipsCollected = remember { mutableStateListOf<String>() }
     val conversationHistory = remember { mutableStateListOf<Pair<String, String>>() }
@@ -245,8 +356,10 @@ fun VideoCallScreen(
         currentGerman = partner.openingGerman
         currentEnglish = partner.openingEnglish
         latestTip = null
+        latestBetterGerman = ""
         lastUserMessage = null
         failedUserMessage = null
+        streamingGermanDraft = ""
         userTurns = 0
         isThinking = false
         callStatusNote = null
@@ -278,10 +391,11 @@ fun VideoCallScreen(
                     """
                     ${partner.systemPrompt}
                     Level: ${partner.levelTag}.
-                    Reply strictly in 3 short lines:
+                    Reply strictly in 4 short lines:
                     German: <1–2 short natural spoken German sentences reacting to the learner and asking a follow-up question>
                     English: <simple English translation of your German reply>
-                    Correction: <if the learner made a German mistake, show the corrected GERMAN sentence in quotes and a very short reason; if their German was fine, write 'Perfekt! Keine Korrektur nötig.'>
+                    Correction: <If the learner made a German mistake, used broken/wrong words (e.g. 'mix do' instead of 'Wie geht es dir?'), or mixed English/Urdu, coach them directly like: Don't say "<wrong phrase>"! Say "<correct simple German line>" — <short plain-English tip explaining how to say it right>. If their German was natural and correct, write 'Perfekt! Keine Korrektur nötig.'>
+                    Better: <Only the exact clean, simple corrected German sentence to practice out loud (no quotes, no English). Leave empty if Perfekt!>
                     """.trimIndent()
                 )
             }
@@ -303,6 +417,7 @@ fun VideoCallScreen(
         callStatusNote = null
         lastUserMessage = clean
         failedUserMessage = null
+        streamingGermanDraft = ""
 
         val partner = activePartner
         val promptHistory = (conversationHistory.takeLast(5) + ("You" to clean))
@@ -312,6 +427,9 @@ fun VideoCallScreen(
         activeAiJob?.cancel()
         activeAiJob = scope.launch {
             try {
+                if (com.google.firebase.FirebaseApp.getApps(context).isEmpty()) {
+                    throw IllegalStateException("Firebase is not initialized in this build.")
+                }
                 val primary = createCallModel(partner, "gemini-4-hydrogen", ThinkingLevel.LOW)
                 val fallback = createCallModel(partner, "gemini-3.5-flash-lite", ThinkingLevel.MINIMAL)
 
@@ -321,6 +439,10 @@ fun VideoCallScreen(
                         val delta = chunk.text
                         if (!delta.isNullOrEmpty()) {
                             buffer.append(delta)
+                            val partial = parseCallReply(buffer.toString())
+                            if (partial.german.isNotBlank()) {
+                                streamingGermanDraft = partial.german
+                            }
                         }
                     }
                     return buffer.toString().trim()
@@ -330,12 +452,14 @@ fun VideoCallScreen(
                     withTimeout(CALL_PRIMARY_TIMEOUT_MS) { streamReply(primary) }
                 } catch (e: TimeoutCancellationException) {
                     currentCoroutineContext().ensureActive()
+                    streamingGermanDraft = ""
                     Log.w(CALL_TAG, "Primary call model timed out; falling back", e)
                     withTimeout(CALL_FALLBACK_TIMEOUT_MS) { streamReply(fallback) }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     if (!isTransientCallAiFailure(e)) throw e
+                    streamingGermanDraft = ""
                     Log.w(CALL_TAG, "Primary call model hit transient error; falling back", e)
                     withTimeout(CALL_FALLBACK_TIMEOUT_MS) { streamReply(fallback) }
                 }
@@ -344,22 +468,22 @@ fun VideoCallScreen(
                     throw IllegalStateException("AI returned an empty reply. Please try again.")
                 }
 
-                val germanLine = Regex("German:\\s*(.+)", RegexOption.IGNORE_CASE).find(raw)?.groupValues?.get(1)?.trim()
-                val englishLine = Regex("English:\\s*(.+)", RegexOption.IGNORE_CASE).find(raw)?.groupValues?.get(1)?.trim()
-                val tipLine = Regex("(?:Correction|Tip):\\s*(.+)", RegexOption.IGNORE_CASE).find(raw)?.groupValues?.get(1)?.trim()
-
-                val finalGerman = germanLine?.takeIf { it.isNotBlank() }
-                    ?: raw.lines().firstOrNull { it.isNotBlank() }.orEmpty().trim()
-                val finalEnglish = englishLine.orEmpty()
+                val parsed = parseCallReply(raw)
+                val finalGerman = parsed.german.ifBlank { raw.trim() }
+                val finalEnglish = parsed.english
+                val tipLine = parsed.correction
 
                 conversationHistory.add("You" to clean)
                 conversationHistory.add(partner.speaker.displayName to finalGerman)
                 userTurns += 1
                 currentGerman = finalGerman
                 currentEnglish = finalEnglish
-                if (!tipLine.isNullOrBlank()) {
+                if (tipLine.isNotBlank()) {
                     latestTip = tipLine
+                    latestBetterGerman = parsed.betterGerman
                     tipsCollected.add(tipLine)
+                } else {
+                    latestBetterGerman = ""
                 }
                 failedUserMessage = null
                 onAiTurnUsed()
@@ -367,15 +491,15 @@ fun VideoCallScreen(
             } catch (e: TimeoutCancellationException) {
                 Log.e(CALL_TAG, "Video call AI timed out after fallback", e)
                 failedUserMessage = clean
-                callStatusNote = "Reply timed out — tap Retry Send below."
+                callStatusNote = describeCallAiError(e)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e(CALL_TAG, "Video call AI failed", e)
                 failedUserMessage = clean
-                callStatusNote = e.localizedMessage?.take(140)?.takeIf { it.isNotBlank() }
-                    ?: "Could not get AI reply — check internet and tap Retry Send."
+                callStatusNote = describeCallAiError(e)
             } finally {
+                streamingGermanDraft = ""
                 isThinking = false
                 activeAiJob = null
             }
@@ -716,76 +840,158 @@ fun VideoCallScreen(
                             }
                         }
 
-                        if (showSubtitles) {
-                            Surface(
-                                shape = RoundedCornerShape(18.dp),
-                                color = Color.Black.copy(alpha = 0.56f),
-                                modifier = Modifier.fillMaxWidth()
+                        val displayedGerman = if (isThinking && streamingGermanDraft.isNotBlank()) {
+                            streamingGermanDraft
+                        } else {
+                            currentGerman
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = Color.Black.copy(alpha = 0.56f),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("call_partner_reply_card")
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(14.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
+                                Text(
+                                    text = displayedGerman,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color.White,
+                                    textAlign = TextAlign.Center
+                                )
+                                if (showSubtitles && !isThinking && currentEnglish.isNotBlank()) {
                                     Text(
-                                        text = currentGerman,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color.White,
+                                        text = currentEnglish,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color.White.copy(alpha = 0.78f),
                                         textAlign = TextAlign.Center
                                     )
-                                    if (currentEnglish.isNotBlank()) {
-                                        Text(
-                                            text = currentEnglish,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = Color.White.copy(alpha = 0.78f),
-                                            textAlign = TextAlign.Center
-                                        )
-                                    }
                                 }
                             }
                         }
 
                         if (!latestTip.isNullOrBlank()) {
                             val correctionText = latestTip.orEmpty()
+                            val betterLine = latestBetterGerman
                             val isPerfect = correctionText.contains("Perfekt", ignoreCase = true) ||
+                                correctionText.contains("Keine Korrektur", ignoreCase = true) ||
                                 correctionText.contains("Great sentence", ignoreCase = true)
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = if (isPerfect) Color(0xFF14532D).copy(alpha = 0.90f)
-                                else Color(0xFF0F4C4C).copy(alpha = 0.90f),
-                                modifier = Modifier.fillMaxWidth()
+                                shape = RoundedCornerShape(16.dp),
+                                color = if (isPerfect) Color(0xFF14532D).copy(alpha = 0.92f)
+                                else Color(0xFF1E293B).copy(alpha = 0.92f),
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (isPerfect) Color(0xFF4ADE80).copy(alpha = 0.55f)
+                                    else Color(0xFFF59E0B).copy(alpha = 0.65f)
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("call_correction_card")
                             ) {
-                                Text(
-                                    text = if (isPerfect) correctionText else "Korrektur: $correctionText",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = Color.White,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                                )
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = if (isPerfect) "Natural German" else "Don't say that — say this instead",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isPerfect) Color(0xFF86EFAC) else Color(0xFFFCD34D)
+                                    )
+                                    Text(
+                                        text = correctionText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color.White,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    if (!isPerfect && betterLine.isNotBlank()) {
+                                        Surface(
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = Color(0xFF0F766E).copy(alpha = 0.85f),
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Text(
+                                                    text = "\"$betterLine\"",
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = Color.White,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                IconButton(
+                                                    onClick = {
+                                                        ttsManager.speak(
+                                                            betterLine,
+                                                            speaker = activePartner.speaker,
+                                                            slow = true
+                                                        )
+                                                    },
+                                                    modifier = Modifier.testTag("call_correction_listen_btn")
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                                                        contentDescription = "Listen to corrected German sentence",
+                                                        tint = Color.White
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
 
                         val currentStatus = callStatusNote
-                        if (!currentStatus.isNullOrBlank()) {
-                            Text(
-                                text = currentStatus,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFFFFD54F),
-                                textAlign = TextAlign.Center
-                            )
-                        }
-
                         val pendingRetry = failedUserMessage
-                        if (!isThinking && !pendingRetry.isNullOrBlank() && remainingAiToday > 0) {
-                            OutlinedButton(
-                                onClick = { sendUserUtterance(pendingRetry) },
+                        if (!currentStatus.isNullOrBlank() || (!isThinking && !pendingRetry.isNullOrBlank()) || remainingAiToday <= 0) {
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = Color(0xFF7C2D12).copy(alpha = 0.92f),
+                                border = BorderStroke(1.dp, Color(0xFFFBBF24)),
                                 modifier = Modifier
-                                    .height(48.dp)
-                                    .testTag("call_retry_btn"),
-                                border = BorderStroke(1.dp, Color(0xFFFFD54F))
+                                    .fillMaxWidth()
+                                    .testTag("call_error_card")
                             ) {
-                                Text("Retry Send", color = Color(0xFFFFD54F))
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = when {
+                                            remainingAiToday <= 0 -> "Daily AI limit reached (0/$dailyAiLimit). Come back tomorrow to continue live calls."
+                                            !currentStatus.isNullOrBlank() -> currentStatus
+                                            else -> "Message could not be sent."
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color(0xFFFEF3C7),
+                                        textAlign = TextAlign.Center
+                                    )
+                                    if (!isThinking && !pendingRetry.isNullOrBlank() && remainingAiToday > 0) {
+                                        OutlinedButton(
+                                            onClick = { sendUserUtterance(pendingRetry) },
+                                            modifier = Modifier
+                                                .height(48.dp)
+                                                .testTag("call_retry_btn"),
+                                            border = BorderStroke(1.dp, Color(0xFFFDE68A))
+                                        ) {
+                                            Text("Retry Send", color = Color(0xFFFDE68A))
+                                        }
+                                    }
+                                }
                             }
                         }
 

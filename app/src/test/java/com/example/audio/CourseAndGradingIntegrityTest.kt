@@ -179,4 +179,76 @@ class CourseAndGradingIntegrityTest {
             }
         }
     }
+
+    @Test
+    fun parseCallReplyHandlesMarkdownAliasesAndFallbacks() {
+        val md = com.example.ui.screens.call.parseCallReply(
+            """
+            **German:** Hallo! Wie geht es dir heute?
+            **English:** Hello! How are you today?
+            **Correction:** Perfekt! Keine Korrektur nötig.
+            """.trimIndent()
+        )
+        assertEquals("Hallo! Wie geht es dir heute?", md.german)
+        assertEquals("Hello! How are you today?", md.english)
+        assertEquals("Perfekt! Keine Korrektur nötig.", md.correction)
+
+        val multiline = com.example.ui.screens.call.parseCallReply(
+            """
+            - Deutsch:
+            Super, das klingt sehr gut!
+            Was machst du morgen?
+            - Englisch: Great, that sounds very good!
+            - Korrektur: Sag lieber "ich gehe nach Hause".
+            """.trimIndent()
+        )
+        assertEquals("Super, das klingt sehr gut! Was machst du morgen?", multiline.german)
+        assertEquals("Great, that sounds very good!", multiline.english)
+        assertEquals("Sag lieber \"ich gehe nach Hause\".", multiline.correction)
+
+        val tipOnly = com.example.ui.screens.call.parseCallReply(
+            "German: Wunderbar!\nTip: Gut gemacht!"
+        )
+        assertEquals("Wunderbar!", tipOnly.german)
+        assertEquals("", tipOnly.english)
+        assertEquals("Gut gemacht!", tipOnly.correction)
+
+        val bare = com.example.ui.screens.call.parseCallReply("Guten Tag! Wie kann ich helfen?")
+        assertEquals("Guten Tag! Wie kann ich helfen?", bare.german)
+        assertEquals("", bare.english)
+        assertEquals("", bare.correction)
+
+        val emptyBold = com.example.ui.screens.call.parseCallReply("**\nGerman: Hallo!")
+        assertEquals("Hallo!", emptyBold.german)
+
+        val coachExplicit = com.example.ui.screens.call.parseCallReply(
+            """
+            German: Mir geht es gut, danke! Und dir?
+            English: I am doing well, thank you! And you?
+            Correction: Don't say "mix do"! Say "Wie geht es dir?" — that is how you ask "How are you?"
+            Better: Wie geht es dir?
+            """.trimIndent()
+        )
+        assertEquals("Wie geht es dir?", coachExplicit.betterGerman)
+
+        val coachQuotedFallback = com.example.ui.screens.call.parseCallReply(
+            """
+            German: Alles klar!
+            English: All right!
+            Correction: Don't say "mix do"! Say "Wie geht es dir?" — simple and natural.
+            """.trimIndent()
+        )
+        assertEquals("Wie geht es dir?", coachQuotedFallback.betterGerman)
+
+        val perfectNoBetter = com.example.ui.screens.call.parseCallReply(
+            """
+            German: Super!
+            English: Great!
+            Correction: Perfekt! Keine Korrektur nötig.
+            Better: -
+            """.trimIndent()
+        )
+        assertEquals("", perfectNoBetter.betterGerman)
+    }
 }
+

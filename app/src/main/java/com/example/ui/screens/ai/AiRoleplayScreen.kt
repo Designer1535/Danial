@@ -107,6 +107,7 @@ fun AiRoleplayScreen(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
+            ttsManager.stop()
             micNotice = null
             speechRecognizer.startListening()
         } else {
@@ -420,6 +421,7 @@ fun AiRoleplayScreen(
                                         Manifest.permission.RECORD_AUDIO
                                     ) == PackageManager.PERMISSION_GRANTED
                                     if (hasPerm) {
+                                        ttsManager.stop()
                                         micNotice = null
                                         speechRecognizer.startListening()
                                     } else {

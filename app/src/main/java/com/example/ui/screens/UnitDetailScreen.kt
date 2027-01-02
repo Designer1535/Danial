@@ -256,7 +256,10 @@ fun UnitDetailScreen(
                         lesson = lesson,
                         ttsManager = ttsManager,
                         speechState = speechState,
-                        onStartListening = { speechRecognizer.startListening() },
+                        onStartListening = {
+                            ttsManager.stop()
+                            speechRecognizer.startListening()
+                        },
                         onStopListening = { speechRecognizer.stopListening() },
                         onResetSpeech = { speechRecognizer.reset() },
                         isCompleted = isSectionDone(SectionKind.SPRECHEN),

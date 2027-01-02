@@ -83,12 +83,19 @@ import com.example.ui.components.CharacterMood
 import com.example.ui.components.LivingCharacterAvatar
 import com.example.ui.components.speakerAccentColor
 import com.example.ui.theme.LocalSemanticColors
+import android.util.Log
 import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.QuotaExceededException
+import com.google.firebase.ai.type.RequestTimeoutException
 import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 
@@ -166,29 +173,51 @@ fun StoryModeScreen(
         }
         aiBusy = true
         feedbackNote = "Asking ${node.speaker.displayName} to improvise…"
+        val sysPrompt = content {
+            text(
+                "You are ${node.speaker.displayName} in a German Story Mode lesson. " +
+                    "Reply naturally in 1–2 short German sentences, then on a new line write 'English: ' with a simple English translation."
+            )
+        }
+        val prompt = "Current scene: ${node.germanLine}\nLearner replied by speaking: $spoken"
+
         scope.launch {
-            val result = runCatching {
-                val model = Firebase.ai.generativeModel(
-                    modelName = "gemini-4-hydrogen",
-                    generationConfig = generationConfig {
-                        thinkingConfig = thinkingConfig { thinkingLevel = ThinkingLevel.LOW }
-                        maxOutputTokens = 256
-                    },
-                    systemInstruction = content {
-                        text(
-                            "You are ${node.speaker.displayName} in a German Story Mode lesson. " +
-                                "Reply naturally in 1–2 short German sentences, then on a new line write 'English: ' with a simple English translation."
-                        )
+            try {
+                suspend fun ask(modelName: String, level: ThinkingLevel, timeoutMs: Long): String {
+                    val model = Firebase.ai.generativeModel(
+                        modelName = modelName,
+                        generationConfig = generationConfig {
+                            thinkingConfig = thinkingConfig { thinkingLevel = level }
+                            maxOutputTokens = 1024
+                        },
+                        systemInstruction = sysPrompt
+                    )
+                    return withTimeout(timeoutMs) {
+                        val buf = StringBuilder()
+                        model.generateContentStream(prompt).collect { chunk ->
+                            val d = chunk.text
+                            if (!d.isNullOrEmpty()) buf.append(d)
+                        }
+                        buf.toString().trim()
                     }
-                )
-                withTimeout(22_000L) {
-                    model.generateContent(
-                        "Current scene: ${node.germanLine}\nLearner replied by speaking: $spoken"
-                    ).text.orEmpty()
                 }
-            }
-            aiBusy = false
-            result.onSuccess { raw ->
+
+                val raw = try {
+                    ask("gemini-4-hydrogen", ThinkingLevel.LOW, 12_000L)
+                } catch (e: TimeoutCancellationException) {
+                    currentCoroutineContext().ensureActive()
+                    ask("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL, 20_000L)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    val m = e.message.orEmpty().lowercase()
+                    if (e !is RequestTimeoutException && e !is QuotaExceededException &&
+                        "429" !in m && "503" !in m && "504" !in m
+                    ) throw e
+                    ask("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL, 20_000L)
+                }
+
+                if (raw.isBlank()) throw IllegalStateException("AI returned an empty reply.")
                 val parts = raw.split("English:", ignoreCase = true, limit = 2)
                 val germanPart = parts.getOrNull(0)?.trim().orEmpty().ifBlank { raw.trim() }
                 val engPart = parts.getOrNull(1)?.trim().orEmpty()
@@ -197,8 +226,14 @@ fun StoryModeScreen(
                 transcriptLog.add("You" to spoken)
                 feedbackNote = "${node.speaker.displayName} improvised a reply!"
                 ttsManager.speak(germanPart, speaker = node.speaker, slow = false)
-            }.onFailure {
-                feedbackNote = "Could not reach AI right now — tap a suggested German reply to continue!"
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("StoryModeScreen", "Story AI reply failed", e)
+                val detail = e.localizedMessage?.take(120)?.takeIf { it.isNotBlank() } ?: "AI unavailable"
+                feedbackNote = "$detail — tap a suggested German reply to continue!"
+            } finally {
+                aiBusy = false
             }
         }
     }
@@ -207,7 +242,7 @@ fun StoryModeScreen(
     DisposableEffect(Unit) {
         onDispose {
             ttsManager.stop()
-            speechRecognizer.stopListening()
+            speechRecognizer.cancelListening()
         }
     }
 
@@ -246,6 +281,7 @@ fun StoryModeScreen(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
+            ttsManager.stop()
             feedbackNote = null
             speechRecognizer.startListening()
         } else {
@@ -632,6 +668,7 @@ fun StoryModeScreen(
                                             Manifest.permission.RECORD_AUDIO
                                         ) == PackageManager.PERMISSION_GRANTED
                                         if (hasPerm) {
+                                            ttsManager.stop()
                                             feedbackNote = "Listening in German…"
                                             speechRecognizer.startListening()
                                         } else {

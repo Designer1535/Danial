@@ -92,6 +92,8 @@ class GermanTtsManager(context: Context) {
     private var currentDialogueSlow: Boolean = false
     private var currentDialoguePointer: Int = -1
     private var dialogueRunId: String = ""
+    private var consecutiveCloudTtsFailures: Int = 0
+    private var cloudTtsDisabledForSession: Boolean = false
 
     init {
         tts = TextToSpeech(appContext) { result ->
@@ -319,7 +321,7 @@ class GermanTtsManager(context: Context) {
         dialogueLineIndex: Int,
         gen: Int
     ) {
-        if (!_cloudVoicesEnabled.value) {
+        if (!_cloudVoicesEnabled.value || cloudTtsDisabledForSession) {
             speakWithDeviceTts(text, speaker, slow, isDialogueLine, dialogueLineIndex, gen)
             return
         }
@@ -349,6 +351,7 @@ class GermanTtsManager(context: Context) {
                 if (gen != generation.get()) return@launch
                 when (result) {
                     is CloudTtsResult.Success -> {
+                        consecutiveCloudTtsFailures = 0
                         _cacheStats.value = withContext(Dispatchers.IO) { cloudCache.stats() }
                         _voiceSource.value = if (result.fromCache) VoiceSource.GEMINI_CACHED else VoiceSource.GEMINI_LIVE
                         playAudioFile(
@@ -363,6 +366,12 @@ class GermanTtsManager(context: Context) {
                         )
                     }
                     is CloudTtsResult.Error -> {
+                        val lower = result.message.lowercase(Locale.ROOT)
+                        consecutiveCloudTtsFailures += 1
+                        if ("403" in lower || "app check" in lower || "401" in lower || consecutiveCloudTtsFailures >= 2) {
+                            cloudTtsDisabledForSession = true
+                            Log.w(TAG, "Cloud TTS circuit breaker tripped — using instant device German voice.")
+                        }
                         _lastVoiceNotice.value = result.message
                         speakWithDeviceTts(text, speaker, slow, isDialogueLine, dialogueLineIndex, gen)
                     }
@@ -371,6 +380,8 @@ class GermanTtsManager(context: Context) {
                 throw e
             } catch (e: Exception) {
                 if (gen != generation.get()) return@launch
+                consecutiveCloudTtsFailures += 1
+                if (consecutiveCloudTtsFailures >= 2) cloudTtsDisabledForSession = true
                 Log.e(TAG, "Unexpected voice playback error", e)
                 _lastVoiceNotice.value = "Cloud voice error — using phone voice."
                 speakWithDeviceTts(text, speaker, slow, isDialogueLine, dialogueLineIndex, gen)
