@@ -100,6 +100,7 @@ import com.example.ui.theme.DeutschSafarTheme
 import androidx.credentials.CredentialManager
 import androidx.compose.runtime.key
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.Dispatchers
@@ -283,17 +284,30 @@ private fun DeutschSafarApp(repository: ProgressRepository) {
 
     DeutschSafarTheme(darkTheme = darkTheme) {
         var showSplash by remember { mutableStateOf(true) }
-        var currentFirebaseUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-        val credentialManager = remember(context) { CredentialManager.create(context) }
+        val isFirebaseReady = remember(context) {
+            runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
+        }
+        var currentFirebaseUser by remember {
+            mutableStateOf(
+                if (isFirebaseReady) runCatching { Firebase.auth.currentUser }.getOrNull() else null
+            )
+        }
+        val credentialManager = remember(context) {
+            runCatching { CredentialManager.create(context) }.getOrNull()
+        }
         val cloudRepo = remember(context) { CloudSyncRepository(context) }
 
-        DisposableEffect(Unit) {
-            val authListener = FirebaseAuth.AuthStateListener { auth ->
-                currentFirebaseUser = auth.currentUser
+        DisposableEffect(isFirebaseReady) {
+            if (!isFirebaseReady) {
+                return@DisposableEffect onDispose {}
             }
-            Firebase.auth.addAuthStateListener(authListener)
+            val auth = runCatching { Firebase.auth }.getOrNull() ?: return@DisposableEffect onDispose {}
+            val authListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
+                currentFirebaseUser = firebaseAuth.currentUser
+            }
+            auth.addAuthStateListener(authListener)
             onDispose {
-                Firebase.auth.removeAuthStateListener(authListener)
+                auth.removeAuthStateListener(authListener)
             }
         }
 
@@ -660,14 +674,19 @@ private fun DeutschSafarApp(repository: ProgressRepository) {
                             googleEmail = currentFirebaseUser?.email,
                             googlePhotoUrl = currentFirebaseUser?.photoUrl?.toString(),
                             onSignOutGoogle = {
-                                signOutGoogle(
-                                    credentialManager = credentialManager,
-                                    scope = appScope,
-                                    onSignOutComplete = {
-                                        currentFirebaseUser = null
-                                        viewModel.showBannerMessage("Signed out of Google account.")
-                                    }
-                                )
+                                val cm = credentialManager
+                                if (cm != null && isFirebaseReady) {
+                                    signOutGoogle(
+                                        credentialManager = cm,
+                                        scope = appScope,
+                                        onSignOutComplete = {
+                                            currentFirebaseUser = null
+                                            viewModel.showBannerMessage("Signed out of Google account.")
+                                        }
+                                    )
+                                } else {
+                                    currentFirebaseUser = null
+                                }
                             },
                             onSetDarkMode = { mode -> viewModel.setDarkModeSetting(mode) },
                             onSetDailyGoal = { goal -> viewModel.setDailyGoalXp(goal) },
@@ -803,12 +822,14 @@ private fun DeutschSafarApp(repository: ProgressRepository) {
         } // end key(uid)
 
         AnimatedVisibility(
-            visible = !showSplash && currentFirebaseUser == null,
+            visible = !showSplash && isFirebaseReady && currentFirebaseUser == null,
             exit = fadeOut(tween(320))
         ) {
             AuthScreen(
                 onAuthSuccess = {
-                    currentFirebaseUser = Firebase.auth.currentUser
+                    currentFirebaseUser = if (isFirebaseReady) {
+                        runCatching { Firebase.auth.currentUser }.getOrNull()
+                    } else null
                     val gName = currentFirebaseUser?.displayName?.trim().orEmpty()
                     if (gName.isNotBlank() && learnerState.activeProfile.name == "Learner") {
                         learnerStore.updateActiveName(gName)
@@ -819,7 +840,7 @@ private fun DeutschSafarApp(repository: ProgressRepository) {
         }
 
         AnimatedVisibility(
-            visible = !showSplash && currentFirebaseUser != null && !learnerState.onboardingCompleted,
+            visible = !showSplash && (!isFirebaseReady || currentFirebaseUser != null) && !learnerState.onboardingCompleted,
             exit = fadeOut(tween(320))
         ) {
             OnboardingScreen(

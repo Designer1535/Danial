@@ -4,7 +4,9 @@ import android.content.Context
 import androidx.annotation.Keep
 import com.example.R
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.Timestamp
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -51,25 +53,35 @@ data class UnitProgressCloud(
     @ServerTimestamp val updatedAt: Timestamp? = null
 )
 
-class CloudSyncRepository(private val db: FirebaseFirestore) {
+class CloudSyncRepository(
+    private val db: FirebaseFirestore?,
+    private val auth: FirebaseAuth?
+) {
     constructor(context: Context) : this(
-        FirebaseFirestore.getInstance(
-            context.applicationContext.getString(R.string.firestore_database_id)
-        )
+        db = if (runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)) {
+            runCatching {
+                FirebaseFirestore.getInstance(
+                    context.applicationContext.getString(R.string.firestore_database_id)
+                )
+            }.getOrNull()
+        } else null,
+        auth = if (runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)) {
+            runCatching { Firebase.auth }.getOrNull()
+        } else null
     )
 
-    private val auth = Firebase.auth
-
     private fun requireUserId(): String {
-        return auth.currentUser?.uid
+        return auth?.currentUser?.uid
             ?: throw IllegalStateException("User must be signed in with Google before accessing Firestore.")
     }
 
     fun observeProfile(): Flow<UserProfileCloud?> = flow {
+        val firestore = db ?: return@flow
+        val currentAuth = auth ?: return@flow
         val uid = requireUserId()
         val path = "users/$uid"
         emitAll(
-            db.collection("users").document(uid)
+            firestore.collection("users").document(uid)
                 .snapshots()
                 .map { snapshot ->
                     if (!snapshot.exists()) null
@@ -81,7 +93,7 @@ class CloudSyncRepository(private val db: FirebaseFirestore) {
                         .firstOrNull()
                     if (firestoreError == null && error is CancellationException) throw error
                     val exceptionToLog = firestoreError ?: (error as? Exception)
-                    if (exceptionToLog != null && auth.currentUser?.uid == uid) {
+                    if (exceptionToLog != null && currentAuth.currentUser?.uid == uid) {
                         handleFirestoreError(exceptionToLog, OperationType.GET, path)
                     }
                     throw error
@@ -101,13 +113,14 @@ class CloudSyncRepository(private val db: FirebaseFirestore) {
         passedA2Mocks: Int,
         passedB1Mocks: Int
     ): Result<Unit> {
-        var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}"
+        val firestore = db ?: return Result.failure(IllegalStateException("Firebase is not initialized."))
+        var docPath = "users/${auth?.currentUser?.uid ?: "unauthenticated"}"
         return try {
             val uid = requireUserId()
             val safeName = displayName.trim().ifBlank { "Learner" }.take(60)
             val safeLevel = startingLevel.uppercase().takeIf { it in setOf("A1", "A2", "B1") } ?: "A1"
             val safeGoal = dailyGoalXp.coerceIn(10, 1000).toLong()
-            val docRef = db.collection("users").document(uid)
+            val docRef = firestore.collection("users").document(uid)
             docPath = docRef.path
 
             val existing = docRef.get().await()
@@ -159,11 +172,12 @@ class CloudSyncRepository(private val db: FirebaseFirestore) {
         completedStages: Int,
         passed: Boolean
     ): Result<Unit> {
-        var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/unitProgress/$unitId"
+        val firestore = db ?: return Result.failure(IllegalStateException("Firebase is not initialized."))
+        var docPath = "users/${auth?.currentUser?.uid ?: "unauthenticated"}/unitProgress/$unitId"
         return try {
             val uid = requireUserId()
             require(unitId.isNotBlank() && unitId.length <= 40) { "Invalid unitId" }
-            val docRef = db.collection("users").document(uid)
+            val docRef = firestore.collection("users").document(uid)
                 .collection("unitProgress").document(unitId)
             docPath = docRef.path
             val existing = docRef.get().await()
